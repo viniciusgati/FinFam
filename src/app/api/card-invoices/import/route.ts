@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { classifyInvoiceTitles } from "@/lib/ai/invoice-category";
 import { loadCategorySuggestions } from "@/lib/category-suggestions";
-import { prisma } from "@/lib/db";
+import { prisma, recalculateClosedMonthSnapshots } from "@/lib/db";
 import { parseNubankInvoiceCsv } from "@/lib/invoice-csv";
 import {
   detectInvoiceCompetence,
@@ -157,6 +157,11 @@ export async function POST(request: Request): Promise<NextResponse> {
       const created = await tx.cardPurchase.createMany({ data });
       return { removed: deleted.count, imported: created.count };
     });
+
+    // O gancho dispara operação a operação, dentro da transação (leitura não
+    // vê os dados não commitados). O recálculo definitivo acontece aqui, após
+    // o commit — falha dele nunca derruba a importação.
+    await recalculateClosedMonthSnapshots();
 
     return NextResponse.json({
       monthKey: plan.monthKey,

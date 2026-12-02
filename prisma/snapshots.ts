@@ -9,10 +9,14 @@ import { SNAPSHOT_MAX_MONTHS } from "../src/lib/snapshots";
  * Backfill e correção dos snapshots de meses fechados.
  *
  * - Sem flags: cria os snapshots **ausentes** dos últimos `SNAPSHOT_MAX_MONTHS`
- *   (60) meses fechados. Snapshots existentes nunca são tocados.
+ *   (60) meses fechados. Snapshots existentes não são recalculados.
  * - `--force`: recalcula os meses alvo (janela default de 4 meses, ou
- *   `--months N`). Use para corrigir um mês fechado após ajuste de dados.
+ *   `--months N`); mês recálculado que ficou sem movimentação tem o snapshot
+ *   removido. Use para corrigir um mês fechado após ajuste de dados.
  * - `--month AAAA-MM`: processa um único mês (combinável com `--force`).
+ *
+ * O dia a dia não depende deste script: o gancho de escrita do app já
+ * recalcula a janela automática (12 meses) após qualquer lançamento.
  */
 
 interface CliOptions {
@@ -58,12 +62,17 @@ function report(options: CliOptions, result: EnsureSnapshotsResult): void {
   }
   if (result.kept.length > 0) {
     lines.push(
-      `Mantidos (nunca sobrescritos sem --force): ${result.kept.join(", ")}`,
+      `Mantidos (recalcule com --force): ${result.kept.join(", ")}`,
     );
   }
   if (result.empty.length > 0) {
     lines.push(
       `Sem movimentação (sem snapshot): ${result.empty.join(", ")}`,
+    );
+  }
+  if (result.removed.length > 0) {
+    lines.push(
+      `Removidos (ficaram sem movimentação): ${result.removed.join(", ")}`,
     );
   }
 
@@ -80,7 +89,7 @@ function report(options: CliOptions, result: EnsureSnapshotsResult): void {
     `${result.created.length + result.recalculated.length} snapshot(s) gravado(s) (${scope}).`,
   );
   console.log(
-    "O histórico é imutável: rode com --force para recalcular um mês após corrigir dados.",
+    "Fora da janela automática (12 meses), rode com --force para recalcular um mês após corrigir dados.",
   );
 }
 

@@ -59,4 +59,44 @@ describe("captura automática no write (extensão do Prisma)", () => {
     });
     expect(currentSnapshot).toBeNull();
   });
+
+  it("recalcula o snapshot do mês fechado após lançamento retroativo no client do app", async () => {
+    const previous = shiftMonthKey(monthKey(new Date()), -1);
+
+    await testPrisma.income.create({
+      data: { name: "Salário", amountCents: 500000, startMonth: "2026-01" },
+    });
+
+    // Escrita no mês corrente dispara a captura: o mês fechado ganha snapshot.
+    await prisma.variableExpense.create({
+      data: {
+        description: "Hoje",
+        amountCents: 1000,
+        date: new Date(),
+        paymentMethod: "PIX",
+      },
+    });
+    const before = await testPrisma.monthlySnapshot.findUnique({
+      where: { monthKey: previous },
+    });
+    expect(before).not.toBeNull();
+    expect(before?.variableExpensesCents).toBe(0);
+
+    // Lançamento retroativo no mês que já tem snapshot: o gancho não memoiza,
+    // então o snapshot é recalculado na hora (histórico espelha o dado real).
+    await prisma.variableExpense.create({
+      data: {
+        description: "Retroativo",
+        amountCents: 25000,
+        date: new Date(`${previous}-15T12:00:00.000Z`),
+        paymentMethod: "PIX",
+      },
+    });
+
+    const after = await testPrisma.monthlySnapshot.findUnique({
+      where: { monthKey: previous },
+    });
+    expect(after?.variableExpensesCents).toBe(25000);
+    expect(after?.consumedCents).toBe(25000);
+  });
 });

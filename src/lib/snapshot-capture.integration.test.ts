@@ -187,3 +187,118 @@ describe("ensureClosedMonthSnapshots", () => {
     ).rejects.toThrow("Mês inválido");
   });
 });
+
+describe("ensureClosedMonthSnapshots — recálculo automático (recalculate)", () => {
+  beforeEach(async () => {
+    await resetDatabase();
+    await seedVigentItems();
+  });
+
+  afterAll(async () => {
+    await disconnectTestDatabase();
+  });
+
+  it("recalcula o mês fechado após lançamento retroativo", async () => {
+    await ensureClosedMonthSnapshots(prisma, { now: NOW, months: 1 });
+    const before = await prisma.monthlySnapshot.findUnique({
+      where: { monthKey: "2026-09" },
+    });
+    expect(before?.variableExpensesCents).toBe(0);
+
+    // Lançamento retroativo no mês que já tem snapshot.
+    await prisma.variableExpense.create({
+      data: {
+        description: "Mercado",
+        amountCents: 20000,
+        date: new Date("2026-09-10T15:00:00.000Z"),
+        paymentMethod: "PIX",
+      },
+    });
+
+    const result = await ensureClosedMonthSnapshots(prisma, {
+      now: NOW,
+      months: 1,
+      recalculate: true,
+    });
+
+    expect(result.recalculated).toEqual(["2026-09"]);
+    expect(result.created).toEqual([]);
+    expect(result.kept).toEqual([]);
+
+    const after = await prisma.monthlySnapshot.findUnique({
+      where: { monthKey: "2026-09" },
+    });
+    expect(after?.variableExpensesCents).toBe(20000);
+    expect(after?.consumedCents).toBe(140000);
+
+    // Categorias acompanham o recálculo (fixa + avulso nova).
+    const categories = await prisma.monthlyCategorySnapshot.findMany({
+      where: { monthKey: "2026-09" },
+    });
+    expect(
+      categories.map((category) => [category.categoryKey, category.amountCents]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["moradia", 120000],
+        ["", 20000],
+      ]),
+    );
+    expect(categories).toHaveLength(2);
+  });
+
+  it("também cria os meses ausentes da janela", async () => {
+    const result = await ensureClosedMonthSnapshots(prisma, {
+      now: NOW,
+      months: 3,
+      recalculate: true,
+    });
+
+    expect(result.created).toEqual(["2026-08", "2026-09"]);
+    expect(result.recalculated).toEqual([]);
+    expect(result.empty).toEqual(["2026-07"]);
+  });
+
+  it("remove o snapshot do mês que ficou sem movimentação", async () => {
+    await ensureClosedMonthSnapshots(prisma, { now: NOW, months: 1 });
+    expect(
+      await prisma.monthlySnapshot.count({ where: { monthKey: "2026-09" } }),
+    ).toBe(1);
+
+    // A família apaga tudo o que havia no mês (fixas, renda, avulsos).
+    await prisma.income.deleteMany({});
+    await prisma.fixedExpense.deleteMany({});
+
+    const result = await ensureClosedMonthSnapshots(prisma, {
+      now: NOW,
+      months: 1,
+      recalculate: true,
+    });
+
+    expect(result.removed).toEqual(["2026-09"]);
+    expect(
+      await prisma.monthlySnapshot.count({ where: { monthKey: "2026-09" } }),
+    ).toBe(0);
+    // Categorias caem em cascata.
+    expect(
+      await prisma.monthlyCategorySnapshot.count({
+        where: { monthKey: "2026-09" },
+      }),
+    ).toBe(0);
+  });
+
+  it("mesmo esvaziado, sem recálculo o snapshot segue como estava", async () => {
+    await ensureClosedMonthSnapshots(prisma, { now: NOW, months: 1 });
+    await prisma.income.deleteMany({});
+    await prisma.fixedExpense.deleteMany({});
+
+    const result = await ensureClosedMonthSnapshots(prisma, {
+      now: NOW,
+      months: 1,
+    });
+
+    expect(result.empty).toEqual(["2026-09"]);
+    expect(
+      await prisma.monthlySnapshot.count({ where: { monthKey: "2026-09" } }),
+    ).toBe(1);
+  });
+});

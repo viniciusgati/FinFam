@@ -1,32 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { prismaMock, txCardPurchaseMock, classifyInvoiceTitlesMock } =
-  vi.hoisted(() => {
-    const txCardPurchase = { deleteMany: vi.fn(), createMany: vi.fn() };
-    const prisma = {
-      creditCard: { findUnique: vi.fn() },
-      cardPurchase: {
-        findMany: vi.fn(),
-        groupBy: vi.fn(),
-        deleteMany: vi.fn(),
-        createMany: vi.fn(),
-      },
-      variableExpense: { findMany: vi.fn(), groupBy: vi.fn() },
-      fixedExpense: { findMany: vi.fn(), groupBy: vi.fn() },
-      $transaction: vi.fn(
-        async (
-          fn: (tx: { cardPurchase: typeof txCardPurchase }) => Promise<unknown>,
-        ) => fn({ cardPurchase: txCardPurchase }),
-      ),
-    };
-    return {
-      prismaMock: prisma,
-      txCardPurchaseMock: txCardPurchase,
-      classifyInvoiceTitlesMock: vi.fn(),
-    };
-  });
+const {
+  prismaMock,
+  recalculateMock,
+  txCardPurchaseMock,
+  classifyInvoiceTitlesMock,
+} = vi.hoisted(() => {
+  const txCardPurchase = { deleteMany: vi.fn(), createMany: vi.fn() };
+  const prisma = {
+    creditCard: { findUnique: vi.fn() },
+    cardPurchase: {
+      findMany: vi.fn(),
+      groupBy: vi.fn(),
+      deleteMany: vi.fn(),
+      createMany: vi.fn(),
+    },
+    variableExpense: { findMany: vi.fn(), groupBy: vi.fn() },
+    fixedExpense: { findMany: vi.fn(), groupBy: vi.fn() },
+    $transaction: vi.fn(
+      async (
+        fn: (tx: { cardPurchase: typeof txCardPurchase }) => Promise<unknown>,
+      ) => fn({ cardPurchase: txCardPurchase }),
+    ),
+  };
+  return {
+    prismaMock: prisma,
+    recalculateMock: vi.fn(),
+    txCardPurchaseMock: txCardPurchase,
+    classifyInvoiceTitlesMock: vi.fn(),
+  };
+});
 
-vi.mock("@/lib/db", () => ({ prisma: prismaMock }));
+vi.mock("@/lib/db", () => ({
+  prisma: prismaMock,
+  recalculateClosedMonthSnapshots: recalculateMock,
+}));
 vi.mock("@/lib/ai/invoice-category", () => ({
   classifyInvoiceTitles: classifyInvoiceTitlesMock,
 }));
@@ -204,6 +212,8 @@ describe("POST /api/card-invoices/import — dryRun", () => {
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
     expect(prismaMock.cardPurchase.deleteMany).not.toHaveBeenCalled();
     expect(prismaMock.cardPurchase.createMany).not.toHaveBeenCalled();
+    // Sem escrita, não há recálculo de snapshot.
+    expect(recalculateMock).not.toHaveBeenCalled();
     // DeepSeek só na confirmação (não no preview).
     expect(classifyInvoiceTitlesMock).not.toHaveBeenCalled();
   });
@@ -255,6 +265,9 @@ describe("POST /api/card-invoices/import — confirmação", () => {
     // Exclusão + inserção existem apenas dentro da transação (atomicidade).
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
     expect(prismaMock.cardPurchase.deleteMany).not.toHaveBeenCalled();
+    // Pós-commit: o recálculo dos snapshots roda uma única vez, depois da
+    // transação (o gancho por operação lê dados não commitados).
+    expect(recalculateMock).toHaveBeenCalledTimes(1);
     expect(prismaMock.cardPurchase.createMany).not.toHaveBeenCalled();
     expect(txCardPurchaseMock.deleteMany).toHaveBeenCalledWith({
       where: { id: { in: ["ajuste"] } },
@@ -370,6 +383,8 @@ describe("POST /api/card-invoices/import — confirmação", () => {
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
     expect(prismaMock.cardPurchase.deleteMany).not.toHaveBeenCalled();
     expect(prismaMock.cardPurchase.createMany).not.toHaveBeenCalled();
+    // Transação revertida: nada foi gravado, nada a recalcular.
+    expect(recalculateMock).not.toHaveBeenCalled();
   });
 });
 

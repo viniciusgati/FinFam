@@ -2,10 +2,15 @@
  * Captura de snapshots de meses fechados.
  *
  * Regras (decisão de produto):
- * - Um mês fechado é capturado **uma única vez**: existente nunca é sobrescrito
- *   automaticamente; correções passam pelo CLI `db:snapshots --force`.
- * - Meses sem movimentação não geram snapshot (ver `hasSnapshotData`).
- * - A janela automática é `SNAPSHOT_AUTO_MONTHS`; o CLI cobre backfill maior.
+ * - Um mês fechado é capturado na primeira oportunidade e **recalculado
+ *   automaticamente** quando um lançamento altera seus dados (modo
+ *   `recalculate`, usado pelo gancho de escrita) — o histórico espelha o dado
+ *   real, não o estado da primeira captura.
+ * - Meses sem movimentação não geram snapshot (ver `hasSnapshotData`); um mês
+ *   com snapshot que **fica vazio** tem o snapshot removido no recálculo.
+ * - O CLI `db:snapshots` cobre backfill (sem flags) e correção profunda
+ *   (`--force`) fora da janela automática.
+ * - A janela automática é `SNAPSHOT_AUTO_MONTHS`.
  *
  * O módulo é agnóstico de runtime: recebe um `PrismaClient` por parâmetro (o
  * client base do app, o do CLI ou o de testes de integração) e não importa
@@ -55,6 +60,13 @@ export interface EnsureSnapshotsOptions {
   months?: number;
   /** Recalcula snapshots existentes (correção explícita via CLI). */
   force?: boolean;
+  /**
+   * Recalcula snapshots existentes pós-mutação (gancho de escrita). Igual ao
+   * `force` na seleção de alvos, mas semanticamente é o "espelhar o dado real"
+   * do histórico: cada lançamento novo/editado/excluído refresca a janela
+   * automática, sem exigir ação manual.
+   */
+  recalculate?: boolean;
   /** Processa um único mês `YYYY-MM` (correção explícita via CLI). */
   month?: string;
 }
@@ -62,12 +74,14 @@ export interface EnsureSnapshotsOptions {
 export interface EnsureSnapshotsResult {
   /** Meses cujo snapshot foi criado nesta chamada. */
   created: string[];
-  /** Meses recalculados (`force`). */
+  /** Meses recalculados (`force`/`recalculate`). */
   recalculated: string[];
-  /** Meses mantidos como estavam (já existiam, sem `force`). */
+  /** Meses mantidos como estavam (já existiam, sem `force`/`recalculate`). */
   kept: string[];
   /** Meses fechados sem movimentação — não geram snapshot. */
   empty: string[];
+  /** Snapshots removidos: mês recálculado que ficou sem movimentação. */
+  removed: string[];
 }
 
 const MONTH_ARG_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -148,10 +162,16 @@ async function replaceSnapshot(
   });
 }
 
+/** Remove o snapshot de um mês (recálculo que ficou vazio); categorias caem em cascata. */
+async function removeSnapshot(db: PrismaClient, monthKey: string): Promise<void> {
+  await db.monthlySnapshot.deleteMany({ where: { monthKey } });
+}
+
 /**
  * Garante os snapshots dos meses fechados alvo: cria os ausentes e, com
- * `force`, recalcula os existentes. Idempotente e seguro para rodar em
- * paralelo (`skipDuplicates` + transação por mês).
+ * `force`/`recalculate`, recalcula os existentes (e remove o de mês que ficou
+ * vazio). Idempotente e seguro para rodar em paralelo (`skipDuplicates` +
+ * transação por mês).
  */
 export async function ensureClosedMonthSnapshots(
   db: PrismaClient,
@@ -167,6 +187,7 @@ export async function ensureClosedMonthSnapshots(
     recalculated: [],
     kept: [],
     empty: [],
+    removed: [],
   };
   if (keys.length === 0) return result;
 
@@ -176,7 +197,11 @@ export async function ensureClosedMonthSnapshots(
   });
   const existing = new Set(existingRows.map((row) => row.monthKey));
 
-  const targets = options.force ? keys : missingMonthKeys(existing, keys);
+  // Backfill (CLI sem flags) toca apenas os ausentes. Correção (`force`) e
+  // recálculo pós-mutação (`recalculate`) processam a janela inteira: o
+  // histórico precisa refletir o dado atual, não o da primeira captura.
+  const refreshAll = options.force === true || options.recalculate === true;
+  const targets = refreshAll ? keys : missingMonthKeys(existing, keys);
   const targetSet = new Set(targets);
   result.kept = keys.filter((key) => !targetSet.has(key));
   if (targets.length === 0) return result;
@@ -220,11 +245,20 @@ export async function ensureClosedMonthSnapshots(
     });
 
     if (!hasSnapshotData(snapshot)) {
+      // Mês sem movimentação: nenhum snapshot novo. Se já existia um e a
+      // janela foi pedida em modo de atualização (`force`/`recalculate`), o
+      // recálculo "vazio" é a remoção — histórico não guarda mês que ficou
+      // sem movimentação (simetria com `hasSnapshotData`).
+      if (refreshAll && existing.has(key)) {
+        await removeSnapshot(db, key);
+        result.removed.push(key);
+        continue;
+      }
       result.empty.push(key);
       continue;
     }
 
-    if (options.force) {
+    if (refreshAll) {
       await replaceSnapshot(db, snapshot);
       (existing.has(key) ? result.recalculated : result.created).push(key);
       continue;

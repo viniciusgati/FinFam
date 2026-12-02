@@ -12,6 +12,11 @@ import { SNAPSHOT_AUTO_MONTHS } from "./snapshots";
  * A captura roda sobre o client base, então as escritas nas tabelas de
  * snapshot não reativam o gancho e falhas nela nunca derrubam a mutação
  * original.
+ *
+ * Pós-mutação a captura roda em modo **recálculo** (`recalculate: true`):
+ * lançamentos em meses que já têm snapshot atualizam o histórico na hora,
+ * espelhando o dado real. Por isso esse caminho **não memoiza** — cada
+ * lançamento pode mexer em um mês fechado.
  */
 function buildExtendedClient(base: PrismaClient) {
   return base.$extends({
@@ -21,7 +26,7 @@ function buildExtendedClient(base: PrismaClient) {
         async $allOperations({ model, operation, args, query }) {
           const result = await query(args);
           if (isSnapshotTrigger(model, operation)) {
-            await captureClosedMonthsSafe(base);
+            await captureClosedMonthsSafe(base, { recalculate: true });
           }
           return result;
         },
@@ -34,20 +39,30 @@ function buildExtendedClient(base: PrismaClient) {
 let lastCapturedMonthKey: string | null = null;
 
 /**
- * Captura os meses fechados ausentes, engolindo erros: snapshot é dado
- * derivado, a escrita/leitura do usuário não pode falhar por causa dele.
- * Não memoiza quando houve mês fechado vazio — um lançamento retroativo
- * posterior precisa poder criá-lo.
+ * Captura os meses fechados, engolindo erros: snapshot é dado derivado, a
+ * escrita/leitura do usuário não pode falhar por causa dele.
+ *
+ * - Modo de recálculo (`recalculate: true`, pós-mutação): nunca memoiza — um
+ *   lançamento retroativo pode alterar um mês que já tem snapshot.
+ * - Modo de leitura (rede de segurança): uma verificação por mês corrente por
+ *   processo, e não memoiza quando houve mês fechado vazio — um lançamento
+ *   retroativo posterior precisa poder criá-lo.
  */
-async function captureClosedMonthsSafe(base: PrismaClient): Promise<void> {
+async function captureClosedMonthsSafe(
+  base: PrismaClient,
+  { recalculate = false }: { recalculate?: boolean } = {},
+): Promise<void> {
   const current = monthKey(new Date());
-  if (lastCapturedMonthKey === current) return;
+  if (!recalculate && lastCapturedMonthKey === current) return;
 
   try {
     const result = await ensureClosedMonthSnapshots(base, {
       months: SNAPSHOT_AUTO_MONTHS,
+      recalculate,
     });
-    if (result.empty.length === 0) lastCapturedMonthKey = current;
+    if (!recalculate && result.empty.length === 0) {
+      lastCapturedMonthKey = current;
+    }
   } catch (error) {
     console.error(
       "Falha ao capturar snapshots de meses fechados:",
@@ -83,6 +98,17 @@ export const prisma = globalForPrisma.prisma ?? buildExtendedClient(basePrisma);
  */
 export function captureClosedMonths(): Promise<void> {
   return captureClosedMonthsSafe(basePrisma);
+}
+
+/**
+ * Recalcula a janela automática **depois** de uma mutação que o gancho não
+ * enxerga por inteiro: transações em lote disparam o gancho operação a
+ * operação, antes do commit, então a captura nesse meio-tempo lê dados
+ * incompletos. Chamar após o `prisma.$transaction(...)` (ex.: importação de
+ * fatura). Nunca lança.
+ */
+export function recalculateClosedMonthSnapshots(): Promise<void> {
+  return captureClosedMonthsSafe(basePrisma, { recalculate: true });
 }
 
 if (process.env.NODE_ENV !== "production") {

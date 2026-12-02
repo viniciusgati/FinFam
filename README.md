@@ -72,17 +72,19 @@ npm run dev
 
 ### Snapshots do histórico (`db:snapshots`)
 
-Os `monthly_snapshots` são a **memória imutável** dos meses fechados: um mês
+Os `monthly_snapshots` são a **memória recalculável** dos meses fechados: um mês
 anterior ao corrente vira snapshot na primeira escrita/leitura do mês seguinte
 (gancho no Prisma + rede de segurança de leitura — sem cron), com as **mesmas
 regras do dashboard** (vigência dos itens fixos e competência da fatura do
 cartão). A partir daí o dashboard de mês fechado e o `/historico` leem só o
-snapshot: editar, desativar ou apagar dados hoje **não muda o passado**.
+snapshot — e qualquer lançamento novo/editado/excluído **recalcula a janela
+automática de 12 meses**, mantendo o histórico espelhado no dado real.
 
 - Meses sem movimentação não geram snapshot; se receberem um lançamento
-  retroativo, a captura seguinte os pega.
-- Snapshots existentes **nunca são sobrescritos** automaticamente. Para corrigir
-  um mês fechado após ajustar dados, use `--force`:
+  retroativo, a captura seguinte os cria. Um mês que **fica** sem movimentação
+  tem o snapshot removido no recálculo.
+- O recálculo automático cobre os últimos 12 meses. Para meses mais antigos,
+  corrija explicitamente com `--force`:
 
 ```bash
 npm run db:snapshots                        # cria os ausentes dos últimos 60 meses
@@ -96,7 +98,8 @@ anteriores à série diária (ou dados de seed antigos) caem no cálculo ao vivo
 dashboard até um `--force` enriquecê-las.
 
 **O que conferir na saída:** uma linha por situação (`Snapshots criados`,
-`Mantidos`, `Sem movimentação (sem snapshot)`) e o total gravado no fim.
+`Snapshots recalculados`, `Mantidos`, `Sem movimentação (sem snapshot)`,
+`Removidos (ficaram sem movimentação)`) e o total gravado no fim.
 
 ## Se algo falhar
 

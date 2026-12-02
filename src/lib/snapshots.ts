@@ -6,9 +6,11 @@
  * (automática no write/leitura ou via CLI) vive em `snapshot-capture.ts`; o
  * dashboard lê o snapshot de meses fechados via `snapshot-month.ts`.
  *
- * Ciclo de vida (decisão de produto): um mês fechado é capturado uma única vez
- * e **nunca é sobrescrito** automaticamente; correções passam pelo CLI
- * `db:snapshots --force`.
+ * Ciclo de vida (decisão de produto): um mês fechado é capturado na primeira
+ * oportunidade e **recalculado automaticamente** quando um lançamento altera
+ * seus dados (janela de `SNAPSHOT_AUTO_MONTHS`); mês que fica sem movimentação
+ * tem o snapshot removido. O CLI `db:snapshots` cobre backfill profundo
+ * (60 meses) e correção (`--force`) fora dessa janela.
  */
 
 import { buildCategoryBreakdown } from "./category-breakdown";
