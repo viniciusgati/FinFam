@@ -946,16 +946,16 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
           </div>
         ) : (
           <>
-            <ul className="-mx-6 mt-4 flex snap-x gap-2 overflow-x-auto px-6 pb-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar-track]:bg-transparent">
+            <ul className="mt-4 flex flex-wrap gap-2">
               {orderedCards.map((card) => {
                 const selected = card.id === selectedCard?.id;
                 return (
-                  <li key={card.id} className="shrink-0 snap-start">
+                  <li key={card.id}>
                     <button
                       type="button"
                       onClick={() => selectCard(card.id)}
                       aria-pressed={selected}
-                      className={`block h-full min-w-36 rounded-xl border px-4 py-3 text-left transition ${
+                      className={`block h-full min-w-32 rounded-xl border px-4 py-2.5 text-left transition ${
                         selected
                           ? "border-transparent bg-emerald-950/60 ring-2 ring-emerald-500"
                           : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
@@ -963,7 +963,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     >
                       <span className="flex items-center gap-2">
                         <span
-                          className={`max-w-40 truncate text-sm font-medium ${
+                          className={`max-w-36 truncate text-sm font-medium ${
                             selected ? "text-emerald-100" : "text-foreground-muted"
                           }`}
                         >
@@ -986,14 +986,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   </li>
                 );
               })}
-              <li className="shrink-0 snap-start">
+              <li>
                 <button
                   type="button"
                   onClick={openNewCardForm}
                   aria-expanded={openForm === "card"}
                   aria-controls="card-form-panel"
                   disabled={disabled}
-                  className="block h-full min-w-36 rounded-xl border border-dashed border-border-strong px-4 py-3 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised hover:text-foreground disabled:opacity-60"
+                  className="block h-full min-w-32 rounded-xl border border-dashed border-border-strong px-4 py-2.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised hover:text-foreground disabled:opacity-60"
                 >
                   + Cadastrar cartão
                 </button>
