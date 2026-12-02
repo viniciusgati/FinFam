@@ -29,3 +29,12 @@ export function formatCents(cents: number): string {
     currency: "BRL",
   });
 }
+
+/**
+ * Formata centavos sem o prefixo da moeda (ex.: `123456` → `1.234,56`).
+ * Usado nas células de valor das tabelas, onde o cabeçalho "Valor" já diz a
+ * moeda e o "R$" rouba largura da descrição no celular.
+ */
+export function formatCentsValue(cents: number): string {
+  return formatCents(cents).replace(/^R\$\u00a0?/, "");
+}

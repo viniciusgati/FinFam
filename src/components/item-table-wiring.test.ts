@@ -100,15 +100,46 @@ function renderGastos(): string {
 }
 
 describe("tabelas de itens nas telas de listagem", () => {
-  it("saídas fixas: tabela com dia, valor e ações acessíveis", () => {
+  it("saídas fixas: tabela com dia, valor compacto e ações acessíveis", () => {
     const html = renderFixed();
 
     expect(html).toContain("<table");
     expect(html).toContain("Aluguel");
     expect(html).toContain("vence dia 5");
-    expect(html).toContain("R$ 1.500,00");
+    expect(html).toContain("1.500,00");
+    expect(html).not.toContain("R$ 1.500,00");
+    expect(html).toContain("rounded-full bg-emerald-400");
     expect(html).toContain('aria-label="Editar item: Aluguel"');
     expect(html).toContain('aria-label="Desativar item: Aluguel"');
+  });
+
+  it("item fixo inativo fica amarelado (tinta + nome + badge) com semáforo âmbar", () => {
+    const html = renderToStaticMarkup(
+      createElement(FixedItemsManager, {
+        endpoint: "/api/fixed-expenses",
+        title: "Saídas fixas",
+        dayField: "dueDay",
+        dayLabel: "Dia de vencimento",
+        dayVerb: "vence",
+        showCategory: true,
+        emptyMessage: "Nenhuma saída fixa cadastrada.",
+        ctaLabel: "Adicionar saída fixa",
+        savedMessage: "Saída fixa salva",
+        deactivatedMessage: "Saída fixa desativada",
+        reactivatedMessage: "Saída fixa reativada",
+        fallbackErrorMessage: "Não foi possível salvar.",
+        initialItems: [
+          FIXED_ITEM,
+          { ...FIXED_ITEM, id: "f3", name: "Streaming", active: false },
+        ],
+        categorySuggestions: [],
+      }),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain("bg-amber-950/40");
+    expect(html).toContain("inativa");
+    expect(html).toContain("rounded-full bg-amber-400");
+    expect(html).toContain('aria-label="Reativar item: Streaming"');
   });
 
   it("entradas fixas reutilizam o mesmo padrão (dayField receiveDay)", () => {
@@ -138,13 +169,14 @@ describe("tabelas de itens nas telas de listagem", () => {
     expect(html).not.toContain("Categoria</th>");
   });
 
-  it("entradas avulsas: tabela com data e valor em verde", () => {
+  it("entradas avulsas: tabela com data e valor compacto em verde", () => {
     const html = renderIncomes();
 
     expect(html).toContain("<table");
     expect(html).toContain("Venda da bike");
     expect(html).toContain("01/12/2026");
-    expect(html).toContain("+ R$ 500,00");
+    expect(html).toContain("+ 500,00");
+    expect(html).not.toContain("+ R$ 500,00");
     expect(html).toContain('aria-label="Excluir entrada: Venda da bike"');
   });
 
@@ -155,13 +187,15 @@ describe("tabelas de itens nas telas de listagem", () => {
     expect(html).toContain("Mercado");
     expect(html).toContain("05/12/2026");
     expect(html).toContain("Em aberto");
+    expect(html).toContain("120,00");
     expect(html).toContain("Marcar como pago");
     expect(html).toContain("Cartão — não conta no orçamento");
+    expect(html).toContain("rounded-full bg-amber-400");
     expect(html).toContain('aria-label="Editar gasto: Mercado"');
     expect(html).toContain('aria-label="Excluir gasto: Mercado"');
   });
 
-  it("gasto pago não mostra o botão de marcar como pago", () => {
+  it("gasto pago não mostra o botão de marcar como pago e sinaliza verde", () => {
     const html = renderToStaticMarkup(
       createElement(GastosManager, {
         mes: "2026-12",
@@ -174,6 +208,7 @@ describe("tabelas de itens nas telas de listagem", () => {
     );
 
     expect(html).not.toContain("Marcar como pago");
+    expect(html).toContain("rounded-full bg-emerald-400");
   });
 
   it("editar pela linha não rola a tela; pelo lápis sim (regressão mobile)", () => {

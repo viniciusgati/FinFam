@@ -7,6 +7,7 @@ import ItemTable, {
   PencilIcon,
   PowerIcon,
   RowIconButton,
+  RowValue,
   TrashIcon,
   type ItemTableProps,
 } from "./ItemTable";
@@ -136,13 +137,59 @@ describe("ItemTable", () => {
     expect(html).toContain("sm:truncate");
   });
 
-  it("linha em edição ganha destaque esmeralda com ponto fixo", () => {
+  it("linha em edição ganha destaque esmeralda; o ponto mostra o status da linha", () => {
     const html = renderTable({
       rowState: (item) => (item.id === "a1" ? "selected" : "default"),
     });
 
     expect(html).toContain("bg-emerald-950/40");
-    expect(html.match(/bg-emerald-400/g)?.length).toBe(1);
+    expect(html).not.toContain("bg-emerald-400");
+  });
+
+  it("semáforo da linha: verde para positive e âmbar para attention", () => {
+    const html = renderTable({
+      rowSignal: (item) => (item.id === "a1" ? "positive" : "attention"),
+    });
+
+    expect(html.match(/rounded-full bg-emerald-400/g)?.length).toBe(1);
+    expect(html.match(/rounded-full bg-amber-400/g)?.length).toBe(1);
+  });
+
+  it("o semáforo pulsa enquanto a linha está busy", () => {
+    const html = renderTable({
+      rowState: () => "busy",
+      rowSignal: () => "positive",
+    });
+
+    expect(html).toContain("bg-emerald-400 animate-pulse");
+  });
+
+  it("sem rowSignal, o pulso de busy aparece em verde", () => {
+    const html = renderTable({ rowState: () => "busy" });
+
+    expect(html).toContain("animate-pulse rounded-full bg-emerald-400");
+  });
+
+  it("rowTint amarelado marca a linha inteira de item inativo", () => {
+    const html = renderTable({
+      rowTint: (item) => (item.id === "a1" ? "amber" : "default"),
+    });
+
+    expect(html.match(/bg-amber-950\/40/g)?.length).toBe(1);
+  });
+
+  it("RowValue compacta o valor: fonte menor, tabular e tom por intenção", () => {
+    const value = renderToStaticMarkup(
+      createElement(RowValue, {}, "1.234,56"),
+    );
+
+    expect(value).toContain("text-[13px] sm:text-sm");
+    expect(value).toContain("tabular-nums");
+
+    const positive = renderToStaticMarkup(
+      createElement(RowValue, { tone: "positive" }, "+ 500,00"),
+    );
+    expect(positive).toContain("text-emerald-300");
   });
 
   it("célula de ações nunca propaga o clique para a linha (guarda na fonte)", () => {

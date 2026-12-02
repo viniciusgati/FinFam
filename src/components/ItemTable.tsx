@@ -47,6 +47,17 @@ export interface ItemTableProps<T> {  items: T[];
   actions?: (item: T) => ReactNode;
   /** Estado visual da linha (ocupada/desabilitada/em edição). */
   rowState?: (item: T) => ItemTableRowState;
+  /**
+   * Tinta persistente da linha: "amber" marca itens inativos com um fundo
+   * amarelado, visível de longe (badge "inativa" continua na descrição).
+   */
+  rowTint?: (item: T) => "default" | "amber";
+  /**
+   * Semáforo de estado da linha, sempre visível: "positive" (verde — ativo,
+   * pago) ou "attention" (âmbar — inativo, em aberto). O ponto pulsa enquanto
+   * a linha está busy; sem sinal, só o pulso de busy aparece.
+   */
+  rowSignal?: (item: T) => "positive" | "attention" | null | undefined;
 }
 
 const ALIGN_CLASS: Record<"left" | "right", string> = {
@@ -60,6 +71,11 @@ const ROW_STATE_CLASS: Record<ItemTableRowState, string> = {
   disabled: "opacity-40",
   selected: "bg-emerald-950/40",
 };
+
+const ROW_TINT_CLASS = {
+  default: "",
+  amber: "bg-amber-950/40",
+} as const;
 
 function columnClass<T>(column: ItemTableColumn<T>): string {
   return [
@@ -82,6 +98,8 @@ export default function ItemTable<T>({
   onRowClick,
   actions,
   rowState,
+  rowTint,
+  rowSignal,
 }: ItemTableProps<T>) {
   const clickable = onRowClick !== undefined;
 
@@ -113,6 +131,7 @@ export default function ItemTable<T>({
           {items.map((item) => {
             const state = rowState?.(item) ?? "default";
             const interactive = clickable && state !== "disabled";
+            const signal = rowSignal?.(item);
             return (
               <tr
                 key={getKey(item)}
@@ -123,21 +142,26 @@ export default function ItemTable<T>({
                   interactive ? "hover:bg-surface-raised" : "",
                   interactive ? "cursor-pointer active:bg-surface-strong" : "",
                   ROW_STATE_CLASS[state],
+                  ROW_TINT_CLASS[rowTint?.(item) ?? "default"],
                 ]
                   .filter(Boolean)
                   .join(" ")}
               >
                 <td className="max-w-0 px-3 py-2.5 sm:px-4">
                   <div className="flex items-center gap-2">
-                    {state === "busy" ? (
+                    {signal ? (
                       <span
-                        className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400"
                         aria-hidden="true"
+                        className={`inline-block h-2 w-2 shrink-0 rounded-full ${
+                          signal === "attention"
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                        }${state === "busy" ? " animate-pulse" : ""}`}
                       />
-                    ) : state === "selected" ? (
+                    ) : state === "busy" ? (
                       <span
-                        className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-400"
                         aria-hidden="true"
+                        className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400"
                       />
                     ) : null}
                     <div className="min-w-0 flex-1 text-base font-medium leading-snug text-foreground line-clamp-2 sm:truncate sm:text-sm sm:leading-normal">
@@ -223,6 +247,29 @@ export function RowIconButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * Célula de valor das tabelas: compacta (sem símbolo de moeda no conteúdo),
+ * fonte menor que a descrição, tabular e alinhada pela coluna. O tom positivo
+ * marca valores que somam (entradas).
+ */
+export function RowValue({
+  children,
+  tone = "default",
+}: {
+  children?: ReactNode;
+  tone?: "default" | "positive";
+}) {
+  return (
+    <span
+      className={`font-semibold tabular-nums text-[13px] sm:text-sm ${
+        tone === "positive" ? "text-emerald-300" : "text-foreground"
+      }`}
+    >
+      {children}
+    </span>
   );
 }
 

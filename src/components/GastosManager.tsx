@@ -46,6 +46,7 @@ import MaskedInput from "@/components/MaskedInput";
 import ItemTable, {
   PencilIcon,
   RowIconButton,
+  RowValue,
   TrashIcon,
 } from "@/components/ItemTable";
 import TermHelpLink from "@/components/TermHelpLink";
@@ -53,6 +54,7 @@ import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
 } from "@/components/CategoryDatalist";
 import { dateMaskToIso, isoToDateMask } from "@/lib/mask";
+import { formatCentsValue } from "@/lib/money";
 import { savedElsewhereMessage } from "@/lib/saved-elsewhere";
 import { deleteConfirmMessage } from "@/lib/delete-confirm";
 
@@ -138,13 +140,6 @@ function parseAmountInput(input: string): number | null {
 /** Converte centavos (1234) para a entrada em reais ("12,34"). */
 function formatAmountInput(cents: number): string {
   return (cents / 100).toFixed(2).replace(".", ",");
-}
-
-function formatBRL(cents: number): string {
-  return (cents / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
 }
 
 function formatDate(iso: string): string {
@@ -909,9 +904,7 @@ export default function GastosManager({
                 header: "Valor",
                 align: "right",
                 render: (expense) => (
-                  <span className="font-semibold tabular-nums text-foreground">
-                    {formatBRL(expense.amountCents)}
-                  </span>
+                  <RowValue>{formatCentsValue(expense.amountCents)}</RowValue>
                 ),
               },
             ]}
@@ -929,6 +922,9 @@ export default function GastosManager({
               if (submitting) return "disabled";
               return "default";
             }}
+            rowSignal={(expense) =>
+              expense.paid ? "positive" : "attention"
+            }
             actions={(expense) => {
               const deleting = deletingId === expense.id;
               const marking = markingId === expense.id;

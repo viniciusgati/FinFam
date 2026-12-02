@@ -7,11 +7,12 @@ import ItemTable, {
   PencilIcon,
   PowerIcon,
   RowIconButton,
+  RowValue,
 } from "@/components/ItemTable";
 import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
 } from "@/components/CategoryDatalist";
-import { formatCents, parseAmountToCents } from "@/lib/money";
+import { formatCentsValue, parseAmountToCents } from "@/lib/money";
 
 export interface FixedItem {
   id: string;
@@ -309,9 +310,11 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             primaryHeader="Nome"
             primary={(item) => (
               <>
-                {item.name}
+                <span className={item.active ? undefined : "text-amber-200"}>
+                  {item.name}
+                </span>
                 {!item.active && (
-                  <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                  <span className="ml-2 inline-block rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
                     inativa
                   </span>
                 )}
@@ -339,9 +342,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 header: "Valor",
                 align: "right",
                 render: (item) => (
-                  <span className="font-semibold tabular-nums text-foreground">
-                    {formatCents(item.amountCents)}
-                  </span>
+                  <RowValue>{formatCentsValue(item.amountCents)}</RowValue>
                 ),
               },
               {
@@ -374,7 +375,9 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
               if (busyId === item.id) return "busy";
               if (editingId === item.id) return "selected";
               return disabled ? "disabled" : "default";
-            }}            actions={(item) => (
+            }}
+            rowTint={(item) => (item.active ? "default" : "amber")}
+            rowSignal={(item) => (item.active ? "positive" : "attention")}            actions={(item) => (
               <>
                 <RowIconButton
                   label={`Editar item: ${item.name}`}

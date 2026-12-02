@@ -9,8 +9,9 @@ import {
   type FormEvent,
 } from "react";
 import MaskedInput from "@/components/MaskedInput";
-import ItemTable, { RowIconButton, TrashIcon } from "@/components/ItemTable";
+import ItemTable, { RowIconButton, RowValue, TrashIcon } from "@/components/ItemTable";
 import { dateMaskToIso, isoToDateMask } from "@/lib/mask";
+import { formatCentsValue } from "@/lib/money";
 import { savedElsewhereMessage } from "@/lib/saved-elsewhere";
 import { deleteConfirmMessage } from "@/lib/delete-confirm";
 
@@ -448,9 +449,9 @@ export default function ExtraIncomesManager({
                 header: "Valor",
                 align: "right",
                 render: (income) => (
-                  <span className="font-semibold tabular-nums text-emerald-300">
-                    + {formatBRL(income.amountCents)}
-                  </span>
+                  <RowValue tone="positive">
+                    + {formatCentsValue(income.amountCents)}
+                  </RowValue>
                 ),
               },
             ]}

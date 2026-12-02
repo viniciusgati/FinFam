@@ -5,6 +5,7 @@ import InvoiceImportPanel from "@/components/InvoiceImportPanel";
 import ItemTable, {
   PencilIcon,
   RowIconButton,
+  RowValue,
   TrashIcon,
 } from "@/components/ItemTable";
 import {
@@ -22,7 +23,7 @@ import {
   futureCommitmentsForCard,
 } from "@/lib/future-commitments";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
-import { formatCents, parseAmountToCents } from "@/lib/money";
+import { formatCents, formatCentsValue, parseAmountToCents } from "@/lib/money";
 import { familyMidnight } from "@/lib/time";
 import MaskedInput from "@/components/MaskedInput";
 import TermHelpLink from "@/components/TermHelpLink";
@@ -1017,19 +1018,25 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       className={`block h-full min-w-32 rounded-xl border px-4 py-2.5 text-left transition ${
                         selected
                           ? "border-transparent bg-emerald-950/60 ring-2 ring-emerald-500"
-                          : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
+                          : !card.active
+                            ? "border-amber-800/60 bg-amber-950/30 hover:border-amber-700/60 hover:bg-amber-950/50"
+                            : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span
                           className={`max-w-36 truncate text-sm font-medium ${
-                            selected ? "text-emerald-100" : "text-foreground-muted"
+                            selected
+                              ? "text-emerald-100"
+                              : !card.active
+                                ? "text-amber-200/80"
+                                : "text-foreground-muted"
                           }`}
                         >
                           {card.name}
                         </span>
                         {!card.active && (
-                          <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                          <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
                             inativo
                           </span>
                         )}
@@ -1078,7 +1085,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
                 <span className="truncate">{selectedCard.name}</span>
                 {!selectedCard.active && (
-                  <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                  <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
                     inativo
                   </span>
                 )}
@@ -1626,9 +1633,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     header: "Valor",
                     align: "right",
                     render: (purchase) => (
-                      <span className="font-semibold tabular-nums text-foreground">
-                        {formatCents(purchase.amountCents)}
-                      </span>
+                      <RowValue>
+                        {formatCentsValue(purchase.amountCents)}
+                      </RowValue>
                     ),
                   },
                 ]}

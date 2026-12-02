@@ -171,6 +171,17 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
     expect(html).toContain('aria-label="Editar compra: Supermercado"');
     expect(html).toContain('aria-label="Excluir compra: Supermercado"');
   });
+
+  it("cartão inativo fica amarelado no seletor e no painel", () => {
+    const html = render([
+      CARD,
+      { ...CARD, id: "c2", name: "Inativo", active: false, limitCents: null },
+    ]);
+
+    expect(html).toContain("bg-amber-950/30");
+    expect(html).toContain("bg-amber-950 px-2 py-0.5");
+    expect(html).toContain("inativo");
+  });
 });
 
 describe("CreditCardsManager (fuso da competência)", () => {
