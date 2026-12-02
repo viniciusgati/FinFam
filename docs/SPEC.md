@@ -708,10 +708,12 @@ próprio: o veredito e o marcador entram no card principal.
   um ciclo de 30 = 60%) — desenhado como **marcador na barra de progresso do
   card** (a "linha do ritmo"), à esquerda do preenchimento quando o consumo
   está acima do ritmo.
-- **Veredito** logo abaixo da barra: percentual ≤ decorrido →
+- **Veredito** logo abaixo da barra, em **branco** (contraste sobre o fundo
+  colorido do card): percentual ≤ decorrido →
   _"Dentro do ritmo do ciclo."_; percentual > decorrido →
   _"Acima do ritmo do ciclo."_. Empate é dentro. `role="status"` +
-  `aria-live="polite"`.
+  `aria-live="polite"`; o marcador do ciclo decorrido na barra também é
+  branco.
 - **Derivação sem consulta**: o percentual e os dias vêm dos dados já
   carregados (`consumptionView.percent`/`view.percent` e a série do ciclo
   `elapsedDay`/`daysInMonth`) — nenhuma consulta adicional.

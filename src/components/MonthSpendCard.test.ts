@@ -265,6 +265,9 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     // Marcador posicionado em 60% da barra.
     expect(html).toContain("left:60%");
     expect(html).toContain('role="status"');
+    // Contraste no fundo colorido do card: veredito e marcador em branco.
+    expect(html).toContain("text-white");
+    expect(html).toContain("bg-white");
   });
 
   it("sem ritmo (ciclo fechado/futuro) não há marcador nem veredito", () => {

@@ -148,7 +148,7 @@ export default function MonthSpendCard({
               {pace ? (
                 <div
                   aria-hidden
-                  className="absolute top-0 h-full w-0.5 bg-current"
+                  className="absolute top-0 h-full w-0.5 bg-white"
                   style={{ left: `${pace.elapsedPercent}%` }}
                 />
               ) : null}
@@ -158,7 +158,7 @@ export default function MonthSpendCard({
               <p
                 role="status"
                 aria-live="polite"
-                className="text-sm font-medium opacity-90"
+                className="text-sm font-semibold text-white"
               >
                 {pace.label}
               </p>
