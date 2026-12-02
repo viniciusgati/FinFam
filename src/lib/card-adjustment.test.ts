@@ -5,6 +5,7 @@ import {
   CARD_SELECTION_ERROR,
   buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
+  futureCycleAdjustmentNotice,
   invoiceMonthKeyForCycle,
   invoiceTotalsByCard,
   validateCardAdjustment,
@@ -186,6 +187,14 @@ describe("cardAdjustmentFeedback", () => {
     );
     expect(CARD_NETWORK_ERROR).toBe(
       "Não foi possível ajustar a fatura. Tente novamente.",
+    );
+  });
+});
+
+describe("futureCycleAdjustmentNotice", () => {
+  it("cita o mês de fatura ajustado no ciclo futuro", () => {
+    expect(futureCycleAdjustmentNotice("2027-01")).toBe(
+      "Ciclo futuro: ajuste da fatura de janeiro de 2027.",
     );
   });
 });

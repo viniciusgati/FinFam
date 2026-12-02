@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   buildQuickCardPurchasePayload,
@@ -46,6 +47,12 @@ interface QuickExpenseCardProps {
   referenceMonthKey?: string;
   windowStart?: string;
   windowNextStart?: string;
+  /**
+   * Modo do **próximo ciclo** (cartão fora de sincronia): o bloco aceita
+   * apenas compra no cartão — avulsos/PIX e entradas continuam exclusivos do
+   * ciclo corrente. Sem cartão ativo, mostra o estado vazio de cadastro.
+   */
+  cardOnly?: boolean;
 }
 
 export default function QuickExpenseCard({
@@ -54,6 +61,7 @@ export default function QuickExpenseCard({
   referenceMonthKey,
   windowStart,
   windowNextStart,
+  cardOnly = false,
 }: QuickExpenseCardProps) {
   const router = useRouter();
   const [entryType, setEntryType] = useState<EntryType>("expense");
@@ -67,7 +75,12 @@ export default function QuickExpenseCard({
   const [successMessage, setSuccessMessage] = useState("Gasto criado");
   const [submitting, setSubmitting] = useState(false);
 
-  const isIncome = entryType === "income";
+  const isIncome = !cardOnly && entryType === "income";
+  // No modo cardOnly o PIX não é opção: sem escolha explícita, o cartão
+  // selecionado é o primeiro da lista (ou vazio, quando não há cartão ativo).
+  const effectivePayment =
+    cardOnly && payment === PIX_OPTION ? (cards[0]?.id ?? "") : payment;
+  const isPix = effectivePayment === PIX_OPTION;
 
   function selectEntryType(type: EntryType) {
     if (type === entryType) return;
@@ -163,9 +176,8 @@ export default function QuickExpenseCard({
       return;
     }
 
-    const target: QuickExpenseTarget =
-      payment === PIX_OPTION ? "pix" : "card";
-    const cardId = target === "pix" ? undefined : payment;
+    const target: QuickExpenseTarget = isPix ? "pix" : "card";
+    const cardId = target === "pix" ? undefined : effectivePayment;
     const input = { ...baseInput, category, target, cardId };
     const validation = validateQuickExpense(input);
     setErrors(validation);
@@ -189,49 +201,66 @@ export default function QuickExpenseCard({
         Lançamento rápido
       </h2>
 
-      <div
-        role="group"
-        aria-label="Tipo de lançamento"
-        className="mt-3 inline-flex gap-1 rounded-lg border border-border-strong p-1"
-      >
-        <button
-          type="button"
-          aria-pressed={entryType === "expense"}
-          onClick={() => selectEntryType("expense")}
-          className={`${TYPE_BUTTON_CLASSES} ${
-            entryType === "expense"
-              ? "bg-emerald-600 text-white focus-visible:ring-emerald-600"
-              : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-emerald-600"
-          }`}
+      {!cardOnly ? (
+        <div
+          role="group"
+          aria-label="Tipo de lançamento"
+          className="mt-3 inline-flex gap-1 rounded-lg border border-border-strong p-1"
         >
-          Despesa
-        </button>
-        <button
-          type="button"
-          aria-pressed={entryType === "income"}
-          onClick={() => selectEntryType("income")}
-          className={`${TYPE_BUTTON_CLASSES} ${
-            entryType === "income"
-              ? "bg-sky-600 text-white focus-visible:ring-sky-600"
-              : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-sky-600"
-          }`}
-        >
-          Entrada
-        </button>
-      </div>
+          <button
+            type="button"
+            aria-pressed={entryType === "expense"}
+            onClick={() => selectEntryType("expense")}
+            className={`${TYPE_BUTTON_CLASSES} ${
+              entryType === "expense"
+                ? "bg-emerald-600 text-white focus-visible:ring-emerald-600"
+                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-emerald-600"
+            }`}
+          >
+            Despesa
+          </button>
+          <button
+            type="button"
+            aria-pressed={entryType === "income"}
+            onClick={() => selectEntryType("income")}
+            className={`${TYPE_BUTTON_CLASSES} ${
+              entryType === "income"
+                ? "bg-sky-600 text-white focus-visible:ring-sky-600"
+                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-sky-600"
+            }`}
+          >
+            Entrada
+          </button>
+        </div>
+      ) : null}
 
       <p className="mt-2 text-sm text-foreground-muted">
         {isIncome
           ? "Registre uma entrada em segundos, sem sair do dashboard."
-          : "Registre um gasto em segundos, sem sair do dashboard."}
+          : cardOnly
+            ? "Registre uma compra no cartão em segundos, sem sair do dashboard."
+            : "Registre um gasto em segundos, sem sair do dashboard."}
       </p>
-      {!isIncome && payment === PIX_OPTION ? (
+      {!isIncome && isPix ? (
         <p className="mt-1 text-xs text-foreground-muted">
           Este lançamento já nasce marcado como pago.
         </p>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+      {cardOnly && cards.length === 0 ? (
+        <div className="mt-4">
+          <p className="text-sm text-foreground-muted">
+            Nenhum cartão ativo. Cadastre um cartão para lançar compras.
+          </p>
+          <Link
+            href="/cartoes"
+            className="mt-3 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          >
+            Cadastrar cartão
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
         <div className="grid gap-4 lg:grid-cols-4">
           {!isIncome ? (
             <label className="flex flex-col gap-1 text-sm font-medium text-foreground-muted">
@@ -239,13 +268,15 @@ export default function QuickExpenseCard({
               <select
                 id="quick-payment"
                 name="payment"
-                value={payment}
+                value={effectivePayment}
                 onChange={(event) => setPayment(event.target.value)}
                 aria-invalid={Boolean(errors.cardId)}
                 aria-describedby={errors.cardId ? "erro-quick-card" : undefined}
                 className={FIELD_CLASSES}
               >
-                <option value={PIX_OPTION}>Dinheiro/PIX (já pago)</option>
+                {!cardOnly ? (
+                  <option value={PIX_OPTION}>Dinheiro/PIX (já pago)</option>
+                ) : null}
                 {cards.map((card) => (
                   <option key={card.id} value={card.id}>
                     {card.name}
@@ -367,7 +398,8 @@ export default function QuickExpenseCard({
             {feedback?.kind === "error" ? feedback.message : null}
           </div>
         </div>
-      </form>
+        </form>
+      )}
     </section>
   );
 }

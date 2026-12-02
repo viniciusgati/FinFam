@@ -9,7 +9,7 @@
  * competência exibido no dashboard e só aumenta o total.
  */
 
-import { shiftMonthKey } from "./finance";
+import { monthLabel, shiftMonthKey } from "./finance";
 import {
   invoiceLinesForMonth,
   type CardPurchaseRecord,
@@ -51,6 +51,15 @@ export function invoiceTotalsByCard(
     totals[line.cardId] = (totals[line.cardId] ?? 0) + line.amountCents;
   }
   return totals;
+}
+
+/**
+ * Rótulo do bloco quando o ciclo exibido é o **próximo** (história do cartão
+ * fora de sincronia): a fatura ajustada ainda não venceu — o aviso deixa isso
+ * explícito para não confundir com o ciclo corrente.
+ */
+export function futureCycleAdjustmentNotice(monthKey: string): string {
+  return `Ciclo futuro: ajuste da fatura de ${monthLabel(monthKey)}.`;
 }
 
 export interface CardAdjustmentInput {

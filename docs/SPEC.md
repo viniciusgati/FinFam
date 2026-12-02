@@ -114,16 +114,35 @@ gastos avulsos, §4). CRUD em `/entradas` e `/api/variable-incomes`.
   classificação das descrições usa o histórico local primeiro e, para o que
   restar, uma única chamada em lote à DeepSeek (exceção documentada à §7).
   Um modo de pré-visualização (`dryRun`) devolve o plano sem escrever nada.
-- **Ajuste rápido do cartão no dashboard** (história #374): bloco restrito ao
-  **ciclo corrente** que mostra os cartões `active = true` (por nome), o
-  **valor atual** e um campo para o **novo total**. "Valor atual" é o total de
-  **competência** já lançado na fatura do mês de fatura exibido no dashboard:
+- **Ajuste rápido do cartão no dashboard** (história #374): bloco disponível no
+  **ciclo corrente e no próximo ciclo** que mostra os cartões `active = true`
+  (por nome), o **valor atual** e um campo para o **novo total**. No próximo
+  ciclo o bloco exibe o aviso "Ciclo futuro: ajuste da fatura de <mês>."
+  (`futureCycleAdjustmentNotice`). "Valor atual" é o total de **competência**
+  já lançado na fatura do mês de fatura exibido no dashboard:
   `shiftMonthKey(mês do ciclo, cycleStartDay === 1 ? 0 : 1)` — o mesmo
   deslocamento do seletor de mês. Salvar reaproveita a rota
   `POST /api/card-invoices/set-total` (cria o `CardPurchase` de ajuste com a
   diferença; valor igual é no-op; valor menor é recusado com `400`) e depois
   chama `router.refresh()`. O bloco **só aumenta** o total; reduzir a fatura
-  continua exigindo editar/excluir lançamentos em `/cartoes`.
+  continua exigindo editar/excluir lançamentos em `/cartoes`. Com
+  `cycleStartDay = 1` e cartão com `dueDay <= closingDay`, a compra de ajuste
+  do próximo ciclo aterra no mês anterior — o recálculo automático do
+  snapshot (§4.6) mantém o histórico coerente.
+- **Cartões fora de sincronia — próximo ciclo aberto para cartão:** a fatura
+  em formação de um cartão cuja competência adianta em relação ao ciclo (ex.:
+  fechamento dia 1, vencimento ≤ fechamento) compete no **ciclo seguinte**.
+  Por isso o ciclo corrente e o **imediatamente seguinte** (`isNext` em
+  `resolveCycleReference`) ficam "abertos para cartão": o **Ajuste rápido do
+  cartão** (acima) e o **Lançamento rápido restrito a compra no cartão**
+  (`QuickExpenseCard` com `cardOnly` — sem PIX/dinheiro e sem entradas,
+  subtítulo "Registre uma compra no cartão…"; sem cartão ativo, estado vazio
+  com link para `/cartoes`) funcionam nos dois. A mensagem "salvo em outro
+  ciclo" usa a janela exibida, então uma compra lançada no próximo ciclo com
+  data de hoje avisa que o consumo cai no ciclo corrente (competência pela
+  data da compra). Avulsos/PIX, entradas, simulador "Posso comprar?" e
+  diagnóstico do período continuam **exclusivos do ciclo corrente**; ciclos
+  futuros mais distantes seguem em prévia sem lançamento.
 
 ### 3.5 Lista de compras
 
@@ -236,8 +255,9 @@ Na **pré-visualização de ciclo futuro**, o dashboard também mostra o card
 início da janela (`reference.asOf = window.start`), de modo que todos os dias
 do ciclo contam como restantes. O cartão é consumo (compras/parcelas pela
 data), não obrigação. O conjunto de dados é o mesmo já carregado pela prévia —
-nenhuma consulta adicional é feita; lançamento rápido e ajuste rápido do cartão
-continuam exclusivos do ciclo corrente.
+nenhuma consulta adicional é feita; lançamento rápido e ajuste rápido do
+cartão funcionam no ciclo corrente e no **próximo ciclo** (o lançamento
+restrito a compra no cartão — §3.4), permanecendo fechados nos demais.
 
 ### 4.2 Regra de situação (cor)
 
@@ -387,9 +407,9 @@ Esta seção **supersede** restrições anteriores desta SPEC onde houver confli
 - **Ajuste rápido do cartão** (história #374, substitui o simulador de compra na
   zona "Ações"): o usuário escolhe um cartão ativo, vê o valor atual da fatura
   do **mês de fatura exibido** e informa o novo total, que é lançado como ajuste
-  pela mesma semântica de `/cartoes` — só aumento (§3.4). O bloco só aparece no
-  ciclo corrente; a #374 é preservada e o ajuste rápido continua na zona
-  **"Ações"**.
+  pela mesma semântica de `/cartoes` — só aumento (§3.4). O bloco aparece no
+  ciclo corrente e no **próximo ciclo** (com o aviso "Ciclo futuro…", §3.4); a
+  #374 é preservada e o ajuste rápido continua na zona **"Ações"**.
 - **Simulador "Posso comprar?"** (história #367, zona **"Compromissos"**, abaixo
   de "Parcelas futuras"): renderizado na seção de compromissos do dashboard
   **apenas no ciclo corrente** e quando a diária existe. O usuário informa o
@@ -460,20 +480,25 @@ media_diaria       = consumo_disponivel / dias_da_janela   (Math.round)
   longo do ciclo); esta métrica separa o **consumo variável** das obrigações
   fixas, sem alterar nenhum desses cálculos.
 
-### 4.6 Mês fechado é imutável (snapshots)
+### 4.6 Mês fechado é um snapshot recalculável
 
 Um mês estritamente anterior ao corrente é **fechado**: seus números viram um
-snapshot (`monthly_snapshots`) e **não mudam mais**, mesmo que os dados de
-origem sejam editados, desativados ou apagados depois.
+snapshot (`monthly_snapshots`), fonte do `/historico` e das comparações.
 
 - **Captura sem cron:** a primeira escrita (gancho no client Prisma) ou a
   primeira leitura de `/` ou `/historico` no mês seguinte captura os meses
   fechados ausentes (janela automática de 12 meses). Meses sem movimentação não
   geram snapshot; se receberem um lançamento retroativo, a captura seguinte os
-  pega.
-- **Nunca sobrescreve:** existente nunca é recalculado automaticamente. A
-  correção explícita é `npm run db:snapshots -- --force [--month AAAA-MM]`
-  (§README).
+  cria.
+- **Recálculo automático:** qualquer lançamento criado, editado ou excluído
+  (incluindo ajustes de fatura e a importação de CSV) recalcula a janela
+  automática de 12 meses **depois** da mutação — o snapshot espelha o dado
+  real, não o estado da primeira captura. Mês fechado que fica **sem
+  movimentação** tem o snapshot removido (simetria com a regra de criação). O
+  gancho pós-mutação não memoiza: cada lançamento pode alterar um mês fechado.
+- **Correção profunda:** fora da janela automática, a correção é explícita via
+  `npm run db:snapshots -- --force [--month AAAA-MM]` (§README), que recalcula
+  (e remove, se o mês ficou vazio) os meses pedidos.
 - **Leitura:** o `/historico` e as comparações do dashboard leem o snapshot
   (agregados, série diária, consumo disponível e categorias) — `elapsedDay` é o
   mês inteiro. O **dashboard** em si é sempre recalculado ao vivo na janela do

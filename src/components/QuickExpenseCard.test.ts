@@ -215,3 +215,39 @@ describe("QuickExpenseCard (acessibilidade do formulário)", () => {
     );
   });
 });
+
+describe("QuickExpenseCard — modo do próximo ciclo (cardOnly)", () => {
+  it("esconde PIX e o toggle de tipo, com o primeiro cartão selecionado", () => {
+    const html = render({ cardOnly: true, cards: CARDS });
+
+    expect(html).not.toContain("Dinheiro/PIX (já pago)");
+    expect(html).not.toContain(">Entrada<");
+    expect(html).not.toContain(">Despesa<");
+    expect(html).not.toContain("Este lançamento já nasce marcado como pago.");
+    expect(html).toContain('value="1" selected=""');
+    expect(html).toContain("Nubank");
+    expect(html).toContain("Inter");
+  });
+
+  it("subtítulo explica que é compra no cartão no próximo ciclo", () => {
+    const html = render({ cardOnly: true, cards: CARDS });
+
+    expect(html).toContain(
+      "Registre uma compra no cartão em segundos, sem sair do dashboard.",
+    );
+    expect(html).not.toContain(
+      "Registre um gasto em segundos, sem sair do dashboard.",
+    );
+  });
+
+  it("sem cartão ativo mostra o estado vazio com link para /cartoes", () => {
+    const html = render({ cardOnly: true, cards: [] });
+
+    expect(html).toContain(
+      "Nenhum cartão ativo. Cadastre um cartão para lançar compras.",
+    );
+    expect(html).toContain('href="/cartoes"');
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain("<select");
+  });
+});

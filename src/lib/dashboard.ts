@@ -526,6 +526,11 @@ const MONTH_PARAM_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
  * que o corrente → ciclo fechado; maior → ciclo futuro. `asOf` limita os dados
  * carregados: ciclo corrente acumula até agora; ciclo fechado, até o fim da
  * janela; futuro, nenhum dado ainda.
+ *
+ * `isNext` marca o ciclo **imediatamente seguinte** ao corrente: ele fica
+ * "aberto para cartão" (história dos cartões com fechamento fora de sincronia
+ * com o ciclo — a fatura em formação compete nele). Ciclos futuros mais
+ * distantes continuam sendo prévia sem lançamento.
  */
 export interface CycleReference {
   cycleKey: string;
@@ -533,6 +538,8 @@ export interface CycleReference {
   asOf: Date;
   isCurrent: boolean;
   isFuture: boolean;
+  /** Ciclo imediatamente seguinte ao corrente — aberto para cartão/fatura. */
+  isNext: boolean;
 }
 
 export function resolveCycleReference(
@@ -542,6 +549,7 @@ export function resolveCycleReference(
   timeZone: string = resolveTimeZone(),
 ): CycleReference {
   const current = cycleWindow(now, cycleStartDay, timeZone);
+  const nextCycleKey = shiftMonthKey(current.cycleKey, 1);
 
   if (!mes || !MONTH_PARAM_PATTERN.test(mes)) {
     return {
@@ -550,6 +558,7 @@ export function resolveCycleReference(
       asOf: now,
       isCurrent: true,
       isFuture: false,
+      isNext: false,
     };
   }
 
@@ -561,6 +570,7 @@ export function resolveCycleReference(
       asOf: window.start,
       isCurrent: false,
       isFuture: true,
+      isNext: mes === nextCycleKey,
     };
   }
 
@@ -572,6 +582,7 @@ export function resolveCycleReference(
       asOf: window.nextStart,
       isCurrent: false,
       isFuture: false,
+      isNext: false,
     };
   }
 
@@ -581,6 +592,7 @@ export function resolveCycleReference(
     asOf: now,
     isCurrent: true,
     isFuture: false,
+    isNext: false,
   };
 }
 
@@ -871,6 +883,7 @@ export async function loadCycleAllowance(
     asOf: now,
     isCurrent: true,
     isFuture: false,
+    isNext: false,
   };
 
   const money = await loadCycleMoney(reference);

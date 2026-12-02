@@ -78,6 +78,21 @@ describe("QuickCardAdjustmentCard (renderização)", () => {
     expect(html).not.toContain("<select");
     expect(html).not.toContain("Salvar");
   });
+
+  it("no ciclo próximo exibe o aviso da fatura futura ajustada", () => {
+    const html = render({ isFutureCycle: true, monthKey: "2026-12" });
+
+    expect(html).toContain(
+      "Ciclo futuro: ajuste da fatura de dezembro de 2026.",
+    );
+    expect(html).toContain('role="note"');
+  });
+
+  it("no ciclo corrente não exibe o aviso de ciclo futuro", () => {
+    const html = render();
+
+    expect(html).not.toContain("Ciclo futuro");
+  });
 });
 
 /**

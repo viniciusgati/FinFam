@@ -158,6 +158,7 @@ export default async function DashboardPage({
   let isCurrentCycle = false;
   let isClosedCycle = false;
   let isFutureCycle = false;
+  let isNextCycle = false;
   let isNextDisabled = true;
 
   try {
@@ -170,6 +171,7 @@ export default async function DashboardPage({
     isCurrentCycle = reference.isCurrent;
     isClosedCycle = !reference.isCurrent && !reference.isFuture;
     isFutureCycle = reference.isFuture;
+    isNextCycle = reference.isNext;
     isNextDisabled = reference.isFuture;
     // O modo alternativo vale para o ciclo corrente e a prévia futura; no ciclo
     // fechado o card segue no modo renda (comparação histórica).
@@ -291,10 +293,11 @@ export default async function DashboardPage({
         })
       : null;
 
-    // O bloco de ajuste só existe no ciclo corrente: carrega os cartões e o
-    // total de competência do mês de fatura exibido (mesmo deslocamento do
-    // seletor de mês). Ajustes em ciclos fechado/futuro ficam fora de escopo.
-    if (isCurrentCycle) {
+    // Cartão/fatura fica "em aberto" no ciclo corrente E no **próximo**:
+    // cartões com fechamento fora de sincronia com o ciclo têm a fatura em
+    // formação competindo no ciclo seguinte. Ciclos fechados e futuros mais
+    // distantes continuam sem lançamento (só prévia).
+    if (isCurrentCycle || isNextCycle) {
       cardAdjustmentData = await loadCardAdjustmentData(
         invoiceMonthKeyForCycle(referenceMonthKey, cycleStartDay),
         now,
@@ -329,11 +332,10 @@ export default async function DashboardPage({
       ? buildShoppingPlan(shoppingItems, allowance?.dailyCents ?? 0)
       : null;
 
-  // Sugestões de categoria para o lançamento rápido: só fazem sentido no ciclo
-  // corrente (quando o card aparece); falha de leitura cai para [].
-  const categorySuggestions = isCurrentCycle
-    ? await loadCategorySuggestions()
-    : [];
+  // Sugestões de categoria para o lançamento rápido: fazem sentido no ciclo
+  // corrente e no próximo (quando o card aparece); falha cai para [].
+  const categorySuggestions =
+    isCurrentCycle || isNextCycle ? await loadCategorySuggestions() : [];
 
   // Guardado realizado do ciclo até hoje (não o orçamento variável inteiro):
   // `max(0, round(B × dias_decorridos / dias_da_janela) − consumo variável)`.
@@ -388,7 +390,10 @@ export default async function DashboardPage({
         ? [{ id: "shopping-list" as const, state: "error" as const }]
         : []),
     { id: "spend-advice", state: spendAdvice !== null ? "ok" : "error" },
-    { id: "quick-expense", state: isCurrentCycle ? "ok" : "error" },
+    {
+      id: "quick-expense",
+      state: isCurrentCycle || isNextCycle ? "ok" : "error",
+    },
     { id: "daily-allowance", state: allowance !== null ? "ok" : "error" },
     {
       id: "card-adjustment",
@@ -534,13 +539,14 @@ export default async function DashboardPage({
                       {(isCurrentCycle || allowance !== null) && (
                         <div
                           className={
-                            isCurrentCycle
+                            isCurrentCycle || isNextCycle
                               ? "grid items-stretch gap-6 md:grid-cols-2"
                               : "grid gap-6"
                           }
                         >
-                          {isCurrentCycle && (
+                          {(isCurrentCycle || isNextCycle) && (
                             <QuickExpenseCard
+                              cardOnly={!isCurrentCycle}
                               categorySuggestions={categorySuggestions}
                               cards={cardAdjustmentData?.cards ?? []}
                               referenceMonthKey={referenceMonthKey}
@@ -579,6 +585,7 @@ export default async function DashboardPage({
                           cards={cardAdjustmentData.cards}
                           totalsByCard={cardAdjustmentData.totalsByCard}
                           monthKey={cardAdjustmentData.monthKey}
+                          isFutureCycle={!isCurrentCycle}
                         />
                       )}
                     </>

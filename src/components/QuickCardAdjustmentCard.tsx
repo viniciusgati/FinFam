@@ -7,6 +7,7 @@ import {
   cardAdjustmentFeedback,
   CARD_AMOUNT_ERROR,
   CARD_SELECTION_ERROR,
+  futureCycleAdjustmentNotice,
   validateCardAdjustment,
 } from "@/lib/card-adjustment";
 import { formatCents } from "@/lib/money";
@@ -18,6 +19,8 @@ interface QuickCardAdjustmentCardProps {
   totalsByCard: Record<string, number>;
   /** Mês de fatura exibido no dashboard (YYYY-MM). */
   monthKey: string;
+  /** Ciclo exibido é o próximo (fatura ainda não venceu). */
+  isFutureCycle?: boolean;
 }
 
 interface SetTotalResponse {
@@ -41,6 +44,7 @@ export default function QuickCardAdjustmentCard({
   cards,
   totalsByCard,
   monthKey,
+  isFutureCycle = false,
 }: QuickCardAdjustmentCardProps) {
   const router = useRouter();
   const [cardId, setCardId] = useState("");
@@ -186,6 +190,14 @@ export default function QuickCardAdjustmentCard({
         Informe o total já consumido no cartão para atualizar a fatura do mês
         exibido, sem sair do dashboard.
       </p>
+      {isFutureCycle ? (
+        <p
+          role="note"
+          className="mt-2 text-sm font-medium text-amber-300"
+        >
+          {futureCycleAdjustmentNotice(monthKey)}
+        </p>
+      ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
         <div className="grid gap-4 md:grid-cols-3">

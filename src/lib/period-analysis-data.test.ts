@@ -119,6 +119,7 @@ function makeReference(now: Date): CycleReference {
     asOf: now,
     isCurrent: true,
     isFuture: false,
+    isNext: false,
   };
 }
 

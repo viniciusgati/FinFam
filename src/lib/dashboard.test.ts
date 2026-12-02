@@ -989,6 +989,7 @@ describe("resolveCycleReference — ?mes é o mês de início do ciclo", () => {
     );
     expect(reference.isCurrent).toBe(true);
     expect(reference.isFuture).toBe(false);
+    expect(reference.isNext).toBe(false);
     expect(reference.asOf).toBe(now);
   });
 
@@ -1011,6 +1012,7 @@ describe("resolveCycleReference — ?mes é o mês de início do ciclo", () => {
     expect(reference.cycleKey).toBe("2026-09");
     expect(reference.isCurrent).toBe(false);
     expect(reference.isFuture).toBe(false);
+    expect(reference.isNext).toBe(false);
     expect(reference.asOf.toISOString()).toBe("2026-10-15T03:00:00.000Z");
   });
 
@@ -1021,6 +1023,20 @@ describe("resolveCycleReference — ?mes é o mês de início do ciclo", () => {
     expect(reference.asOf.toISOString()).toBe("2026-11-15T03:00:00.000Z");
   });
 
+  it("o ciclo imediatamente seguinte é isNext (aberto para cartão)", () => {
+    const reference = resolveCycleReference("2026-11", now, 15);
+
+    expect(reference.isFuture).toBe(true);
+    expect(reference.isNext).toBe(true);
+  });
+
+  it("ciclo futuro mais distante não é isNext (só prévia)", () => {
+    const reference = resolveCycleReference("2026-12", now, 15);
+
+    expect(reference.isFuture).toBe(true);
+    expect(reference.isNext).toBe(false);
+  });
+
   it("mes inválido cai no ciclo corrente", () => {
     expect(resolveCycleReference("2026-13", now, 15).cycleKey).toBe("2026-10");
     expect(resolveCycleReference("abc", now, 15).cycleKey).toBe("2026-10");
@@ -1029,6 +1045,8 @@ describe("resolveCycleReference — ?mes é o mês de início do ciclo", () => {
   it("com cycleStartDay = 1 a moldura é o mês calendário", () => {
     expect(resolveCycleReference("2026-09", now, 1).cycleKey).toBe("2026-09");
     expect(resolveCycleReference(undefined, now, 1).cycleKey).toBe("2026-10");
+    // O próximo ciclo é o mês seguinte e também é isNext.
+    expect(resolveCycleReference("2026-11", now, 1).isNext).toBe(true);
   });
 });
 

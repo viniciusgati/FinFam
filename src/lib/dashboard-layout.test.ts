@@ -71,25 +71,29 @@ describe("layout do dashboard", () => {
     expect(daily).toBeGreaterThan(quick);
     expect(daily).toBeLessThan(gridEnd);
 
-    const quickBlock = jsxBlock(page, page.indexOf("{isCurrentCycle && ("));
+    const quickBlock = jsxBlock(
+      page,
+      page.indexOf("{(isCurrentCycle || isNextCycle) && ("),
+    );
     expect(quickBlock).toContain("<QuickExpenseCard");
   });
 
-  it("renderiza o Pode gastar por dia fora de qualquer bloco isCurrentCycle", () => {
+  it("renderiza o Pode gastar por dia fora dos blocos de cartão", () => {
     const page = readSource("../app/(app)/page.tsx");
-    const marker = "{isCurrentCycle && (";
+    const markers = ["{(isCurrentCycle || isNextCycle) && (", "{isCurrentCycle && ("];
 
-    let index = page.indexOf(marker);
-    expect(index).toBeGreaterThanOrEqual(0);
-    while (index >= 0) {
-      expect(jsxBlock(page, index)).not.toContain("<DailyAllowanceCard");
-      index = page.indexOf(marker, index + marker.length);
+    for (const marker of markers) {
+      let index = page.indexOf(marker);
+      while (index >= 0) {
+        expect(jsxBlock(page, index)).not.toContain("<DailyAllowanceCard");
+        index = page.indexOf(marker, index + marker.length);
+      }
     }
 
     expect(page).toContain("<DailyAllowanceCard");
   });
 
-  it("mantém o Pode gastar por dia em largura total na prévia de ciclo futuro", () => {
+  it("no próximo ciclo o Pode gastar por dia fica ao lado do lançamento de cartão", () => {
     const page = readSource("../app/(app)/page.tsx");
     const marker = "{(isCurrentCycle || allowance !== null) && (";
     const start = page.indexOf(marker);
@@ -99,13 +103,14 @@ describe("layout do dashboard", () => {
     const block = jsxBlock(page, start);
     const normalized = block.replace(/\s+/g, " ");
 
-    // Ciclo corrente: duas colunas. Ciclo futuro: container simples, sem
-    // meia coluna, para o card ocupar a largura total do conteúdo.
+    // Ciclo corrente e próximo: duas colunas (lançamento de cartão + diária).
+    // Ciclo futuro distante: container simples, sem meia coluna, para o card
+    // ocupar a largura total do conteúdo.
     expect(normalized).toContain(
-      'isCurrentCycle ? "grid items-stretch gap-6 md:grid-cols-2" : "grid gap-6"',
+      'isCurrentCycle || isNextCycle ? "grid items-stretch gap-6 md:grid-cols-2" : "grid gap-6"',
     );
     expect(block).toContain("<DailyAllowanceCard");
-    expect(jsxBlock(block, block.indexOf("{isCurrentCycle && ("))).toContain(
+    expect(jsxBlock(block, block.indexOf("{(isCurrentCycle || isNextCycle) && ("))).toContain(
       "<QuickExpenseCard",
     );
   });
@@ -765,11 +770,11 @@ describe("ajuste rápido do cartão no dashboard", () => {
     expect(block).toContain("savingsGoal?.savedCents ?? 0");
   });
 
-  it("carrega os cartões só no ciclo corrente", () => {
+  it("carrega os cartões no ciclo corrente e no próximo", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     expect(page).toMatch(
-      /if \(isCurrentCycle\) \{\s*cardAdjustmentData = await loadCardAdjustmentData\(/,
+      /if \(isCurrentCycle \|\| isNextCycle\) \{\s*cardAdjustmentData = await loadCardAdjustmentData\(/,
     );
     expect(page).toContain("invoiceMonthKeyForCycle(referenceMonthKey, cycleStartDay)");
   });

@@ -159,4 +159,36 @@ describe("POST /api/card-invoices/set-total", () => {
     );
     expect(invalidMonth.status).toBe(400);
   });
+
+  it("mês do próximo ciclo (cartão fora de sincronia) cria o ajuste na competência certa", async () => {
+    creditCardMock.findUnique.mockResolvedValue(card);
+    cardPurchaseMock.findMany.mockResolvedValue([]);
+    cardPurchaseMock.create.mockResolvedValue({
+      id: "p3",
+      cardId: "card-1",
+      description: "Ajuste de fatura",
+      amountCents: 30000,
+      purchaseDate: new Date("2026-12-01T03:00:00.000Z"),
+      category: "Ajuste",
+      installmentNumber: 1,
+      installmentsTotal: 1,
+      card,
+    });
+
+    const response = await POST(
+      jsonRequest({ cardId: "card-1", monthKey: "2027-01", totalCents: 30000 }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(cardPurchaseMock.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amountCents: 30000,
+        // Fechamento 20, vencimento 5 (dueOffset = 1): a compra do ajuste cai
+        // no dia 1 do ciclo 2026-12 para a parcela única competir em 2027-01 —
+        // a fatura em formação do cartão que "não acompanha" o ciclo.
+        purchaseDate: new Date("2026-12-01T03:00:00.000Z"),
+      }),
+      include: { card: true },
+    });
+  });
 });
