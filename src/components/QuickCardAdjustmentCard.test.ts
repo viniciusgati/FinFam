@@ -93,6 +93,17 @@ describe("QuickCardAdjustmentCard (renderização)", () => {
 
     expect(html).not.toContain("Ciclo futuro");
   });
+
+  it("exibe o campo de observação da devolução com o hint de quando é obrigatória", () => {
+    const html = render();
+
+    expect(html).toContain("Observação da devolução");
+    expect(html).toContain(
+      "Obrigatória quando o novo total for menor que o atual",
+    );
+    expect(html).toContain('id="quick-card-adjustment-observacao"');
+    expect(html).toContain('name="observacao"');
+  });
 });
 
 /**

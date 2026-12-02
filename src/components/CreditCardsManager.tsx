@@ -13,7 +13,10 @@ import {
   type CardPurchaseRecord,
   type InvoiceMonth,
 } from "@/lib/invoices";
-import { invoiceTotalsByCard } from "@/lib/card-adjustment";
+import {
+  CARD_OBSERVACAO_ERROR,
+  invoiceTotalsByCard,
+} from "@/lib/card-adjustment";
 import {
   buildFutureCommitments,
   futureCommitmentsForCard,
@@ -187,6 +190,10 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const [savingPurchase, setSavingPurchase] = useState(false);
 
   const [adjustmentTarget, setAdjustmentTarget] = useState("");
+  const [adjustmentObservacao, setAdjustmentObservacao] = useState("");
+  const [adjustmentObservacaoError, setAdjustmentObservacaoError] = useState<
+    string | null
+  >(null);
   const [savingAdjustment, setSavingAdjustment] = useState(false);
   const [adjustmentFieldError, setAdjustmentFieldError] = useState<string | null>(
     null,
@@ -815,7 +822,19 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       return;
     }
 
+    const currentCents = currentTotalCents;
+    const observacao = adjustmentObservacao.trim();
+    if (targetCents < currentCents && !observacao) {
+      // Devolução (alvo menor): o motivo é obrigatório.
+      setAdjustmentObservacaoError(CARD_OBSERVACAO_ERROR);
+      setAdjustmentFieldError(null);
+      setAdjustmentError(null);
+      setAdjustmentMessage(null);
+      return;
+    }
+
     setAdjustmentFieldError(null);
+    setAdjustmentObservacaoError(null);
     setAdjustmentError(null);
     setAdjustmentMessage(null);
     setSavingAdjustment(true);
@@ -828,6 +847,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
           cardId: selectedCard.id,
           monthKey: referenceMonth,
           totalCents: targetCents,
+          ...(observacao ? { observacao } : {}),
         }),
       });
       const data = (await response.json().catch(() => ({}))) as
@@ -847,9 +867,13 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         const purchase = data as CardPurchaseData;
         setAdjustmentMessage({
           type: "success",
-          text: `Ajuste criado: ${formatCents(purchase.amountCents)}. Fatura agora soma ${formatCents(targetCents)}`,
+          text:
+            purchase.amountCents < 0
+              ? `Devolução lançada: ${formatCents(-purchase.amountCents)}. Fatura agora soma ${formatCents(targetCents)}`
+              : `Ajuste criado: ${formatCents(purchase.amountCents)}. Fatura agora soma ${formatCents(targetCents)}`,
         });
         setAdjustmentTarget("");
+        setAdjustmentObservacao("");
         await reload();
         return;
       }
@@ -1232,6 +1256,40 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   )}
                 </label>
               </div>
+
+              <label className="block space-y-1">
+                <span className="text-sm font-medium text-foreground-muted">
+                  Observação da devolução
+                </span>
+                <input
+                  id="card-adjustment-observacao"
+                  name="observacao"
+                  type="text"
+                  placeholder="Ex.: estorno, compra cancelada"
+                  value={adjustmentObservacao}
+                  onChange={(event) => {
+                    setAdjustmentObservacao(event.target.value);
+                    setAdjustmentObservacaoError(null);
+                  }}
+                  aria-invalid={adjustmentObservacaoError ? true : undefined}
+                  disabled={loading || savingAdjustment}
+                  className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    adjustmentObservacaoError
+                      ? "border-red-500"
+                      : "border-border-strong"
+                  }`}
+                />
+                <span className="block text-xs text-foreground-muted">
+                  Obrigatória quando o novo total for menor que o atual — a
+                  diferença vira uma devolução na fatura (ex.: estorno,
+                  compra cancelada).
+                </span>
+                {adjustmentObservacaoError && (
+                  <span className="text-sm text-red-400">
+                    {adjustmentObservacaoError}
+                  </span>
+                )}
+              </label>
 
               <div className="flex items-center gap-3">
                 <button

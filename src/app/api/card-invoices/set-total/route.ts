@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
+  CARD_OBSERVACAO_ERROR,
+} from "@/lib/card-adjustment";
+import {
   adjustmentPurchaseDate,
   computeInvoiceAdjustment,
 } from "@/lib/invoice-adjustment";
@@ -8,7 +11,6 @@ import {
   cardPurchaseLookbackStart,
   cardPurchaseWindowEnd,
 } from "@/lib/invoices";
-import { formatCents } from "@/lib/money";
 import { firstErrorMessage, invoiceSetTotalSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -16,10 +18,13 @@ export const runtime = "nodejs";
 /**
  * Define o total da fatura de um cartão num mês (história #231).
  *
- * O ajuste é somente para cima: se `totalCents` for maior que o total já
- * lançado no mês, cria um `CardPurchase` à vista com a diferença (descrição
- * "Ajuste de fatura", categoria "Ajuste"); se for igual, é no-op; se for
- * menor, responde 400 sem criar nada.
+ * - Alvo **maior** que o lançado: cria um `CardPurchase` à vista com a
+ *   diferença (descrição "Ajuste de fatura", categoria "Ajuste").
+ * - Alvo **menor**: cria a **devolução** — `CardPurchase` à vista de valor
+ *   negativo (descrição `Devolução de fatura — <observação>`), que reduz o
+ *   total da fatura e o consumo do ciclo. A **observação é obrigatória**:
+ *   sem ela, responde 400 sem criar nada.
+ * - Alvo igual: no-op.
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.json().catch(() => null);
@@ -57,15 +62,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     totalCents,
   );
 
-  if (diffCents < 0) {
-    return NextResponse.json(
-      {
-        error: `O total-alvo (${formatCents(totalCents)}) é menor que o total já lançado (${formatCents(currentCents)}). Para corrigir para baixo, exclua/edite lançamentos existentes.`,
-      },
-      { status: 400 },
-    );
-  }
-
   if (diffCents === 0) {
     return NextResponse.json({ created: false, currentCents });
   }
@@ -74,6 +70,31 @@ export async function POST(request: Request): Promise<NextResponse> {
     { closingDay: card.closingDay, dueDay: card.dueDay },
     monthKey,
   );
+
+  if (diffCents < 0) {
+    const observacao = parsed.data.observacao?.trim() ?? "";
+    if (!observacao) {
+      return NextResponse.json(
+        { error: CARD_OBSERVACAO_ERROR },
+        { status: 400 },
+      );
+    }
+
+    const purchase = await prisma.cardPurchase.create({
+      data: {
+        cardId,
+        description: `Devolução de fatura — ${observacao}`,
+        amountCents: diffCents,
+        purchaseDate,
+        category: "Ajuste",
+        installmentNumber: 1,
+        installmentsTotal: 1,
+      },
+      include: { card: true },
+    });
+
+    return NextResponse.json(purchase, { status: 201 });
+  }
 
   const purchase = await prisma.cardPurchase.create({
     data: {

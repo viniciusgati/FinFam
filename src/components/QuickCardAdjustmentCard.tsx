@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
+  buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
   CARD_AMOUNT_ERROR,
   CARD_SELECTION_ERROR,
@@ -49,6 +50,7 @@ export default function QuickCardAdjustmentCard({
   const router = useRouter();
   const [cardId, setCardId] = useState("");
   const [amount, setAmount] = useState("");
+  const [observacao, setObservacao] = useState("");
   const [totals, setTotals] = useState(totalsByCard);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -64,7 +66,13 @@ export default function QuickCardAdjustmentCard({
     event.preventDefault();
     setFeedback(null);
 
-    const validation = validateCardAdjustment({ cardId, amount });
+    const validation = validateCardAdjustment({
+      cardId,
+      amount,
+      monthKey,
+      currentCents: cardId ? (totals[cardId] ?? 0) : undefined,
+      observacao,
+    });
     setError(validation.error);
     if (
       validation.error !== null ||
@@ -82,11 +90,15 @@ export default function QuickCardAdjustmentCard({
       const response = await fetch("/api/card-invoices/set-total", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cardId: selectedCardId,
-          monthKey,
-          totalCents: targetCents,
-        }),
+        body: JSON.stringify(
+          buildCardAdjustmentPayload({
+            cardId,
+            amount,
+            monthKey,
+            currentCents: totals[selectedCardId] ?? 0,
+            observacao,
+          }),
+        ),
       });
 
       if (response.status === 201) {
@@ -96,14 +108,15 @@ export default function QuickCardAdjustmentCard({
         const diffCents = data?.amountCents ?? targetCents;
         setFeedback({
           tone: "success",
-          message: cardAdjustmentFeedback({
-            status: "created",
-            diffCents,
-            totalCents: targetCents,
-          }),
+          message: cardAdjustmentFeedback(
+            diffCents < 0
+              ? { status: "devolucao", diffCents, totalCents: targetCents }
+              : { status: "created", diffCents, totalCents: targetCents },
+          ),
         });
         setTotals((previous) => ({ ...previous, [selectedCardId]: targetCents }));
         setAmount("");
+        setObservacao("");
         router.refresh();
         return;
       }
@@ -246,6 +259,23 @@ export default function QuickCardAdjustmentCard({
             />
           </label>
         </div>
+
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground-muted">
+          Observação da devolução
+          <input
+            id="quick-card-adjustment-observacao"
+            name="observacao"
+            type="text"
+            placeholder="Ex.: estorno, compra cancelada"
+            value={observacao}
+            onChange={(event) => setObservacao(event.target.value)}
+            className={FIELD_CLASSES}
+          />
+          <span className="text-xs font-normal text-foreground-muted">
+            Obrigatória quando o novo total for menor que o atual — a diferença
+            vira uma devolução na fatura.
+          </span>
+        </label>
 
         <div className="flex flex-col gap-2">
           <button

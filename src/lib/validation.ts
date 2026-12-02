@@ -156,12 +156,15 @@ export const cardPurchaseUpdateSchema =
 
 /**
  * Payload de "definir total da fatura" (história #231): cartão, mês de
- * competência (`YYYY-MM`) e total-alvo em centavos (inteiro positivo).
+ * competência (`YYYY-MM`) e total-alvo em centavos (inteiro positivo). Alvo
+ * menor que o lançado vira **devolução** e exige `observacao` (motivo) — a
+ * obrigatoriedade é da rota, porque depende do total já lançado.
  */
 export const invoiceSetTotalSchema = z.object({
   cardId: z.string().trim().min(1, "Selecione um cartão"),
   monthKey: z.string().regex(MONTH_REGEX, MONTH_MESSAGE),
   totalCents: amountCentsSchema,
+  observacao: z.string().trim().max(300).optional(),
 });
 
 /**

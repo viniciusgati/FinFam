@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CARD_AMOUNT_ERROR,
   CARD_NETWORK_ERROR,
+  CARD_OBSERVACAO_ERROR,
   CARD_SELECTION_ERROR,
   buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
@@ -91,7 +92,9 @@ describe("invoiceTotalsByCard", () => {
 
 describe("validateCardAdjustment", () => {
   it("sem cartão devolve erro de seleção e total nulo", () => {
-    expect(validateCardAdjustment({ cardId: "", amount: "12,34" })).toEqual({
+    expect(
+      validateCardAdjustment({ cardId: "", amount: "12,34", monthKey: "2026-12" }),
+    ).toEqual({
       cardId: null,
       totalCents: null,
       error: CARD_SELECTION_ERROR,
@@ -101,7 +104,9 @@ describe("validateCardAdjustment", () => {
 
   it("com cartão e valor vazio, zero ou inválido devolve erro de valor", () => {
     for (const amount of ["", "0", "1,234"]) {
-      expect(validateCardAdjustment({ cardId: "c1", amount })).toEqual({
+      expect(
+        validateCardAdjustment({ cardId: "c1", amount, monthKey: "2026-12" }),
+      ).toEqual({
         cardId: "c1",
         totalCents: null,
         error: CARD_AMOUNT_ERROR,
@@ -111,14 +116,59 @@ describe("validateCardAdjustment", () => {
   });
 
   it("aceita valor pt-BR válido e converte para centavos", () => {
-    expect(validateCardAdjustment({ cardId: "c1", amount: "12,34" })).toEqual({
+    expect(
+      validateCardAdjustment({ cardId: "c1", amount: "12,34", monthKey: "2026-12" }),
+    ).toEqual({
       cardId: "c1",
       totalCents: 1234,
       error: null,
     });
     expect(
-      validateCardAdjustment({ cardId: "c1", amount: "1.234,56" }),
+      validateCardAdjustment({ cardId: "c1", amount: "1.234,56", monthKey: "2026-12" }),
     ).toEqual({ cardId: "c1", totalCents: 123456, error: null });
+  });
+
+  it("alvo menor que o atual sem observação devolve erro de devolução", () => {
+    expect(
+      validateCardAdjustment({
+        cardId: "c1",
+        amount: "500,00",
+        monthKey: "2026-12",
+        currentCents: 70000,
+      }),
+    ).toEqual({
+      cardId: "c1",
+      totalCents: 50000,
+      error: CARD_OBSERVACAO_ERROR,
+    });
+    expect(CARD_OBSERVACAO_ERROR).toBe(
+      "Informe a observação da devolução (motivo do ajuste para baixo).",
+    );
+  });
+
+  it("alvo menor com observação (mesmo com espaços) é válido", () => {
+    expect(
+      validateCardAdjustment({
+        cardId: "c1",
+        amount: "500,00",
+        monthKey: "2026-12",
+        currentCents: 70000,
+        observacao: "  estorno da compra  ",
+      }).error,
+    ).toBeNull();
+  });
+
+  it("alvo maior ou igual não exige observação", () => {
+    for (const amount of ["700,00", "800,00"]) {
+      expect(
+        validateCardAdjustment({
+          cardId: "c1",
+          amount,
+          monthKey: "2026-12",
+          currentCents: 70000,
+        }).error,
+      ).toBeNull();
+    }
   });
 });
 
@@ -131,6 +181,23 @@ describe("buildCardAdjustmentPayload", () => {
         monthKey: "2026-12",
       }),
     ).toEqual({ cardId: "c1", monthKey: "2026-12", totalCents: 123456 });
+  });
+
+  it("inclui a observação no payload quando preenchida (devolução)", () => {
+    expect(
+      buildCardAdjustmentPayload({
+        cardId: "c1",
+        amount: "500,00",
+        monthKey: "2026-12",
+        currentCents: 70000,
+        observacao: "estorno",
+      }),
+    ).toEqual({
+      cardId: "c1",
+      monthKey: "2026-12",
+      totalCents: 50000,
+      observacao: "estorno",
+    });
   });
 
   it("devolve null para entrada inválida", () => {
@@ -175,9 +242,20 @@ describe("cardAdjustmentFeedback", () => {
 
   it("400 devolve a mensagem de erro da API", () => {
     const apiError =
-      "O total-alvo (R$ 500,00) é menor que o total já lançado (R$ 600,00). Para corrigir para baixo, exclua/edite lançamentos existentes.";
+      "Informe a observação da devolução (motivo do ajuste para baixo).";
     expect(cardAdjustmentFeedback({ status: "below", error: apiError })).toBe(
       apiError,
+    );
+  });
+
+  it("201 de devolução informa o valor devolvido (positivo) e o novo total", () => {
+    const message = cardAdjustmentFeedback({
+      status: "devolucao",
+      diffCents: -20000,
+      totalCents: 50000,
+    });
+    expect(nbsp(message)).toBe(
+      "Devolução lançada: R$ 200,00. Fatura agora soma R$ 500,00",
     );
   });
 

@@ -18,6 +18,9 @@ import { formatCents, parseAmountToCents } from "./money";
 
 export const CARD_SELECTION_ERROR = "Selecione um cartão";
 export const CARD_AMOUNT_ERROR = "Informe um valor maior que zero";
+/** Devolução (ajuste para baixo) exige o motivo — API e formulários. */
+export const CARD_OBSERVACAO_ERROR =
+  "Informe a observação da devolução (motivo do ajuste para baixo).";
 export const CARD_NETWORK_ERROR =
   "Não foi possível ajustar a fatura. Tente novamente.";
 
@@ -66,6 +69,13 @@ export interface CardAdjustmentInput {
   cardId: string;
   amount: string;
   monthKey: string;
+  /**
+   * Total já lançado no cartão no mês (o "Valor atual" do bloco). Quando
+   * informado e o alvo é **menor**, a devolução exige `observacao`.
+   */
+  currentCents?: number;
+  /** Motivo da devolução (obrigatório quando o alvo é menor que o atual). */
+  observacao?: string;
 }
 
 export interface CardAdjustmentValidation {
@@ -79,14 +89,18 @@ export interface CardAdjustmentPayload {
   cardId: string;
   monthKey: string;
   totalCents: number;
+  /** Enviado apenas quando informado (a rota a exige na devolução). */
+  observacao?: string;
 }
 
 /**
- * Valida os campos do bloco antes de qualquer requisição: cartão selecionado e
- * valor pt-BR positivo (`parseAmountToCents`). `error === null` indica válido.
+ * Valida os campos do bloco antes de qualquer requisição: cartão selecionado,
+ * valor pt-BR positivo (`parseAmountToCents`) e — quando o alvo é **menor**
+ * que o total já lançado — observação da devolução preenchida.
+ * `error === null` indica válido.
  */
 export function validateCardAdjustment(
-  input: Pick<CardAdjustmentInput, "cardId" | "amount">,
+  input: CardAdjustmentInput,
 ): CardAdjustmentValidation {
   if (!input.cardId) {
     return { cardId: null, totalCents: null, error: CARD_SELECTION_ERROR };
@@ -97,36 +111,53 @@ export function validateCardAdjustment(
     return { cardId: input.cardId, totalCents: null, error: CARD_AMOUNT_ERROR };
   }
 
+  const isDevolucao =
+    input.currentCents !== undefined && totalCents < input.currentCents;
+  if (isDevolucao && !input.observacao?.trim()) {
+    return { cardId: input.cardId, totalCents, error: CARD_OBSERVACAO_ERROR };
+  }
+
   return { cardId: input.cardId, totalCents, error: null };
 }
 
 /**
  * Monta o payload do `set-total` a partir de uma entrada já validada. Devolve
- * `null` quando a entrada é inválida (defesa contra uso fora de ordem).
+ * `null` quando a entrada é inválida (defesa contra uso fora de ordem). A
+ * observação vai no payload quando preenchida (a rota a exige na devolução).
  */
 export function buildCardAdjustmentPayload(
   input: CardAdjustmentInput,
 ): CardAdjustmentPayload | null {
   const { cardId, totalCents, error } = validateCardAdjustment(input);
   if (error !== null || cardId === null || totalCents === null) return null;
-  return { cardId, monthKey: input.monthKey, totalCents };
+  const observacao = input.observacao?.trim();
+  return {
+    cardId,
+    monthKey: input.monthKey,
+    totalCents,
+    ...(observacao ? { observacao } : {}),
+  };
 }
 
 export type CardAdjustmentOutcome =
   | { status: "created"; diffCents: number; totalCents: number }
+  /** Alvo menor: a diferença vira devolução (`diffCents` chega negativo). */
+  | { status: "devolucao"; diffCents: number; totalCents: number }
   | { status: "no-op"; totalCents: number }
   | { status: "below"; error: string }
   | { status: "network" };
 
 /**
  * Texto exato de feedback do bloco para cada desfecho da API:
- * 201 (`created`), 200 (`no-op`), 400 (`below`, mensagem da API) e falha de
- * rede (`network`).
+ * 201 de aumento (`created`), 201 de devolução (`devolucao`), 200 (`no-op`),
+ * 400 (`below`, mensagem da API) e falha de rede (`network`).
  */
 export function cardAdjustmentFeedback(outcome: CardAdjustmentOutcome): string {
   switch (outcome.status) {
     case "created":
       return `Ajuste criado: ${formatCents(outcome.diffCents)}. Fatura agora soma ${formatCents(outcome.totalCents)}`;
+    case "devolucao":
+      return `Devolução lançada: ${formatCents(-outcome.diffCents)}. Fatura agora soma ${formatCents(outcome.totalCents)}`;
     case "no-op":
       return `A fatura já está no valor informado (${formatCents(outcome.totalCents)})`;
     case "below":

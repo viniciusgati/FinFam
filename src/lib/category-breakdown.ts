@@ -129,7 +129,11 @@ export function buildCategoryBreakdown(
     }
   }
 
-  const items = [...byKey.values()].filter((item) => item.amountCents > 0);
+  // Categorias com soma **negativa** (ex.: devolução maior que os gastos da
+  // categoria no mês) entram também: a invariante `sum(items) === totalCents`
+  // e o fechamento com o `consumedCents` dependem disso. Apenas o zero exato
+  // (ajuste para cima e devolução se anulando) sai da lista.
+  const items = [...byKey.values()].filter((item) => item.amountCents !== 0);
   items.sort(
     (a, b) =>
       b.amountCents - a.amountCents ||
@@ -206,7 +210,9 @@ export function buildCycleCategoryBreakdown(
     }
   }
 
-  const items = [...byKey.values()].filter((item) => item.amountCents > 0);
+  // Mesma regra do ciclo: categoria com soma negativa (devolução) permanece,
+  // preservando a invariante da soma com o total/snapshot.
+  const items = [...byKey.values()].filter((item) => item.amountCents !== 0);
   items.sort(
     (a, b) =>
       b.amountCents - a.amountCents ||

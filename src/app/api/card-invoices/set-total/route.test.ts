@@ -15,7 +15,6 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { POST } from "./route";
-import { formatCents } from "@/lib/money";
 
 function jsonRequest(body: unknown) {
   return new Request("http://localhost/api/card-invoices/set-total", {
@@ -105,18 +104,80 @@ describe("POST /api/card-invoices/set-total", () => {
     expect(body.amountCents).toBe(25000);
   });
 
-  it("retorna 400 com a mensagem de erro quando o alvo é menor e não cria nada", async () => {
+  it("alvo menor cria a devolução com valor negativo e a observação na descrição (201)", async () => {
+    creditCardMock.findUnique.mockResolvedValue(card);
+    cardPurchaseMock.findMany.mockResolvedValue([existingPurchase]);
+    cardPurchaseMock.create.mockResolvedValue({
+      id: "p3",
+      cardId: "card-1",
+      description: "Devolução de fatura — estorno da loja",
+      amountCents: -25000,
+      purchaseDate: new Date("2026-02-01T03:00:00Z"),
+      category: "Ajuste",
+      installmentNumber: 1,
+      installmentsTotal: 1,
+      card,
+    });
+
+    const response = await POST(
+      jsonRequest({
+        cardId: "card-1",
+        monthKey: "2026-03",
+        totalCents: 25000,
+        observacao: "estorno da loja",
+      }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(cardPurchaseMock.create).toHaveBeenCalledWith({
+      data: {
+        cardId: "card-1",
+        description: "Devolução de fatura — estorno da loja",
+        amountCents: -25000,
+        purchaseDate: expect.any(Date),
+        category: "Ajuste",
+        installmentNumber: 1,
+        installmentsTotal: 1,
+      },
+      include: { card: true },
+    });
+    const body = await response.json();
+    expect(body.description).toBe("Devolução de fatura — estorno da loja");
+    expect(body.amountCents).toBe(-25000);
+  });
+
+  it("alvo menor sem observação responde 400 e não cria nada", async () => {
     creditCardMock.findUnique.mockResolvedValue(card);
     cardPurchaseMock.findMany.mockResolvedValue([existingPurchase]);
 
     const response = await POST(
-      jsonRequest({ cardId: "card-1", monthKey: "2026-03", totalCents: 25000 }),
+      jsonRequest({
+        cardId: "card-1",
+        monthKey: "2026-03",
+        totalCents: 25000,
+      }),
     );
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error: `O total-alvo (${formatCents(25000)}) é menor que o total já lançado (${formatCents(50000)}). Para corrigir para baixo, exclua/edite lançamentos existentes.`,
+      error: "Informe a observação da devolução (motivo do ajuste para baixo).",
     });
+    expect(cardPurchaseMock.create).not.toHaveBeenCalled();
+  });
+
+  it("alvo menor com observação em branco responde 400 e não cria nada", async () => {    creditCardMock.findUnique.mockResolvedValue(card);
+    cardPurchaseMock.findMany.mockResolvedValue([existingPurchase]);
+
+    const response = await POST(
+      jsonRequest({
+        cardId: "card-1",
+        monthKey: "2026-03",
+        totalCents: 25000,
+        observacao: "   ",
+      }),
+    );
+
+    expect(response.status).toBe(400);
     expect(cardPurchaseMock.create).not.toHaveBeenCalled();
   });
 

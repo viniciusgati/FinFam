@@ -134,6 +134,7 @@ describe("formulários principais expõem id/name (regressão #373: campos sem i
       ["card-purchase-category", "category"],
       // O ajuste é por cartão: o cartão é o selecionado no painel, sem select.
       ["card-adjustment-target", "target"],
+      ["card-adjustment-observacao", "observacao"],
     ]);
   });
 
@@ -188,6 +189,7 @@ describe("formulários principais expõem id/name (regressão #373: campos sem i
     assertFields(html, [
       ["quick-card-adjustment-card", "cardId"],
       ["quick-card-adjustment-total", "total"],
+      ["quick-card-adjustment-observacao", "observacao"],
     ]);
   });
 });

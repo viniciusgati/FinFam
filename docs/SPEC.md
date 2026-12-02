@@ -122,10 +122,17 @@ gastos avulsos, §4). CRUD em `/entradas` e `/api/variable-incomes`.
   já lançado na fatura do mês de fatura exibido no dashboard:
   `shiftMonthKey(mês do ciclo, cycleStartDay === 1 ? 0 : 1)` — o mesmo
   deslocamento do seletor de mês. Salvar reaproveita a rota
-  `POST /api/card-invoices/set-total` (cria o `CardPurchase` de ajuste com a
-  diferença; valor igual é no-op; valor menor é recusado com `400`) e depois
-  chama `router.refresh()`. O bloco **só aumenta** o total; reduzir a fatura
-  continua exigindo editar/excluir lançamentos em `/cartoes`. Com
+  `POST /api/card-invoices/set-total` e depois chama `router.refresh()`.
+  **Ajuste para cima e para baixo**: alvo maior cria o `CardPurchase` de
+  ajuste ("Ajuste de fatura") com a diferença; alvo **menor** cria a
+  **devolução** — `CardPurchase` à vista de valor **negativo** com descrição
+  `Devolução de fatura — <observação>` e categoria "Ajuste", que reduz o
+  total da fatura e o consumo do ciclo. A **observação (motivo) é
+  obrigatória** na devolução: sem ela a rota responde `400`, e os formulários
+  (bloco do dashboard e "Definir total da fatura" em `/cartoes`) validam
+  antes de enviar, com o campo sempre visível e o hint "Obrigatória quando o
+  novo total for menor que o atual". Alvo igual é no-op; a devolução é
+  editável/excluível como qualquer compra em `/cartoes`. Com
   `cycleStartDay = 1` e cartão com `dueDay <= closingDay`, a compra de ajuste
   do próximo ciclo aterra no mês anterior — o recálculo automático do
   snapshot (§4.6) mantém o histórico coerente.
@@ -406,8 +413,9 @@ Esta seção **supersede** restrições anteriores desta SPEC onde houver confli
   `503 { "error": "ai_unavailable" }` + fallback local.
 - **Ajuste rápido do cartão** (história #374, substitui o simulador de compra na
   zona "Ações"): o usuário escolhe um cartão ativo, vê o valor atual da fatura
-  do **mês de fatura exibido** e informa o novo total, que é lançado como ajuste
-  pela mesma semântica de `/cartoes` — só aumento (§3.4). O bloco aparece no
+  do **mês de fatura exibido** e informa o novo total, lançado pela mesma
+  semântica de `/cartoes` — aumento ou **devolução com observação
+  obrigatória** (§3.4). O bloco aparece no
   ciclo corrente e no **próximo ciclo** (com o aviso "Ciclo futuro…", §3.4); a
   #374 é preservada e o ajuste rápido continua na zona **"Ações"**.
 - **Simulador "Posso comprar?"** (história #367, zona **"Compromissos"**, abaixo
