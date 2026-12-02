@@ -172,3 +172,52 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
     expect(html).toContain('aria-label="Excluir compra: Supermercado"');
   });
 });
+
+describe("CreditCardsManager (fuso da competência)", () => {
+  it("compra gravada à meia-noite UTC cai na fatura do dia certo (regressão: 02/12 em cartão que fecha dia 1)", () => {
+    // O print do bug: compra de 02/12, cartão Fran (fechamento 1, vencimento
+    // 13). O instante JSON `2026-12-02T00:00:00.000Z` lido no navegador BRT
+    // virava 1º/12 e a regra de fechamento (1 ≤ 1) mandava a compra para a
+    // fatura de DEZEMBRO — "Fatura de janeiro/2027" ficava R$ 0,00.
+    const html = renderToStaticMarkup(
+      createElement(CreditCardsManager, {
+        initialCards: [
+          {
+            id: "fran",
+            name: "Fran",
+            limitCents: null,
+            closingDay: 1,
+            dueDay: 13,
+            active: true,
+          },
+        ],
+        initialPurchases: [
+          {
+            id: "p1",
+            cardId: "fran",
+            description: "itens crianca",
+            amountCents: 10000,
+            purchaseDate: "2026-12-02T00:00:00.000Z",
+            category: "casa",
+            installmentNumber: 1,
+            installmentsTotal: 1,
+            card: {
+              id: "fran",
+              name: "Fran",
+              closingDay: 1,
+              dueDay: 13,
+            },
+          },
+        ],
+        referenceMonthKey: "2027-01",
+      }),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain("Fatura de janeiro/2027");
+    expect(html).toContain("itens crianca");
+    expect(html).not.toContain(
+      "Nenhuma parcela deste cartão cai em janeiro/2027",
+    );
+    expect(html).toContain("R$ 100,00");
+  });
+});

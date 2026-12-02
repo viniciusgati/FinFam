@@ -99,3 +99,64 @@ export function zonedTimeToUtc(
   );
   return new Date(utcGuess - (asUtc - utcGuess));
 }
+
+const ISO_BUSINESS_DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/**
+ * Meia-noite no **fuso da família** para a data de negócio de `value`.
+ *
+ * - `string` (`YYYY-MM-DD`, com ou sem hora/fuso — ex.: `2026-12-02` ou
+ *   `2026-12-02T00:00:00`): o dia vem da própria string, nunca de um parse
+ *   local — é o formato que o navegador envia e que `z.coerce.date()` leria no
+ *   fuso do servidor, fonte da divergência servidor (UTC) × browser (BRT).
+ * - `Date` (instante já gravado): usa os partes **UTC** — datas gravadas pelos
+ *   formatos acima em servidores UTC ou `America/Sao_Paulo` (offset entre −3h
+ *   e 0) preservam o dia pretendido nos partes UTC.
+ *
+ * Devolve `null` quando não é uma data reconhecível (o schema da rota rejeita
+ * e responde `400`). `familyMidnight("2026-12-02")` é o mesmo instante que a
+ * importação de CSV e o `adjustmentPurchaseDate` já usam.
+ */
+export function familyMidnight(
+  value: string | Date | null | undefined,
+): Date | null {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    return zonedTimeToUtc(
+      value.getUTCFullYear(),
+      value.getUTCMonth() + 1,
+      value.getUTCDate(),
+      resolveTimeZone(),
+    );
+  }
+
+  if (typeof value === "string") {
+    const match = ISO_BUSINESS_DAY_PATTERN.exec(value.trim());
+    if (!match) return null;
+    const [year, month, day] = match.slice(1).map(Number);
+    return zonedTimeToUtc(year, month, day, resolveTimeZone());
+  }
+
+  return null;
+}
+
+/**
+ * Normaliza o campo de data de negócio de um payload **na fronteira da API**:
+ * substitui `body[field]` pela meia-noite no fuso da família quando o valor é
+ * normalizável. Campos ausentes/nulos/inválidos ficam intactos para o schema
+ * Zod tratar (parcial no PATCH, `400` no inválido). Sem isso, `z.coerce.date()`
+ * interpreta `YYYY-MM-DDT00:00:00` no fuso do servidor e a competência da
+ * compra muda entre servidor (UTC) e navegador (BRT).
+ */
+export function normalizeBusinessDateField(
+  body: unknown,
+  field: string,
+): void {
+  if (body === null || typeof body !== "object") return;
+  const record = body as Record<string, unknown>;
+  const value = record[field];
+  if (value === undefined || value === null) return;
+  if (typeof value !== "string" && !(value instanceof Date)) return;
+  const midnight = familyMidnight(value);
+  if (midnight !== null) record[field] = midnight;
+}

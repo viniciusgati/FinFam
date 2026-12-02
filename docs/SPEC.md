@@ -818,6 +818,13 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
 
 - Valores monetários são armazenados em **centavos** (`Int`), evitando erros de
   ponto flutuante.
+- **Datas de negócio** (`date`, `purchaseDate`) são gravadas como **meia-noite
+  no fuso da família**: as rotas de CRUD normalizam o payload na fronteira
+  (`familyMidnight`, `src/lib/time.ts`) e as telas leem o dia da própria string
+  ISO — a competência de fatura não depende do fuso do servidor (UTC no
+  deploy) nem do navegador (BRT). Sem isso, uma compra de 02/12 num cartão
+  que fecha dia 1 era alocada na fatura de dezembro pelo painel de
+  `/cartoes` e de janeiro pelo dashboard.
 - Percentuais são derivados, nunca armazenados como fonte de verdade (exceto
   cache de histórico, se necessário).
 - A **meta de economia** é um valor único atual em centavos (`AppSettings`), sem

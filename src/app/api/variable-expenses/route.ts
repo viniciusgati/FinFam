@@ -6,6 +6,7 @@ import {
   isValidMonthParam,
   monthRange,
 } from "@/lib/variable-expenses";
+import { normalizeBusinessDateField } from "@/lib/time";
 
 export const runtime = "nodejs";
 
@@ -38,6 +39,10 @@ export async function GET(request: Request): Promise<NextResponse> {
 /** Cria um gasto avulso. Retorna 201 com `Location` apontando para o item. */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.json().catch(() => null);
+  // Data de negócio no fuso da família (mesma normalização das compras de
+  // cartão): o `z.coerce.date()` do schema leria `YYYY-MM-DD` no fuso do
+  // servidor e deslocaria o dia entre servidor (UTC) e navegador (BRT).
+  normalizeBusinessDateField(body, "date");
   const parsed = createVariableExpenseSchema.safeParse(body);
 
   if (!parsed.success) {

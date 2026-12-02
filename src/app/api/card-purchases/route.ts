@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cardPurchaseCreateSchema, firstErrorMessage } from "@/lib/validation";
+import { normalizeBusinessDateField } from "@/lib/time";
 
 export const runtime = "nodejs";
 
@@ -33,6 +34,12 @@ export async function GET(request: Request): Promise<NextResponse> {
 
 export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.json().catch(() => null);
+  // A data chega como `YYYY-MM-DDT00:00:00` sem fuso (lançamento rápido e
+  // formulário de /cartoes): sem normalização, `z.coerce.date()` interpretaria
+  // no fuso do servidor e a competência mudaria entre servidor (UTC) e
+  // navegador (BRT) — compra de 02/12 num cartão que fecha dia 1 parava na
+  // fatura errada. Meia-noite no fuso da família, como a importação de CSV.
+  normalizeBusinessDateField(body, "purchaseDate");
   const parsed = cardPurchaseCreateSchema.safeParse(body);
 
   if (!parsed.success) {

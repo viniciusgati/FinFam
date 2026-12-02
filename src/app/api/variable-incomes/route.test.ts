@@ -106,4 +106,20 @@ describe("POST /api/variable-incomes", () => {
     expect((await response.json()).error).toBeTruthy();
     expect(createMock).not.toHaveBeenCalled();
   });
+
+  it("normaliza a data do payload para a meia-noite da família", async () => {
+    createMock.mockResolvedValue({ id: "abc123" });
+
+    const response = await POST(
+      postRequest({ ...validPayload, date: "2026-12-02T00:00:00" }),
+    );
+
+    expect(response.status).toBe(201);
+    // O dia vem da string enviada pelo navegador, não do fuso do servidor.
+    expect(createMock).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        date: new Date("2026-12-02T03:00:00.000Z"),
+      }),
+    });
+  });
 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { updateVariableExpenseSchema } from "@/lib/variable-expenses";
+import { normalizeBusinessDateField } from "@/lib/time";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,8 @@ export async function PATCH(
 ): Promise<NextResponse> {
   const { id } = await params;
   const body = await request.json().catch(() => null);
+  // Mesma normalização do POST (data de negócio no fuso da família).
+  normalizeBusinessDateField(body, "date");
   const parsed = updateVariableExpenseSchema.safeParse(body);
 
   if (!parsed.success) {

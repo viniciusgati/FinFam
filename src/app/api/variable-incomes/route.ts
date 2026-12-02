@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { createVariableIncomeSchema } from "@/lib/variable-incomes";
+import { normalizeBusinessDateField } from "@/lib/time";
 import {
   currentMonthParam,
   isValidMonthParam,
@@ -38,6 +39,8 @@ export async function GET(request: Request): Promise<NextResponse> {
 /** Cria uma entrada avulsa. Retorna 201 com `Location` apontando para o item. */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = await request.json().catch(() => null);
+  // Data de negócio no fuso da família (mesma normalização das compras).
+  normalizeBusinessDateField(body, "date");
   const parsed = createVariableIncomeSchema.safeParse(body);
 
   if (!parsed.success) {

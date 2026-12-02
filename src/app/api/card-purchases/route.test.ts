@@ -100,10 +100,35 @@ describe("POST /api/card-purchases", () => {
         cardId: "card-1",
         description: "Notebook",
         amountCents: 300000,
-        purchaseDate: new Date("2026-11-15"),
+        // Meia-noite no fuso da família (BRT) — e não o parse UTC da string.
+        purchaseDate: new Date("2026-11-15T03:00:00.000Z"),
         installmentNumber: 1,
         installmentsTotal: 3,
       },
+      include: { card: true },
+    });
+  });
+
+  it("normaliza a data do payload para a meia-noite da família (regressão: compra do dia 02 num cartão que fecha dia 1)", async () => {
+    creditCardMock.findUnique.mockResolvedValue({ id: "card-1" });
+    cardPurchaseMock.create.mockResolvedValue({ id: "p2" });
+
+    const response = await POST(
+      jsonRequest("POST", {
+        ...validPurchase,
+        purchaseDate: "2026-12-02T00:00:00",
+      }),
+    );
+
+    expect(response.status).toBe(201);
+    // Sem normalização, o `z.coerce.date()` do schema interpretaria
+    // `2026-12-02T00:00:00` no fuso do servidor (UTC) e o navegador BRT leria
+    // 1º/12 — a regra de fechamento (1 ≤ fechamento 1) mandava a compra para a
+    // fatura de DEZEMBRO, enquanto o dashboard/snapshot a alocavam em janeiro.
+    expect(cardPurchaseMock.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        purchaseDate: new Date("2026-12-02T03:00:00.000Z"),
+      }),
       include: { card: true },
     });
   });
@@ -151,6 +176,27 @@ describe("PATCH /api/card-purchases/:id", () => {
     expect(cardPurchaseMock.update).toHaveBeenCalledWith({
       where: { id: "p1" },
       data: { description: "Mouse" },
+      include: { card: true },
+    });
+  });
+
+  it("normaliza a data editada para a meia-noite da família", async () => {
+    cardPurchaseMock.findUnique.mockResolvedValue({
+      id: "p1",
+      installmentNumber: 1,
+      installmentsTotal: 1,
+    });
+    cardPurchaseMock.update.mockResolvedValue({ id: "p1" });
+
+    const response = await PATCH(
+      jsonRequest("PATCH", { purchaseDate: "2026-12-02T00:00:00" }),
+      context("p1"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(cardPurchaseMock.update).toHaveBeenCalledWith({
+      where: { id: "p1" },
+      data: { purchaseDate: new Date("2026-12-02T03:00:00.000Z") },
       include: { card: true },
     });
   });

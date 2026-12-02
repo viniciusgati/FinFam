@@ -15,6 +15,7 @@ import {
 } from "@/lib/future-commitments";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
 import { formatCents, parseAmountToCents } from "@/lib/money";
+import { familyMidnight } from "@/lib/time";
 import MaskedInput from "@/components/MaskedInput";
 import TermHelpLink from "@/components/TermHelpLink";
 import CategoryDatalist, {
@@ -277,7 +278,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         description: purchase.description,
         category: purchase.category,
         amountCents: purchase.amountCents,
-        purchaseDate: new Date(purchase.purchaseDate),
+        // Data de negócio no fuso da família: o JSON chega como instante e
+        // `new Date(...).getDate()` leria no fuso do navegador — uma compra
+        // gravada à meia-noite UTC virava dia 1 no browser (BRT) e a regra de
+        // fechamento a jogava na fatura anterior. O dia vem da própria string
+        // ISO/`YYYY-MM-DD`, igual à leitura do servidor.
+        purchaseDate:
+          familyMidnight(purchase.purchaseDate) ??
+          new Date(purchase.purchaseDate),
         installmentsTotal: purchase.installmentsTotal,
         card: {
           id: card.id,

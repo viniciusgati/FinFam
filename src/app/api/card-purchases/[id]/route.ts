@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { cardPurchaseUpdateSchema, firstErrorMessage } from "@/lib/validation";
+import { normalizeBusinessDateField } from "@/lib/time";
 
 export const runtime = "nodejs";
 
@@ -14,6 +15,9 @@ export async function PATCH(
 ): Promise<NextResponse> {
   const { id } = await context.params;
   const body = await request.json().catch(() => null);
+  // Mesma normalização do POST: o dia vem da string enviada pelo navegador,
+  // não do fuso do servidor (ver route.ts de criação).
+  normalizeBusinessDateField(body, "purchaseDate");
   const parsed = cardPurchaseUpdateSchema.safeParse(body);
 
   if (!parsed.success) {
