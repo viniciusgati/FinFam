@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   loadCycleDashboardData,
-  loadCurrentMonthPace,
   loadOpenCycleExpenses,
   loadSavingsGoalHistory,
   resolveCycleReference,
@@ -45,7 +44,11 @@ import {
 } from "@/lib/consumption-mode";
 import { cycleInvoicePaymentLabel } from "@/lib/invoices";
 import { invoiceMonthKeyForCycle } from "@/lib/card-adjustment";
-import type { MonthPaceCardView } from "@/lib/month-pace";
+import {
+  cyclePace,
+  cyclePaceCardView,
+  type CyclePaceCardView,
+} from "@/lib/cycle-pace";
 import {
   loadCardAdjustmentData,
   type CardAdjustmentData,
@@ -59,7 +62,7 @@ import type { DailySeries } from "@/lib/dashboard-series";
 import CyclePreviewNotice from "@/components/CyclePreviewNotice";
 import ConsumptionModeToggle from "@/components/ConsumptionModeToggle";
 import DashboardZones from "@/components/DashboardZones";
-import MonthPaceCard from "@/components/MonthPaceCard";
+import CyclePaceCard from "@/components/CyclePaceCard";
 import {
   buildMonthReviewData,
   localMonthReview,
@@ -163,7 +166,7 @@ export default async function DashboardPage({
   let isFutureCycle = false;
   let isNextCycle = false;
   let isNextDisabled = true;
-  let monthPaceView: MonthPaceCardView | null = null;
+  let cyclePaceView: CyclePaceCardView | null = null;
 
   try {
     const settings = await getSettings();
@@ -186,15 +189,6 @@ export default async function DashboardPage({
 
     const data = await loadCycleDashboardData(reference, now);
     openExpenses = await loadOpenCycleExpenses(now);
-
-    // Ritmo do mês calendário (% consumido do mês × mês decorrido): só no
-    // ciclo corrente e quando o ciclo NÃO é o próprio mês calendário
-    // (`cycleStartDay = 1` tornaria o card redundante com o card principal).
-    // Falha na leitura esconde o card, sem derrubar o dashboard.
-    monthPaceView =
-      isCurrentCycle && cycleStartDay !== 1
-        ? await loadCurrentMonthPace(now).catch(() => null)
-        : null;
 
     const status = computeFinanceStatus(data);
     backgroundColor = status.color;
@@ -290,6 +284,22 @@ export default async function DashboardPage({
       projectedCents: status.projectedCents,
       remainingDays: allowance?.remainingDays ?? 0,
     });
+
+    // Ritmo do ciclo (% consumido do card principal × ciclo decorrido): a
+    // mesma moldura do %, então a comparação é maçã com maçã. Derivado dos
+    // dados já carregados — nenhuma consulta adicional. Só no ciclo corrente.
+    if (isCurrentCycle && series !== null) {
+      const paceInput = {
+        percent: consumptionView?.percent ?? (view.state === "ok" ? view.percent : 0),
+        basisLabel:
+          consumptionMode === "VARIABLE_BUDGET"
+            ? "Orçamento variável"
+            : "Renda do ciclo",
+        elapsedDays: data.series.elapsedDay,
+        daysInCycle: data.series.daysInMonth,
+      };
+      cyclePaceView = cyclePaceCardView(cyclePace(paceInput), paceInput);
+    }
 
     // Um único bloco de recomendação no ciclo corrente: compara o consumo
     // variável do ciclo com o orçamento variável (renda − contas fixas − meta
@@ -398,8 +408,8 @@ export default async function DashboardPage({
   // bloco: o que não pode ser exibido entra como `error` e fica fora das zonas.
   const blocks: DashboardBlock[] = [
     { id: "month-spend", state: "ok" },
-    ...(monthPaceView !== null
-      ? [{ id: "month-pace" as const, state: "ok" as const }]
+    ...(cyclePaceView !== null
+      ? [{ id: "cycle-pace" as const, state: "ok" as const }]
       : []),
     ...(shoppingPlan !== null
       ? [{ id: "shopping-list" as const, state: "ok" as const }]
@@ -545,8 +555,8 @@ export default async function DashboardPage({
                         monthSpendCard
                       )}
 
-                      {monthPaceView !== null && (
-                        <MonthPaceCard view={monthPaceView} />
+                      {cyclePaceView !== null && (
+                        <CyclePaceCard view={cyclePaceView} />
                       )}
 
                       {spendAdvice !== null && (

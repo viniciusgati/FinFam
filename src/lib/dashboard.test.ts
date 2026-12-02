@@ -21,7 +21,6 @@ vi.mock("@/lib/db", () => ({
 import {
   loadCycleAllowance,
   loadCycleDashboardData,
-  loadCurrentMonthPace,
   loadDashboardData,
   loadOpenCycleExpenses,
   loadSavingsGoalHistory,
@@ -447,72 +446,6 @@ describe("loadCycleAllowance — diária restante (regressão #231, moldura do c
     expect(args.where.date.lt.toISOString()).toBe(
       "2026-03-26T03:00:00.000Z",
     );
-  });
-});
-
-describe("loadCurrentMonthPace — % do mês calendário", () => {
-  it("agrega a moldura do mês (ciclo com início dia 1) e devolve a view do ritmo", async () => {
-    // Hoje 15/12/2026 (12:00 UTC = 09:00 BRT): dia 15 de 31 → 48% decorrido.
-    const now = new Date("2026-12-15T12:00:00.000Z");
-    prismaMock.income.findMany.mockResolvedValue([
-      // Salário no dia 5: 05/12 ∈ mês; bônus no dia 25: fora (futuro).
-      { id: "i1", amountCents: 500000, receiveDay: 5, active: true, startMonth: null, endMonth: null },
-      { id: "i2", amountCents: 200000, receiveDay: 25, active: true, startMonth: null, endMonth: null },
-    ]);
-    prismaMock.fixedExpense.findMany.mockResolvedValue([
-      { id: "f1", amountCents: 100000, dueDay: 10, active: true, startMonth: null, endMonth: null },
-    ]);
-    prismaMock.variableExpense.findMany.mockResolvedValue([
-      { amountCents: 20000, paymentMethod: "PIX", date: new Date("2026-12-10T12:00:00.000Z") },
-    ]);
-    prismaMock.variableIncome.findMany.mockResolvedValue([]);
-    prismaMock.cardPurchase.findMany.mockResolvedValue([
-      {
-        id: "p1",
-        description: "Compra",
-        amountCents: 30000,
-        purchaseDate: new Date("2026-12-02T12:00:00.000Z"),
-        category: null,
-        installmentNumber: 1,
-        installmentsTotal: 1,
-        card: { id: "c1", name: "Fran", closingDay: 1, dueDay: 13 },
-      },
-    ]);
-
-    const view = await loadCurrentMonthPace(now);
-
-    // Renda do mês pelas ocorrências (mesma regra do ciclo): salário 05/12 e
-    // bônus 25/12 ocorrem no mês → 700.000. Consumo: 100.000 fixa + 20.000
-    // avulso + 30.000 cartão = 150.000 → 21%.
-    expect(view?.percentLabel).toBe("21% da renda do mês consumida");
-    // Mês decorrido: 15/31 = 48%.
-    expect(view?.elapsedLabel).toBe("Mês decorrido: 48% · dia 15 de 31");
-    // 21% <= 48% → dentro do ritmo.
-    expect(view?.paceLabel).toBe("Dentro do ritmo do mês.");
-
-    // A janela de avulsos é a do mês calendário: [01/12, 16/12) — avulsos
-    // acumulam até hoje.
-    const [veArgs] = prismaMock.variableExpense.findMany.mock.calls[0];
-    expect(veArgs.where.date.gte.toISOString()).toBe(
-      "2026-12-01T03:00:00.000Z",
-    );
-    expect(veArgs.where.date.lt.toISOString()).toBe("2026-12-16T03:00:00.000Z");
-  });
-
-  it("sem dados do mês devolve a view no-data com o mês decorrido factual", async () => {
-    prismaMock.income.findMany.mockResolvedValue([]);
-    prismaMock.fixedExpense.findMany.mockResolvedValue([]);
-    prismaMock.variableExpense.findMany.mockResolvedValue([]);
-    prismaMock.variableIncome.findMany.mockResolvedValue([]);
-    prismaMock.cardPurchase.findMany.mockResolvedValue([]);
-
-    const view = await loadCurrentMonthPace(
-      new Date("2026-12-15T12:00:00.000Z"),
-    );
-
-    expect(view?.state).toBe("no-data");
-    expect(view?.percentLabel).toBe("Sem dados do mês");
-    expect(view?.elapsedLabel).toBe("Mês decorrido: 48% · dia 15 de 31");
   });
 });
 

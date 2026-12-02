@@ -697,33 +697,29 @@ confirmado é a **fonte de verdade**; a sobra estimada serve para reconciliaçã
 O diagnóstico de período usa esses números no card e no fact sheet da IA
 (§7); nomes de contas, metas e estabelecimentos não são enviados.
 
-### 4.11 Ritmo do mês calendário (% consumido do mês)
+### 4.11 Ritmo do ciclo (% consumido × ciclo decorrido)
 
-Ao lado do card principal (moldura do **ciclo**, §4.1), o dashboard exibe no
-**ciclo corrente** o card **"Consumo do mês calendário"** — o mesmo modelo de
-consumo avaliado na moldura do **mês calendário** (que é a moldura de ciclo
-com `cycleStartDay = 1`, então a agregação reusa `loadCycleMoney`):
-renda do mês (fixas pela ocorrência de `receiveDay` + avulsas pela `date`, até
-hoje) e consumo do mês (fixas pelo vencimento + avulsos pela `date` + cartão
-pela **data da compra**, §4.1).
+Abaixo do card principal, no **ciclo corrente**, o dashboard exibe o card
+**"Ritmo do ciclo"** — a comparação maçã com maçã: o **mesmo % consumido**
+exibido no card principal (ciente do modo: "Renda do ciclo" ou "Orçamento
+variável", §4.9) contra o **ciclo decorrido**.
 
-- **Percentual consumido** = consumo do mês ÷ renda do mês (`Math.round`),
-  mesmo formato do card principal ("X% da renda do mês consumida"). Sem renda
-  e sem consumo, o card fica no estado "Sem dados do mês".
-- **Mês decorrido** = dia do mês ÷ dias do mês, contando hoje
-  (`Mês decorrido: 50% · dia 15 de 30`) — o ponto de referência do ritmo,
-  desenhado como marcador na barra de consumo.
+- **Ciclo decorrido** = dia do ciclo ÷ dias do ciclo, contando hoje
+  (`Ciclo decorrido: 60% · dia 18 de 30`) — o ponto de referência do ritmo,
+  desenhado como marcador na barra de consumo. Vem da série do ciclo
+  (`elapsedDay`/`daysInMonth`), **sem nenhuma consulta adicional**.
 - **Veredito do ritmo**: percentual ≤ decorrido →
-  _"Dentro do ritmo do mês."_ (verde); percentual > decorrido →
-  _"Acima do ritmo do mês."_ (âmbar). Empate é dentro. Sem renda mas com
-  consumo, o percentual é tratado como 0 (dentro, pois 0 ≤ decorrido).
+  _"Dentro do ritmo do ciclo."_ (verde); percentual > decorrido →
+  _"Acima do ritmo do ciclo."_ (âmbar). Empate é dentro.
 - **Barra**: preenchimento na cor do consumo (`heatColor`, §4.2) com o
-  marcador do mês decorrido; `role="img"` + `aria-label` com a leitura
-  completa.
-- **Visibilidade**: apenas no ciclo corrente e com `cycleStartDay ≠ 1` —
-  quando o ciclo é o próprio mês calendário o card é redundante com o
-  principal e é omitido. Falha de leitura esconde o card, sem derrubar o
-  dashboard.
+  marcador do ciclo decorrido; `role="img"` + `aria-label` com a leitura
+  completa (`Ritmo do ciclo: Orçamento variável: 71% consumido. Ciclo
+  decorrido: 60% · dia 18 de 30. Acima do ritmo do ciclo.`).
+- **Visibilidade**: apenas no ciclo corrente (`isCurrentCycle`); em ciclos
+  fechado/futuro o card não existe (a comparação de ritmo é um instrumento do
+  "agora"). No modo `VARIABLE_BUDGET` com orçamento zero, o percentual do card
+  principal é `0` (§4.9) e o card do ritmo é tratado igual (dentro/above pelo
+  mesmo critério).
 
 ## 5. Regras de negócio relevantes
 
