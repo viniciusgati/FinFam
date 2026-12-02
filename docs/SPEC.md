@@ -588,13 +588,19 @@ G = max(0, round(B × dias_decorridos / dias_da_janela) − consumo_variável)
 **Comparativo com meta × sem meta** na diária (`dailyAllowanceScenarios` /
 `dailyAllowanceCard`): "com meta" reserva a meta antes de calcular a diária
 (`obrigações = fixas + meta`); "sem meta" considera somente as fixas. O card
-exibe `R$ X por dia` (com meta), `Sem a meta: R$ Y por dia`,
-`Hoje com a meta: R$ Z` e `Hoje sem a meta: R$ W`; a diária com meta é sempre
-**menor ou igual** à sem meta. `hasData` dos dois cenários é derivado dos
-dados-base (renda/fixas, sem somar a meta), então configurar a meta **não**
-inventa dados do ciclo e o estado `no-data` é idêntico nos dois. Sem meta o card
-mantém `R$ Y por dia` e `Hoje você pode gastar R$ W`, sem nenhuma linha
-"Sem a meta".
+exibe os valores em **tiles** (formato dos "cards internos" do card
+principal): `Por dia` (base sem a meta), `Por dia c/ meta`, `Hoje` (base sem a
+meta) e `Hoje c/ meta` — sem meta, apenas `Por dia` e `Hoje`. A diária com
+meta é sempre **menor ou igual** à sem meta. `hasData` dos dois cenários é
+derivado dos dados-base (renda/fixas, sem somar a meta), então configurar a
+meta **não** inventa dados do ciclo e o estado `no-data` é idêntico nos dois.
+
+**Layout**: no ciclo corrente (e na prévia de ciclo futuro), o card "Pode
+gastar por dia" fica **ao lado do card principal** em grade **70/30**
+(`lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]`), na zona Resumo; a lista de
+compras segue em largura total abaixo do par. Nas Ações fica o lançamento
+rápido (e o ajuste rápido do cartão). Em ciclo fechado, sem diária, o card
+principal ocupa a largura inteira sozinho.
 
 **Histórico dos últimos 12 meses** (`loadSavingsGoalHistory` +
 `savingsGoalHistory`): usa os snapshots mensais **calendário** (§4.6), no máximo

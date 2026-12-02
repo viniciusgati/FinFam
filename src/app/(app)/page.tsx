@@ -531,17 +531,27 @@ export default async function DashboardPage({
                         />
                       )}
 
-                      {shoppingPlan !== null ? (
-                        <div className="grid gap-6 md:grid-cols-2 items-stretch">
+                      {allowance !== null ? (
+                        <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
                           {monthSpendCard}
-                          <ShoppingListCard
-                            plan={shoppingPlan}
-                            items={shoppingItems}
-                            referenceDate={todayIso}
+                          <DailyAllowanceCard
+                            card={dailyAllowanceCard(allowance, {
+                              showToday: isCurrentCycle,
+                              withoutGoal: allowanceWithoutGoal ?? undefined,
+                            })}
+                            withoutGoal={allowanceWithoutGoal ?? undefined}
                           />
                         </div>
                       ) : (
                         monthSpendCard
+                      )}
+
+                      {shoppingPlan !== null && (
+                        <ShoppingListCard
+                          plan={shoppingPlan}
+                          items={shoppingItems}
+                          referenceDate={todayIso}
+                        />
                       )}
 
                       {spendAdvice !== null && (
@@ -552,47 +562,29 @@ export default async function DashboardPage({
                 case "actions":
                   return (
                     <>
-                      {(isCurrentCycle || allowance !== null) && (
-                        <div
-                          className={
-                            isCurrentCycle || isNextCycle
-                              ? "grid items-stretch gap-6 md:grid-cols-2"
-                              : "grid gap-6"
+                      {(isCurrentCycle || isNextCycle) && (
+                        <QuickExpenseCard
+                          cardOnly={!isCurrentCycle}
+                          categorySuggestions={categorySuggestions}
+                          cards={cardAdjustmentData?.cards ?? []}
+                          referenceMonthKey={referenceMonthKey}
+                          windowStart={
+                            referenceWindow
+                              ? isoDateInTimeZone(
+                                  referenceWindow.start,
+                                  resolveTimeZone(),
+                                )
+                              : undefined
                           }
-                        >
-                          {(isCurrentCycle || isNextCycle) && (
-                            <QuickExpenseCard
-                              cardOnly={!isCurrentCycle}
-                              categorySuggestions={categorySuggestions}
-                              cards={cardAdjustmentData?.cards ?? []}
-                              referenceMonthKey={referenceMonthKey}
-                              windowStart={
-                                referenceWindow
-                                  ? isoDateInTimeZone(
-                                      referenceWindow.start,
-                                      resolveTimeZone(),
-                                    )
-                                  : undefined
-                              }
-                              windowNextStart={
-                                referenceWindow
-                                  ? isoDateInTimeZone(
-                                      referenceWindow.nextStart,
-                                      resolveTimeZone(),
-                                    )
-                                  : undefined
-                              }
-                            />
-                          )}
-                          {allowance !== null && (
-                            <DailyAllowanceCard
-                              card={dailyAllowanceCard(allowance, {
-                                showToday: isCurrentCycle,
-                                withoutGoal: allowanceWithoutGoal ?? undefined,
-                              })}
-                            />
-                          )}
-                        </div>
+                          windowNextStart={
+                            referenceWindow
+                              ? isoDateInTimeZone(
+                                  referenceWindow.nextStart,
+                                  resolveTimeZone(),
+                                )
+                              : undefined
+                          }
+                        />
                       )}
 
                       {cardAdjustmentData !== null && (

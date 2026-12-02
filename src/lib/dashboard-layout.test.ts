@@ -43,33 +43,54 @@ describe("layout do dashboard", () => {
     expect(page).not.toMatch(/mx-auto flex w-full/);
   });
 
-  it("coloca a lista de compras ao lado do card principal em md+", () => {
+  it("coloca a diária ao lado do card principal na grade 70/30", () => {
     const page = readSource("../app/(app)/page.tsx");
 
     // O hero não usa mais o span de grid do layout antigo.
     expect(page).not.toContain('className={isCalendarMonth ? "" : "md:col-span-2"}');
 
-    const gridStart = page.indexOf("grid gap-6 md:grid-cols-2 items-stretch");
-    const month = page.indexOf("{monthSpendCard}", gridStart);
-    const shopping = page.indexOf("<ShoppingListCard");
-    expect(gridStart).toBeGreaterThanOrEqual(0);
-    expect(month).toBeGreaterThan(gridStart);
-    expect(shopping).toBeGreaterThan(month);
-  });
-
-  it("coloca o lançamento rápido ao lado do Pode gastar por dia", () => {
-    const page = readSource("../app/(app)/page.tsx");
-
-    const gridStart = page.indexOf("grid items-stretch gap-6 md:grid-cols-2");
+    const gridStart = page.indexOf(
+      "grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]",
+    );
     const gridEnd = page.indexOf("</div>", gridStart);
-    const quick = page.indexOf("<QuickExpenseCard");
-    const daily = page.indexOf("<DailyAllowanceCard");
+    const month = page.indexOf("{monthSpendCard}", gridStart);
+    const daily = page.indexOf("<DailyAllowanceCard", gridStart);
 
     expect(gridStart).toBeGreaterThanOrEqual(0);
     expect(gridEnd).toBeGreaterThan(gridStart);
-    expect(quick).toBeGreaterThan(gridStart);
-    expect(daily).toBeGreaterThan(quick);
+    expect(month).toBeGreaterThan(gridStart);
+    expect(daily).toBeGreaterThan(month);
     expect(daily).toBeLessThan(gridEnd);
+  });
+
+  it("coloca a lista de compras em largura total após o par card + diária", () => {
+    const page = readSource("../app/(app)/page.tsx");
+
+    const gridStart = page.indexOf(
+      "grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]",
+    );
+    const gridEnd = page.indexOf("</div>", gridStart);
+    const shopping = page.indexOf("<ShoppingListCard");
+
+    expect(gridStart).toBeGreaterThanOrEqual(0);
+    expect(gridEnd).toBeGreaterThan(gridStart);
+    expect(shopping).toBeGreaterThan(gridEnd);
+  });
+
+  it("o lançamento rápido fica nas Ações e a diária no Resumo", () => {
+    const page = readSource("../app/(app)/page.tsx");
+
+    const summary = page.indexOf('case "summary":');
+    const actions = page.indexOf('case "actions":');
+    const quick = page.indexOf("<QuickExpenseCard");
+    const daily = page.indexOf("<DailyAllowanceCard");
+
+    expect(summary).toBeGreaterThanOrEqual(0);
+    expect(actions).toBeGreaterThan(summary);
+    // A diária fica no Resumo (par 70/30) e o lançamento nas Ações.
+    expect(daily).toBeGreaterThan(summary);
+    expect(daily).toBeLessThan(actions);
+    expect(quick).toBeGreaterThan(actions);
 
     const quickBlock = jsxBlock(
       page,
@@ -93,26 +114,24 @@ describe("layout do dashboard", () => {
     expect(page).toContain("<DailyAllowanceCard");
   });
 
-  it("no próximo ciclo o Pode gastar por dia fica ao lado do lançamento de cartão", () => {
+  it("no próximo ciclo a diária está no Resumo sem a linha de hoje", () => {
     const page = readSource("../app/(app)/page.tsx");
-    const marker = "{(isCurrentCycle || allowance !== null) && (";
-    const start = page.indexOf(marker);
 
-    expect(start).toBeGreaterThanOrEqual(0);
-
-    const block = jsxBlock(page, start);
-    const normalized = block.replace(/\s+/g, " ");
-
-    // Ciclo corrente e próximo: duas colunas (lançamento de cartão + diária).
-    // Ciclo futuro distante: container simples, sem meia coluna, para o card
-    // ocupar a largura total do conteúdo.
-    expect(normalized).toContain(
-      'isCurrentCycle || isNextCycle ? "grid items-stretch gap-6 md:grid-cols-2" : "grid gap-6"',
+    // A prévia do próximo ciclo mostra a diária no Resumo; o lançamento
+    // (restrito a cartão) continua nas Ações.
+    const paceGrid = page.indexOf(
+      "grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]",
     );
-    expect(block).toContain("<DailyAllowanceCard");
-    expect(jsxBlock(block, block.indexOf("{(isCurrentCycle || isNextCycle) && ("))).toContain(
-      "<QuickExpenseCard",
+    const quickBlock = jsxBlock(
+      page,
+      page.indexOf("{(isCurrentCycle || isNextCycle) && ("),
     );
+
+    expect(paceGrid).toBeGreaterThanOrEqual(0);
+    expect(quickBlock).toContain("<QuickExpenseCard");
+    expect(quickBlock).not.toContain("<DailyAllowanceCard");
+    // A linha de "Hoje" só existe no ciclo corrente.
+    expect(page).toContain("showToday: isCurrentCycle");
   });
 });
 
@@ -341,12 +360,12 @@ describe("zonas de decisão do dashboard", () => {
 
     expect(zones[0].blocks).toEqual([
       { id: "month-spend", state: "ok" },
+      { id: "daily-allowance", state: "ok" },
       { id: "shopping-list", state: "ok" },
       { id: "spend-advice", state: "ok" },
     ]);
     expect(zones[1].blocks).toEqual([
       { id: "quick-expense", state: "ok" },
-      { id: "daily-allowance", state: "ok" },
       { id: "card-adjustment", state: "ok" },
     ]);
     expect(zones[2].blocks).toEqual([
@@ -363,10 +382,11 @@ describe("zonas de decisão do dashboard", () => {
     ]);
   });
 
-  it("inclui shopping-list na zona summary logo após month-spend", () => {
+  it("inclui shopping-list na zona summary após a diária e o card principal", () => {
     const { zones, failed } = buildDashboardLayout([
       { id: "spend-advice", state: "ok" },
       { id: "shopping-list", state: "ok" },
+      { id: "daily-allowance", state: "ok" },
       { id: "month-spend", state: "ok" },
     ]);
 
@@ -374,6 +394,7 @@ describe("zonas de decisão do dashboard", () => {
     expect(zones[0].id).toBe("summary");
     expect(zones[0].blocks.map((block) => block.id)).toEqual([
       "month-spend",
+      "daily-allowance",
       "shopping-list",
       "spend-advice",
     ]);
@@ -452,6 +473,7 @@ describe("zonas de decisão do dashboard", () => {
     ]);
     expect(zones[0].blocks).toEqual([
       { id: "month-spend", state: "empty" },
+      { id: "daily-allowance", state: "ok" },
       { id: "shopping-list", state: "ok" },
       { id: "spend-advice", state: "ok" },
     ]);
@@ -491,12 +513,12 @@ describe("zonas de decisão do dashboard", () => {
     ]);
     expect(zones[0].blocks.map((block) => block.id)).toEqual([
       "month-spend",
+      "daily-allowance",
       "shopping-list",
       "spend-advice",
     ]);
     expect(zones[1].blocks.map((block) => block.id)).toEqual([
       "quick-expense",
-      "daily-allowance",
       "card-adjustment",
     ]);
     expect(zones[2].blocks.map((block) => block.id)).toEqual([
@@ -646,7 +668,7 @@ describe("página do dashboard em zonas de decisão", () => {
       '{ id: "shopping-list" as const, state: "error" as const }',
     );
     // Sem itens ativos o bloco não entra no layout e nada é renderizado.
-    expect(page).toContain("{shoppingPlan !== null ? (");
+    expect(page).toContain("{shoppingPlan !== null && (");
   });
 
   it("inclui o bloco A pagar na zona de Compromissos", () => {
