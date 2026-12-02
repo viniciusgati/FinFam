@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   loadCycleDashboardData,
+  loadCurrentMonthPace,
   loadOpenCycleExpenses,
   loadSavingsGoalHistory,
   resolveCycleReference,
@@ -44,6 +45,7 @@ import {
 } from "@/lib/consumption-mode";
 import { cycleInvoicePaymentLabel } from "@/lib/invoices";
 import { invoiceMonthKeyForCycle } from "@/lib/card-adjustment";
+import type { MonthPaceCardView } from "@/lib/month-pace";
 import {
   loadCardAdjustmentData,
   type CardAdjustmentData,
@@ -57,6 +59,7 @@ import type { DailySeries } from "@/lib/dashboard-series";
 import CyclePreviewNotice from "@/components/CyclePreviewNotice";
 import ConsumptionModeToggle from "@/components/ConsumptionModeToggle";
 import DashboardZones from "@/components/DashboardZones";
+import MonthPaceCard from "@/components/MonthPaceCard";
 import {
   buildMonthReviewData,
   localMonthReview,
@@ -160,6 +163,7 @@ export default async function DashboardPage({
   let isFutureCycle = false;
   let isNextCycle = false;
   let isNextDisabled = true;
+  let monthPaceView: MonthPaceCardView | null = null;
 
   try {
     const settings = await getSettings();
@@ -182,6 +186,16 @@ export default async function DashboardPage({
 
     const data = await loadCycleDashboardData(reference, now);
     openExpenses = await loadOpenCycleExpenses(now);
+
+    // Ritmo do mês calendário (% consumido do mês × mês decorrido): só no
+    // ciclo corrente e quando o ciclo NÃO é o próprio mês calendário
+    // (`cycleStartDay = 1` tornaria o card redundante com o card principal).
+    // Falha na leitura esconde o card, sem derrubar o dashboard.
+    monthPaceView =
+      isCurrentCycle && cycleStartDay !== 1
+        ? await loadCurrentMonthPace(now).catch(() => null)
+        : null;
+
     const status = computeFinanceStatus(data);
     backgroundColor = status.color;
     // O contador do card principal segue o estado do ciclo: no corrente, dias
@@ -384,6 +398,9 @@ export default async function DashboardPage({
   // bloco: o que não pode ser exibido entra como `error` e fica fora das zonas.
   const blocks: DashboardBlock[] = [
     { id: "month-spend", state: "ok" },
+    ...(monthPaceView !== null
+      ? [{ id: "month-pace" as const, state: "ok" as const }]
+      : []),
     ...(shoppingPlan !== null
       ? [{ id: "shopping-list" as const, state: "ok" as const }]
       : shoppingLoadFailed
@@ -526,6 +543,10 @@ export default async function DashboardPage({
                         </div>
                       ) : (
                         monthSpendCard
+                      )}
+
+                      {monthPaceView !== null && (
+                        <MonthPaceCard view={monthPaceView} />
                       )}
 
                       {spendAdvice !== null && (

@@ -697,6 +697,34 @@ confirmado é a **fonte de verdade**; a sobra estimada serve para reconciliaçã
 O diagnóstico de período usa esses números no card e no fact sheet da IA
 (§7); nomes de contas, metas e estabelecimentos não são enviados.
 
+### 4.11 Ritmo do mês calendário (% consumido do mês)
+
+Ao lado do card principal (moldura do **ciclo**, §4.1), o dashboard exibe no
+**ciclo corrente** o card **"Consumo do mês calendário"** — o mesmo modelo de
+consumo avaliado na moldura do **mês calendário** (que é a moldura de ciclo
+com `cycleStartDay = 1`, então a agregação reusa `loadCycleMoney`):
+renda do mês (fixas pela ocorrência de `receiveDay` + avulsas pela `date`, até
+hoje) e consumo do mês (fixas pelo vencimento + avulsos pela `date` + cartão
+pela **data da compra**, §4.1).
+
+- **Percentual consumido** = consumo do mês ÷ renda do mês (`Math.round`),
+  mesmo formato do card principal ("X% da renda do mês consumida"). Sem renda
+  e sem consumo, o card fica no estado "Sem dados do mês".
+- **Mês decorrido** = dia do mês ÷ dias do mês, contando hoje
+  (`Mês decorrido: 50% · dia 15 de 30`) — o ponto de referência do ritmo,
+  desenhado como marcador na barra de consumo.
+- **Veredito do ritmo**: percentual ≤ decorrido →
+  _"Dentro do ritmo do mês."_ (verde); percentual > decorrido →
+  _"Acima do ritmo do mês."_ (âmbar). Empate é dentro. Sem renda mas com
+  consumo, o percentual é tratado como 0 (dentro, pois 0 ≤ decorrido).
+- **Barra**: preenchimento na cor do consumo (`heatColor`, §4.2) com o
+  marcador do mês decorrido; `role="img"` + `aria-label` com a leitura
+  completa.
+- **Visibilidade**: apenas no ciclo corrente e com `cycleStartDay ≠ 1` —
+  quando o ciclo é o próprio mês calendário o card é redundante com o
+  principal e é omitido. Falha de leitura esconde o card, sem derrubar o
+  dashboard.
+
 ## 5. Regras de negócio relevantes
 
 No **dashboard** (com `cycleStartDay ≠ 1`), "mês" significa a **janela do

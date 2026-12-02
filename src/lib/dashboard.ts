@@ -7,6 +7,7 @@ import {
   type DailySeries,
 } from "./dashboard-series";
 import {
+  cycleDayNumber,
   cycleLengthDays,
   cycleWindow,
   cycleWindowForKey,
@@ -21,6 +22,8 @@ import {
   type CategoryBreakdown,
 } from "./category-breakdown";
 import type { FinanceInput } from "./finance";
+import { monthPace, monthPaceCardView, type MonthPaceCardView } from "./month-pace";
+import { resolveTimeZone, zonedDateParts, zonedTimeToUtc } from "./time";
 import {
   hasComparisonData,
   isActiveInMonth,
@@ -53,7 +56,6 @@ import {
 } from "./open-expenses";
 import type { SavingsGoalHistoryMonthInput } from "./savings-goal";
 import { defaultSettings, getSettings } from "./settings";
-import { resolveTimeZone, zonedDateParts, zonedTimeToUtc } from "./time";
 import { isCountedInBudget, PAYMENT_METHODS } from "./variable-expenses";
 
 /** Formas de pagamento de gasto avulso que entram no orçamento (SPEC §3.3). */
@@ -873,8 +875,7 @@ export async function loadCycleDashboardData(
  */
 export async function loadCycleAllowance(
   now: Date = new Date(),
-): Promise<DailyAllowance> {
-  const timeZone = resolveTimeZone();
+): Promise<DailyAllowance> {  const timeZone = resolveTimeZone();
   const { cycleStartDay } = await getSettings();
   const window = cycleWindow(now, cycleStartDay, timeZone);
   const reference: CycleReference = {
@@ -973,4 +974,41 @@ export async function loadSavingsGoalHistory(
     incomeCents: row.incomeCents,
     consumedCents: row.consumedCents,
   }));
+}
+
+/**
+ * Ritmo do **mês calendário corrente** (o "%" consumido do mês): o mesmo
+ * modelo de consumo do ciclo (§4.1) avaliado na moldura do mês — a moldura do
+ * mês é um ciclo com `cycleStartDay = 1`, então a agregação reusa
+ * `loadCycleMoney` (renda pela ocorrência/avulsa até hoje, fixas pelo
+ * vencimento, avulsos pela data e cartão pela data da compra).
+ *
+ * O percentual consumido compara com o **mês decorrido** (dia 15 de 30 =
+ * 50%), que é o ponto do card "Consumo do mês calendário".
+ */
+export async function loadCurrentMonthPace(
+  now: Date = new Date(),
+): Promise<MonthPaceCardView | null> {
+  const timeZone = resolveTimeZone();
+  const window = cycleWindow(now, 1, timeZone);
+  const reference: CycleReference = {
+    cycleKey: window.cycleKey,
+    window,
+    asOf: now,
+    isCurrent: true,
+    isFuture: false,
+    isNext: false,
+  };
+
+  const money = await loadCycleMoney(reference);
+  const input = {
+    incomeCents: money.monthlyIncomeCents,
+    consumedCents:
+      money.fixedExpensesCents +
+      money.variableExpensesCents +
+      money.cardExpensesCents,
+    elapsedDays: cycleDayNumber(now, window, timeZone),
+    daysInMonth: cycleLengthDays(window, timeZone),
+  };
+  return monthPaceCardView(monthPace(input), input);
 }
