@@ -71,7 +71,7 @@ describe("sugestões nas páginas", () => {
     const page = readSource("../app/(app)/page.tsx");
 
     expect(page).toContain("loadCategorySuggestions");
-    expect(page).toContain("<QuickExpenseCard");
+    expect(page).toContain("<QuickExpenseModal");
     expect(page).toContain("categorySuggestions={categorySuggestions}");
   });
 });

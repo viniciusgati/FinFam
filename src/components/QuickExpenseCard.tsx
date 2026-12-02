@@ -41,7 +41,7 @@ const FIELD_CLASSES =
 const TYPE_BUTTON_CLASSES =
   "rounded-md px-3 py-1 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
-interface QuickExpenseCardProps {
+export interface QuickExpenseCardProps {
   categorySuggestions?: string[];
   cards?: { id: string; name: string }[];
   referenceMonthKey?: string;
@@ -53,6 +53,8 @@ interface QuickExpenseCardProps {
    * ciclo corrente. Sem cartão ativo, mostra o estado vazio de cadastro.
    */
   cardOnly?: boolean;
+  /** Chamado após qualquer salvamento com sucesso (ex.: fechar um modal). */
+  onSaved?: () => void;
 }
 
 export default function QuickExpenseCard({
@@ -62,6 +64,7 @@ export default function QuickExpenseCard({
   windowStart,
   windowNextStart,
   cardOnly = false,
+  onSaved,
 }: QuickExpenseCardProps) {
   const router = useRouter();
   const [entryType, setEntryType] = useState<EntryType>("expense");
@@ -150,6 +153,7 @@ export default function QuickExpenseCard({
         }),
       );
       setFeedback({ kind: "success" });
+      onSaved?.();
       router.refresh();
     } catch {
       setFeedback({ kind: "error", message: NETWORK_ERROR_MESSAGE });

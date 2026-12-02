@@ -82,7 +82,7 @@ describe("layout do dashboard", () => {
 
     const summary = page.indexOf('case "summary":');
     const actions = page.indexOf('case "actions":');
-    const quick = page.indexOf("<QuickExpenseCard");
+    const quick = page.indexOf("<QuickExpenseModal");
     const daily = page.indexOf("<DailyAllowanceCard");
 
     expect(summary).toBeGreaterThanOrEqual(0);
@@ -96,7 +96,7 @@ describe("layout do dashboard", () => {
       page,
       page.indexOf("{(isCurrentCycle || isNextCycle) && ("),
     );
-    expect(quickBlock).toContain("<QuickExpenseCard");
+    expect(quickBlock).toContain("<QuickExpenseModal");
   });
 
   it("renderiza o Pode gastar por dia fora dos blocos de cartão", () => {
@@ -118,7 +118,7 @@ describe("layout do dashboard", () => {
     const page = readSource("../app/(app)/page.tsx");
 
     // A prévia do próximo ciclo mostra a diária no Resumo; o lançamento
-    // (restrito a cartão) continua nas Ações.
+    // (restrito a cartão) continua nas Ações, via botão + modal.
     const paceGrid = page.indexOf(
       "grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]",
     );
@@ -128,7 +128,8 @@ describe("layout do dashboard", () => {
     );
 
     expect(paceGrid).toBeGreaterThanOrEqual(0);
-    expect(quickBlock).toContain("<QuickExpenseCard");
+    expect(quickBlock).toContain("<QuickExpenseModal");
+    expect(quickBlock).toContain("cardOnly={!isCurrentCycle}");
     expect(quickBlock).not.toContain("<DailyAllowanceCard");
     // A linha de "Hoje" só existe no ciclo corrente.
     expect(page).toContain("showToday: isCurrentCycle");
@@ -632,9 +633,9 @@ describe("página do dashboard em zonas de decisão", () => {
     "MonthSpendCard",
     "ShoppingListCard",
     "SpendAdviceCard",
-    "QuickExpenseCard",
+    "QuickExpenseModal",
     "DailyAllowanceCard",
-    "QuickCardAdjustmentCard",
+    "QuickCardAdjustmentModal",
     "IncomeAllocationCard",
     "DailyConsumptionChart",
     "CategoryBreakdownCard",
@@ -724,17 +725,17 @@ describe("página do dashboard em zonas de decisão", () => {
 });
 
 describe("ajuste rápido do cartão no dashboard", () => {
-  it("mantém o bloco de ajuste na zona Ações junto do simulador em Compromissos", () => {
+  it("mantém o ajuste na zona Ações como botão + modal, junto do simulador", () => {
     const page = readSource(DASHBOARD_PAGE);
 
-    expect(page).toContain("<QuickCardAdjustmentCard");
+    expect(page).toContain("<QuickCardAdjustmentModal");
     expect(page).toContain('id: "card-adjustment"');
     expect(page).toContain('id: "purchase-simulator"');
 
     // #374 preservada: o ajuste rápido fica só em Ações.
     const actionsIndex = page.indexOf('case "actions":');
     const commitmentsIndex = page.indexOf('case "commitments":');
-    const adjustmentIndex = page.indexOf("<QuickCardAdjustmentCard");
+    const adjustmentIndex = page.indexOf("<QuickCardAdjustmentModal");
     const simulatorIndex = page.indexOf("<PurchaseSimulator");
     expect(adjustmentIndex).toBeGreaterThan(actionsIndex);
     expect(adjustmentIndex).toBeLessThan(commitmentsIndex);

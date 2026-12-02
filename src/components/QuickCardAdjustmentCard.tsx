@@ -13,7 +13,7 @@ import {
 } from "@/lib/card-adjustment";
 import { formatCents } from "@/lib/money";
 
-interface QuickCardAdjustmentCardProps {
+export interface QuickCardAdjustmentCardProps {
   /** Cartões ativos, já ordenados por nome no servidor. */
   cards: Array<{ id: string; name: string }>;
   /** Total de competência por cartão no mês-alvo (ausente = 0). */
@@ -22,6 +22,8 @@ interface QuickCardAdjustmentCardProps {
   monthKey: string;
   /** Ciclo exibido é o próximo (fatura ainda não venceu). */
   isFutureCycle?: boolean;
+  /** Chamado quando o ajuste é criado (ex.: fechar um modal). */
+  onSaved?: () => void;
 }
 
 interface SetTotalResponse {
@@ -46,6 +48,7 @@ export default function QuickCardAdjustmentCard({
   totalsByCard,
   monthKey,
   isFutureCycle = false,
+  onSaved,
 }: QuickCardAdjustmentCardProps) {
   const router = useRouter();
   const [cardId, setCardId] = useState("");
@@ -117,6 +120,7 @@ export default function QuickCardAdjustmentCard({
         setTotals((previous) => ({ ...previous, [selectedCardId]: targetCents }));
         setAmount("");
         setObservacao("");
+        onSaved?.();
         router.refresh();
         return;
       }

@@ -411,13 +411,22 @@ Esta seção **supersede** restrições anteriores desta SPEC onde houver confli
   **numéricos** são enviados; o veredito e o fallback são locais. Cache em
   `MonthlyReview` (PostgreSQL) pelo mês de início do ciclo. Sem chave →
   `503 { "error": "ai_unavailable" }` + fallback local.
-- **Ajuste rápido do cartão** (história #374, substitui o simulador de compra na
-  zona "Ações"): o usuário escolhe um cartão ativo, vê o valor atual da fatura
-  do **mês de fatura exibido** e informa o novo total, lançado pela mesma
-  semântica de `/cartoes` — aumento ou **devolução com observação
-  obrigatória** (§3.4). O bloco aparece no
-  ciclo corrente e no **próximo ciclo** (com o aviso "Ciclo futuro…", §3.4); a
-  #374 é preservada e o ajuste rápido continua na zona **"Ações"**.
+- **Ajuste rápido do cartão** (história #374): **botão na zona Ações** que abre
+  um **modal** com o formulário de ajuste — o usuário escolhe um cartão ativo,
+  vê o valor atual da fatura do **mês de fatura exibido** e informa o novo
+  total, lançado pela mesma semântica de `/cartoes` — aumento ou **devolução
+  com observação obrigatória** (§3.4). O botão aparece no ciclo corrente e no
+  **próximo ciclo** (com o aviso "Ciclo futuro…" no modal, §3.4); a #374 é
+  preservada e o ajuste rápido continua na zona **"Ações"**. Salvar fecha o
+  modal (`onSaved`) e o dashboard se atualiza por trás.
+- **Lançamento rápido como botão + modal** (história #226, uso com dedos): o
+  card de lançamento vira um **botão "＋ Lançar"** na zona Ações que abre o
+  mesmo formulário em modal (avulsos/PIX + entradas + compra no cartão no
+  ciclo corrente; modo `cardOnly` no próximo ciclo). Salvar fecha o modal e
+  atualiza o dashboard; falhas de rede/validação continuam dentro do modal.
+  Os dois botões ficam em grade de duas colunas (`sm:grid-cols-2`) na zona
+  **"Ações"**; o formulário é o mesmo componente testado
+  (`QuickExpenseCard`/`QuickCardAdjustmentCard`).
 - **Simulador "Posso comprar?"** (história #367, zona **"Compromissos"**, abaixo
   de "Parcelas futuras"): renderizado na seção de compromissos do dashboard
   **apenas no ciclo corrente** e quando a diária existe. O usuário informa o

@@ -72,9 +72,9 @@ import MonthNavigation from "@/components/MonthNavigation";
 import DailyConsumptionChart from "@/components/DailyConsumptionChart";
 import IncomeAllocationCard from "@/components/IncomeAllocationCard";
 import MonthReviewPanel from "@/components/MonthReviewPanel";
-import QuickCardAdjustmentCard from "@/components/QuickCardAdjustmentCard";
+import QuickCardAdjustmentModal from "@/components/QuickCardAdjustmentModal";
 import PurchaseSimulator from "@/components/PurchaseSimulator";
-import QuickExpenseCard from "@/components/QuickExpenseCard";
+import QuickExpenseModal from "@/components/QuickExpenseModal";
 import MonthSpendCard from "@/components/MonthSpendCard";
 import DailyAllowanceCard from "@/components/DailyAllowanceCard";
 import ShoppingListCard from "@/components/ShoppingListCard";
@@ -561,9 +561,9 @@ export default async function DashboardPage({
                   );
                 case "actions":
                   return (
-                    <>
+                    <div className="grid gap-3 sm:grid-cols-2">
                       {(isCurrentCycle || isNextCycle) && (
-                        <QuickExpenseCard
+                        <QuickExpenseModal
                           cardOnly={!isCurrentCycle}
                           categorySuggestions={categorySuggestions}
                           cards={cardAdjustmentData?.cards ?? []}
@@ -588,7 +588,7 @@ export default async function DashboardPage({
                       )}
 
                       {cardAdjustmentData !== null && (
-                        <QuickCardAdjustmentCard
+                        <QuickCardAdjustmentModal
                           key={referenceMonthKey}
                           cards={cardAdjustmentData.cards}
                           totalsByCard={cardAdjustmentData.totalsByCard}
@@ -596,7 +596,7 @@ export default async function DashboardPage({
                           isFutureCycle={!isCurrentCycle}
                         />
                       )}
-                    </>
+                    </div>
                   );
                 case "commitments":
                   return (
