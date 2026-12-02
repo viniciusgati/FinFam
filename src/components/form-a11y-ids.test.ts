@@ -105,7 +105,16 @@ describe("formulários principais expõem id/name (regressão #373: campos sem i
   it("todo campo de /cartoes (cartão, compra e ajuste) tem id e name", () => {
     const html = renderToStaticMarkup(
       createElement(CreditCardsManager, {
-        initialCards: [],
+        initialCards: [
+          {
+            id: "card-1",
+            name: "Nubank",
+            limitCents: null,
+            closingDay: 20,
+            dueDay: 5,
+            active: true,
+          },
+        ],
         initialPurchases: [],
         referenceMonthKey: "2026-11",
       }),
@@ -123,7 +132,7 @@ describe("formulários principais expõem id/name (regressão #373: campos sem i
       ["card-purchase-installment", "installmentNumber"],
       ["card-purchase-installments", "installmentsTotal"],
       ["card-purchase-category", "category"],
-      ["card-adjustment-card", "cardId"],
+      // O ajuste é por cartão: o cartão é o selecionado no painel, sem select.
       ["card-adjustment-target", "target"],
     ]);
   });

@@ -1,10 +1,16 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import CreditCardsManager, {
   type CardPurchaseData,
   type CreditCardData,
 } from "./CreditCardsManager";
+
+// O extrato embute o painel de importação de fatura (InvoiceImportPanel),
+// que usa `useRouter` para atualizar a página após confirmar.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 
 const CARD: CreditCardData = {
   id: "c1",
@@ -35,11 +41,12 @@ const PURCHASE: CardPurchaseData = {
 function render(
   cards: CreditCardData[] = [CARD],
   referenceMonthKey = "2026-12",
+  purchases: CardPurchaseData[] = [PURCHASE],
 ): string {
   return renderToStaticMarkup(
     createElement(CreditCardsManager, {
       initialCards: cards,
-      initialPurchases: [PURCHASE],
+      initialPurchases: purchases,
       referenceMonthKey,
     }),
   ).replace(/\u00a0/g, " ");
@@ -64,5 +71,91 @@ describe("CreditCardsManager (limite disponível)", () => {
     const html = render([CARD], "2026-11");
 
     expect(html).toContain("Limite disponível R$ 2.000,00");
+  });
+});
+
+describe("CreditCardsManager — extrato por cartão por fatura", () => {
+  // Nome antes de "Cartão principal" na ordem pt-BR: vira o cartão
+  // selecionado por padrão (fallback do seletor).
+  const CARD_B: CreditCardData = {
+    id: "c2",
+    name: "Banco Azul",
+    limitCents: null,
+    closingDay: 10,
+    dueDay: 15,
+    active: true,
+  };
+
+  // Fechamento 10, vencimento 15 > 10: compra em 12/2026 compete na própria
+  // fatura de dezembro/2026.
+  const PURCHASE_B: CardPurchaseData = {
+    id: "p2",
+    cardId: "c2",
+    description: "Compra no outro cartão",
+    amountCents: 90000,
+    purchaseDate: "2026-12-05",
+    category: "Casa",
+    installmentNumber: 1,
+    installmentsTotal: 1,
+    card: { id: "c2", name: "Banco Azul", closingDay: 10, dueDay: 15 },
+  };
+
+  it("extrato mostra só as parcelas do cartão selecionado", () => {
+    const html = render([CARD, CARD_B], "2026-12", [PURCHASE, PURCHASE_B]);
+
+    expect(html).toContain("Extrato da fatura");
+    expect(html).toContain("Compra no outro cartão");
+    // A linha do outro cartão não pode vazar para o extrato em exibição.
+    expect(html).not.toContain("Supermercado");
+  });
+
+  it("chips mostram a fatura de cada cartão no mês e o total do mês", () => {
+    const html = render([CARD, CARD_B], "2026-12", [PURCHASE, PURCHASE_B]);
+
+    expect(html).toContain("Cartão principal");
+    expect(html).toContain("Banco Azul");
+    expect(html).toContain("R$ 600,00");
+    expect(html).toContain("R$ 900,00");
+    expect(html).toContain("Total do mês");
+    expect(html).toContain("R$ 1.500,00");
+    expect(html).toContain("Total da fatura");
+  });
+
+  it("navegação por teclado é anunciada com atalhos e rótulos acessíveis", () => {
+    const html = render();
+
+    expect(html).toContain("←/→ troca o cartão · Shift+←/→ muda o mês");
+    expect(html).toContain('aria-label="Mês anterior"');
+    expect(html).toContain('aria-label="Próximo mês"');
+  });
+
+  it("fatura do cartão sem parcelas no mês exibe estado vazio e total zero", () => {
+    const html = render([CARD], "2026-11");
+
+    expect(html).toContain(
+      "Nenhuma parcela deste cartão cai em novembro/2026",
+    );
+    expect(html).toContain("R$ 0,00");
+  });
+
+  it("exibe a linha de próximas parcelas do cartão selecionado", () => {
+    const parcelada: CardPurchaseData = {
+      id: "p3",
+      cardId: "c1",
+      description: "Notebook",
+      amountCents: 60000,
+      purchaseDate: "2026-12-10",
+      category: "Eletrônicos",
+      installmentNumber: 1,
+      installmentsTotal: 3,
+      card: { id: "c1", name: "Cartão principal", closingDay: 20, dueDay: 5 },
+    };
+
+    const html = render([CARD], "2026-12", [PURCHASE, parcelada]);
+
+    expect(html).toContain("Próximas parcelas:");
+    expect(html).toContain(
+      "janeiro/2027 R$ 200,00 · fevereiro/2027 R$ 200,00 · março/2027 R$ 200,00",
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildFutureCommitments,
+  futureCommitmentsForCard,
   FUTURE_COMMITMENT_MONTHS,
 } from "./future-commitments";
 import type { CardPurchaseRecord } from "./invoices";
@@ -130,6 +131,47 @@ describe("buildFutureCommitments", () => {
 
     expect(months.map((month) => month.totalCents)).toEqual([
       3000, 3000, 3000,
+    ]);
+  });
+});
+
+describe("futureCommitmentsForCard", () => {
+  it("recorta a projeção para o cartão pedido, na ordem dos meses", () => {
+    const months = buildFutureCommitments(
+      [
+        purchase({ id: "p1", amountCents: 3000, installmentsTotal: 3 }),
+        purchase({
+          id: "p2",
+          amountCents: 6000,
+          installmentsTotal: 3,
+          card: card("c2", "Itaú"),
+        }),
+      ],
+      "2026-11",
+    );
+
+    expect(futureCommitmentsForCard(months, "c1")).toEqual([
+      { monthKey: "2026-12", amountCents: 1000 },
+      { monthKey: "2027-01", amountCents: 1000 },
+      { monthKey: "2027-02", amountCents: 1000 },
+    ]);
+    expect(futureCommitmentsForCard(months, "c2")).toEqual([
+      { monthKey: "2026-12", amountCents: 2000 },
+      { monthKey: "2027-01", amountCents: 2000 },
+      { monthKey: "2027-02", amountCents: 2000 },
+    ]);
+  });
+
+  it("mês sem parcela do cartão entra com zero", () => {
+    const months = buildFutureCommitments(
+      [purchase({ id: "p1", installmentsTotal: 1 })],
+      "2026-11",
+    );
+
+    expect(futureCommitmentsForCard(months, "c1")).toEqual([
+      { monthKey: "2026-12", amountCents: 10000 },
+      { monthKey: "2027-01", amountCents: 0 },
+      { monthKey: "2027-02", amountCents: 0 },
     ]);
   });
 });

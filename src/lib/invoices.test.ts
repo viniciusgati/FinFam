@@ -9,6 +9,7 @@ import {
   installmentDueDate,
   invoiceDueLabel,
   invoiceDueLabelForWindow,
+  invoiceForCard,
   invoiceLinesForMonth,
   invoiceLinesForSeries,
   MAX_INSTALLMENTS_TOTAL,
@@ -19,6 +20,7 @@ import {
   sumCardExpensesByPurchaseWindow,
   sumCardExpensesForMonth,
   sumCardExpensesForWindow,
+  type CardPurchaseRecord,
 } from "./invoices";
 import { zonedDateParts } from "./time";
 
@@ -298,6 +300,72 @@ describe("invoiceLinesForMonth", () => {
     expect(
       invoiceLinesForMonth([withRemainder], "2027-01").lines[0].amountCents,
     ).toBe(3333);
+  });
+});
+
+describe("invoiceForCard", () => {
+  const cardA = { id: "c1", name: "Nubank", closingDay: 20, dueDay: 5 };
+  const cardB = { id: "c2", name: "Itaú", closingDay: 10, dueDay: 15 };
+
+  const purchaseFor = (
+    id: string,
+    card: typeof cardA,
+    purchaseDate: string,
+    amountCents = 60000,
+    installmentsTotal = 1,
+  ): CardPurchaseRecord => {
+    const [year, month, day] = purchaseDate.split("-").map(Number);
+    return {
+      id,
+      description: `Compra ${id}`,
+      purchaseDate: new Date(Date.UTC(year, month - 1, day, 12)),
+      amountCents,
+      installmentsTotal,
+      card,
+    };
+  };
+
+  it("devolve só as linhas do cartão pedido e o total dele", () => {
+    const invoice = invoiceForCard(
+      [
+        purchaseFor("p1", cardA, "2026-11-08"),
+        purchaseFor("p2", cardB, "2026-11-05"),
+      ],
+      "c1",
+      "2026-12",
+    );
+
+    expect(invoice.lines.map((line) => line.purchaseId)).toEqual(["p1"]);
+    expect(invoice.lines[0].cardName).toBe("Nubank");
+    expect(invoice.totalCents).toBe(60000);
+  });
+
+  it("não mistura competências de outros cartões", () => {
+    const invoice = invoiceForCard(
+      [
+        purchaseFor("p1", cardA, "2026-11-08"),
+        purchaseFor("p2", cardB, "2026-11-05", 90000),
+      ],
+      "c2",
+      "2026-11",
+    );
+
+    // Itaú: fechamento 10, compra dia 5 → ciclo 2026-11; dueDay 15 > 10
+    // mantém o mês. A compra do Nubank compete em 2026-12 e não pode vazar.
+    expect(invoice.lines.map((line) => line.purchaseId)).toEqual(["p2"]);
+    expect(invoice.totalCents).toBe(90000);
+  });
+
+  it("cartão sem parcelas no mês devolve fatura vazia com total zero", () => {
+    const invoice = invoiceForCard(
+      [purchaseFor("p1", cardA, "2026-11-08")],
+      "c2",
+      "2026-12",
+    );
+
+    expect(invoice.lines).toEqual([]);
+    expect(invoice.totalCents).toBe(0);
+    expect(invoice.monthKey).toBe("2026-12");
   });
 });
 

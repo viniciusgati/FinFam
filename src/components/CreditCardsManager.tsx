@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import InvoiceImportPanel from "@/components/InvoiceImportPanel";
 import {
   availableCardLimitCents,
-  invoiceLinesForMonth,
+  invoiceForCard,
   type CardPurchaseRecord,
+  type InvoiceMonth,
 } from "@/lib/invoices";
+import { invoiceTotalsByCard } from "@/lib/card-adjustment";
+import {
+  buildFutureCommitments,
+  futureCommitmentsForCard,
+} from "@/lib/future-commitments";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
 import { formatCents, parseAmountToCents } from "@/lib/money";
 import MaskedInput from "@/components/MaskedInput";
@@ -14,6 +21,10 @@ import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
 } from "@/components/CategoryDatalist";
 import { dateMaskToIso, isoToDateMask } from "@/lib/mask";
+import {
+  isTextInputTarget,
+  resolveCardsShortcut,
+} from "@/lib/cards-shortcut";
 
 export interface CreditCardData {
   id: string;
@@ -48,6 +59,13 @@ export interface CreditCardsManagerProps {
   initialError?: string | null;
   categorySuggestions?: string[];
 }
+
+/**
+ * Blocos de formulário que podem ser abertos um de cada vez. Manter a tela
+ * enxuta: nada de formulário permanente — cada bloco abre sob demanda, com o
+ * cartão em exibição já pré-selecionado.
+ */
+type OpenFormName = "card" | "purchase" | "adjustment" | "import";
 
 const MONTH_NAMES = [
   "janeiro",
@@ -100,6 +118,12 @@ function toDateInput(value: string | Date): string {
   return `${year}-${month}-${day}`;
 }
 
+function toggleButtonClass(active: boolean): string {
+  return active
+    ? "rounded-lg border border-emerald-500 bg-emerald-950 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-900"
+    : "rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised";
+}
+
 export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const { initialCards, initialPurchases, referenceMonthKey, initialError } =
     props;
@@ -119,6 +143,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  /** Cartão escolhido nos chips; `""` cai no primeiro cartão (fallback). */
+  const [selectedCardId, setSelectedCardId] = useState("");
+  const [openForm, setOpenForm] = useState<OpenFormName | null>(null);
 
   const [cardName, setCardName] = useState("");
   const [cardLimit, setCardLimit] = useState("");
@@ -145,7 +172,6 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const [savingPurchase, setSavingPurchase] = useState(false);
 
-  const [adjustmentCardId, setAdjustmentCardId] = useState("");
   const [adjustmentTarget, setAdjustmentTarget] = useState("");
   const [savingAdjustment, setSavingAdjustment] = useState(false);
   const [adjustmentFieldError, setAdjustmentFieldError] = useState<string | null>(
@@ -161,6 +187,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const cardNameInputRef = useRef<HTMLInputElement>(null);
   const purchaseFormRef = useRef<HTMLFormElement>(null);
   const purchaseDescInputRef = useRef<HTMLInputElement>(null);
+  const adjustmentInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -177,17 +204,46 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setPurchases(sortPurchases(initialPurchases));
   }, [initialCards, initialPurchases]);
 
+  // Abrir um bloco de formulário rola até ele e foca o primeiro campo; o foco
+  // precisa esperar o re-render porque o bloco nasce oculto.
+  useEffect(() => {
+    if (openForm === "card") {
+      cardFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      cardNameInputRef.current?.focus();
+    } else if (openForm === "purchase") {
+      purchaseFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      purchaseDescInputRef.current?.focus();
+    } else if (openForm === "adjustment") {
+      adjustmentInputRef.current?.focus();
+    }
+  }, [openForm]);
+
   const cardsById = useMemo(
     () => new Map(cards.map((card) => [card.id, card])),
     [cards],
   );
 
-  const invoice = useMemo(() => {
-    const records: CardPurchaseRecord[] = [];
+  /** Ativos primeiro (por nome), depois inativos com selo. */
+  const orderedCards = useMemo(
+    () => [...cards.filter((card) => card.active), ...cards.filter((card) => !card.active)],
+    [cards],
+  );
+
+  /** Cartão em exibição: o clicado ou, sem escolha, o primeiro (ativos primeiro). */
+  const selectedCard = useMemo(
+    () => cardsById.get(selectedCardId) ?? orderedCards[0] ?? null,
+    [cardsById, orderedCards, selectedCardId],
+  );
+
+  const records = useMemo<CardPurchaseRecord[]>(() => {
+    const list: CardPurchaseRecord[] = [];
     for (const purchase of purchases) {
       const card = purchase.card ?? cardsById.get(purchase.cardId);
       if (!card) continue;
-      records.push({
+      list.push({
         id: purchase.id,
         description: purchase.description,
         category: purchase.category,
@@ -202,26 +258,63 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         },
       });
     }
-    return invoiceLinesForMonth(records, referenceMonth);
-  }, [purchases, cardsById, referenceMonth]);
+    return list;
+  }, [purchases, cardsById]);
+
+  /** Total da fatura do mês por cartão — alimenta os chips e o limite. */
+  const invoiceTotals = useMemo(
+    () => invoiceTotalsByCard(records, referenceMonth),
+    [records, referenceMonth],
+  );
+
+  const monthTotalCents = useMemo(
+    () =>
+      Object.values(invoiceTotals).reduce(
+        (total, cents) => total + cents,
+        0,
+      ),
+    [invoiceTotals],
+  );
+
+  /** Extrato da fatura do cartão em exibição (por cartão, por competência). */
+  const selectedInvoice = useMemo<InvoiceMonth>(
+    () =>
+      selectedCard
+        ? invoiceForCard(records, selectedCard.id, referenceMonth)
+        : { monthKey: referenceMonth, lines: [], totalCents: 0 },
+    [records, selectedCard, referenceMonth],
+  );
+
+  /** Projeção das parcelas nos 3 meses seguintes, para a linha do cartão. */
+  const futureCommitments = useMemo(
+    () => buildFutureCommitments(records, referenceMonth),
+    [records, referenceMonth],
+  );
+
+  const selectedFuture = useMemo(
+    () =>
+      selectedCard
+        ? futureCommitmentsForCard(futureCommitments, selectedCard.id)
+        : [],
+    [futureCommitments, selectedCard],
+  );
+
+  /** Compras do cartão em exibição, da mais recente para a mais antiga. */
+  const cardPurchases = useMemo(() => {
+    if (!selectedCard) return [];
+    return purchases
+      .filter((purchase) => purchase.cardId === selectedCard.id)
+      .sort((a, b) => {
+        const left = new Date(a.purchaseDate).getTime();
+        const right = new Date(b.purchaseDate).getTime();
+        return right - left || b.id.localeCompare(a.id);
+      });
+  }, [purchases, selectedCard]);
 
   const referenceLabel = monthLabel(referenceMonth);
 
-  const activeCards = useMemo(
-    () => cards.filter((card) => card.active),
-    [cards],
-  );
-
-  const cardInvoiceTotals = useMemo(() => {
-    const totals = new Map<string, number>();
-    for (const line of invoice.lines) {
-      totals.set(line.cardId, (totals.get(line.cardId) ?? 0) + line.amountCents);
-    }
-    return totals;
-  }, [invoice]);
-
-  const currentTotalCents = adjustmentCardId
-    ? (cardInvoiceTotals.get(adjustmentCardId) ?? 0)
+  const currentTotalCents = selectedCard
+    ? (invoiceTotals[selectedCard.id] ?? 0)
     : 0;
 
   /**
@@ -230,7 +323,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
    * "Sem limite" (não há o que descontar).
    */
   function cardLimitLabel(card: CreditCardData): string {
-    const invoiceCents = cardInvoiceTotals.get(card.id) ?? 0;
+    const invoiceCents = invoiceTotals[card.id] ?? 0;
     const available = availableCardLimitCents(card.limitCents, invoiceCents);
     if (available === null || card.limitCents === null) return " · Sem limite";
     return ` · Limite ${formatCents(card.limitCents)} · Limite disponível ${formatCents(available)}`;
@@ -265,17 +358,55 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setPurchaseError(null);
   }
 
-  function focusCardForm() {
-    cardFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    cardNameInputRef.current?.focus();
+  function resetAdjustmentForm() {
+    setAdjustmentTarget("");
+    setAdjustmentFieldError(null);
+    setAdjustmentError(null);
+    setAdjustmentMessage(null);
   }
 
-  function focusPurchaseForm() {
-    purchaseFormRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-    purchaseDescInputRef.current?.focus();
+  function resetFormState(name: OpenFormName) {
+    if (name === "card") resetCardForm();
+    else if (name === "purchase") resetPurchaseForm();
+    else if (name === "adjustment") resetAdjustmentForm();
+    // "import": o painel gerencia o próprio estado (remontado por `key`).
+  }
+
+  function closeForm(name: OpenFormName) {
+    resetFormState(name);
+    setOpenForm(null);
+  }
+
+  function toggleForm(name: OpenFormName) {
+    if (openForm === name) {
+      closeForm(name);
+      return;
+    }
+    if (openForm) resetFormState(openForm);
+    setOpenForm(name);
+  }
+
+  /**
+   * Trocar o cartão em exibição fecha o formulário aberto: o contexto muda e
+   * um rascunho apontando para outro cartão viria confuso.
+   */
+  function selectCard(cardId: string) {
+    if (cardId === selectedCardId) return;
+    if (openForm) closeForm(openForm);
+    setSelectedCardId(cardId);
+  }
+
+  function openNewCardForm() {
+    if (openForm && openForm !== "card") resetFormState(openForm);
+    resetCardForm();
+    setOpenForm("card");
+  }
+
+  function openNewPurchaseForm() {
+    if (openForm && openForm !== "purchase") resetFormState(openForm);
+    resetPurchaseForm();
+    if (selectedCard) setPurchaseCardId(selectedCard.id);
+    setOpenForm("purchase");
   }
 
   async function reload() {
@@ -379,6 +510,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       );
       resetCardForm();
       showSuccess("Cartão salvo.");
+      if (editing) setOpenForm(null);
     } catch {
       setCardError("Não foi possível salvar o cartão. Tente novamente.");
     } finally {
@@ -417,6 +549,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   }
 
   function startEditCard(card: CreditCardData) {
+    if (openForm && openForm !== "card") resetFormState(openForm);
     setEditingCardId(card.id);
     setCardName(card.name);
     setCardLimit(
@@ -428,7 +561,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setDueDay(String(card.dueDay));
     setCardErrors({});
     setCardError(null);
-    focusCardForm();
+    setOpenForm("card");
   }
 
   function validatePurchaseForm(isoDate: string | null): {
@@ -524,8 +657,12 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             : [...previous, saved],
         ),
       );
+      // Lançamento seguido: mantém o cartão preenchido para a próxima compra.
+      const cardIdUsed = purchaseCardId;
       resetPurchaseForm();
+      if (!editing && cardIdUsed) setPurchaseCardId(cardIdUsed);
       showSuccess("Compra salva.");
+      if (editing) setOpenForm(null);
     } catch {
       setPurchaseError("Não foi possível salvar a compra. Tente novamente.");
     } finally {
@@ -534,6 +671,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   }
 
   function startEditPurchase(purchase: CardPurchaseData) {
+    if (openForm && openForm !== "purchase") resetFormState(openForm);
     setEditingPurchaseId(purchase.id);
     setPurchaseCardId(purchase.cardId);
     setDescription(purchase.description);
@@ -544,7 +682,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setInstallmentsTotal(String(purchase.installmentsTotal));
     setPurchaseErrors({});
     setPurchaseError(null);
-    focusPurchaseForm();
+    setOpenForm("purchase");
   }
 
   async function deletePurchase(purchase: CardPurchaseData) {
@@ -591,8 +729,62 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     }
   }
 
+  /** Cartão vizinho na ordem dos chips, dando a volta na lista. */
+  function neighborCard(delta: number): CreditCardData | null {
+    if (orderedCards.length === 0) return null;
+    const currentIndex = selectedCard
+      ? orderedCards.findIndex((card) => card.id === selectedCard.id)
+      : -1;
+    const base = currentIndex < 0 ? 0 : currentIndex;
+    const nextIndex =
+      (base + delta + orderedCards.length) % orderedCards.length;
+    return orderedCards[nextIndex];
+  }
+
+  // Atalhos de teclado: ←/→ troca o cartão, Shift+←/→ muda o mês. O listener
+  // é registrado uma vez e sempre chama os handlers do render atual (latest
+  // ref); campos de texto e modificadores do navegador são respeitados (ver
+  // `resolveCardsShortcut`).
+  const shortcutHandlersRef = useRef<{
+    selectCard: (cardId: string) => void;
+    neighborCard: (delta: number) => CreditCardData | null;
+    navigateMonth: (delta: number) => void;
+  } | null>(null);
+  shortcutHandlersRef.current = { selectCard, neighborCard, navigateMonth };
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented) return;
+      const action = resolveCardsShortcut({
+        key: event.key,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        isTextInput: isTextInputTarget(event.target),
+      });
+      if (!action) return;
+      const handlers = shortcutHandlersRef.current;
+      if (!handlers) return;
+
+      if (action === "card-prev" || action === "card-next") {
+        const card = handlers.neighborCard(action === "card-next" ? 1 : -1);
+        if (!card) return;
+        event.preventDefault();
+        handlers.selectCard(card.id);
+        return;
+      }
+      event.preventDefault();
+      handlers.navigateMonth(action === "month-next" ? 1 : -1);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   async function handleInvoiceAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!selectedCard) return;
 
     const targetCents = parseAmountToCents(adjustmentTarget);
     if (targetCents === null) {
@@ -612,7 +804,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          cardId: adjustmentCardId,
+          cardId: selectedCard.id,
           monthKey: referenceMonth,
           totalCents: targetCents,
         }),
@@ -659,7 +851,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const disabled = savingCard || savingPurchase || busyId !== null || loading;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {success && (
         <div
           role="status"
@@ -678,179 +870,6 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         </p>
       )}
 
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold text-foreground">
-              Fatura de {referenceLabel}
-            </h2>
-            <TermHelpLink termId="competencia" />
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigateMonth(-1)}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised"
-            >
-              Mês anterior
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateMonth(1)}
-              className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised"
-            >
-              Próximo mês
-            </button>
-          </div>
-        </div>
-
-        {loading ? (
-          <p className="mt-4 text-sm text-subtle">Carregando…</p>
-        ) : invoice.lines.length === 0 ? (
-          <p className="mt-4 text-foreground-muted">
-            Nenhuma parcela cai em {referenceLabel}
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-2">
-            {invoice.lines.map((line) => (
-              <li
-                key={`${line.purchaseId}-${line.installmentNumber}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-foreground">
-                    {line.description}
-                  </p>
-                  <p className="text-sm text-subtle">
-                    parcela {line.installmentNumber}/{line.installmentsTotal} ·{" "}
-                    {line.cardName}
-                    {` · ${categoryLabel(line.category)}`}
-                  </p>
-                </div>
-                <span className="font-semibold text-foreground">
-                  {formatCents(line.amountCents)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <p className="mt-4 flex items-center justify-between border-t border-border pt-4 text-base">
-          <span className="font-medium text-foreground-muted">Total do mês</span>
-          <span className="text-xl font-bold text-foreground">
-            {formatCents(invoice.totalCents)}
-          </span>
-        </p>
-      </section>
-
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-foreground">
-          Definir total da fatura
-        </h3>
-        <p className="mt-1 text-sm text-foreground-muted">
-          Informe o total que a fatura deve ter em {referenceLabel}. A diferença
-          para o total já lançado vira um lançamento genérico de ajuste.
-        </p>
-
-        <form
-          onSubmit={handleInvoiceAdjustment}
-          className="mt-4 space-y-4"
-          noValidate
-        >
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">Cartão</span>
-              <select
-                id="card-adjustment-card"
-                name="cardId"
-                value={adjustmentCardId}
-                onChange={(event) => {
-                  setAdjustmentCardId(event.target.value);
-                  setAdjustmentFieldError(null);
-                  setAdjustmentError(null);
-                  setAdjustmentMessage(null);
-                }}
-                disabled={loading || savingAdjustment}
-                className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong"
-              >
-                <option value="">Selecione um cartão</option>
-                {activeCards.map((card) => (
-                  <option key={card.id} value={card.id}>
-                    {card.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Total atual da fatura
-              </span>
-              <div className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground">
-                {adjustmentCardId ? formatCents(currentTotalCents) : "—"}
-              </div>
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Total-alvo (R$)
-              </span>
-              <input
-                id="card-adjustment-target"
-                name="target"
-                type="text"
-                inputMode="decimal"
-                placeholder="750,00"
-                value={adjustmentTarget}
-                onChange={(event) => {
-                  setAdjustmentTarget(event.target.value);
-                  setAdjustmentFieldError(null);
-                  setAdjustmentError(null);
-                  setAdjustmentMessage(null);
-                }}
-                disabled={loading || savingAdjustment}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  adjustmentFieldError ? "border-red-500" : "border-border-strong"
-                }`}
-              />
-              {adjustmentFieldError && (
-                <span className="text-sm text-red-400">
-                  {adjustmentFieldError}
-                </span>
-              )}
-            </label>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="submit"
-              disabled={loading || savingAdjustment || !adjustmentCardId}
-              className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {savingAdjustment ? "Salvando…" : "Salvar total"}
-            </button>
-          </div>
-
-          {adjustmentMessage && (
-            <p
-              role="status"
-              className="rounded-lg border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
-            >
-              {adjustmentMessage.text}
-            </p>
-          )}
-
-          {adjustmentError && (
-            <p
-              role="alert"
-              className="rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
-            >
-              {adjustmentError}
-            </p>
-          )}
-        </form>
-      </section>
-
       {loadError && (
         <div
           role="alert"
@@ -868,28 +887,48 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         </div>
       )}
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section
+        aria-label="Faturas do mês"
+        className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold text-foreground">Cartões</h2>
-            <TermHelpLink termId="limite-disponivel" />
+            <h2 className="text-lg font-semibold text-foreground">
+              Fatura de {referenceLabel}
+            </h2>
+            <TermHelpLink termId="competencia" />
           </div>
-          {cards.length > 0 && (
-            <button
-              type="button"
-              onClick={focusCardForm}
-              disabled={disabled}
-              className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
-            >
-              Cadastrar cartão
-            </button>
-          )}
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => navigateMonth(-1)}
+                aria-label="Mês anterior"
+                title="Mês anterior (Shift + ←)"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-lg leading-none text-foreground-muted transition hover:bg-surface-raised hover:text-foreground"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateMonth(1)}
+                aria-label="Próximo mês"
+                title="Próximo mês (Shift + →)"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-lg leading-none text-foreground-muted transition hover:bg-surface-raised hover:text-foreground"
+              >
+                ›
+              </button>
+            </div>
+            <p className="hidden text-xs text-subtle sm:block">
+              ←/→ troca o cartão · Shift+←/→ muda o mês
+            </p>
+          </div>
         </div>
 
         {loading ? (
-          <p className="text-sm text-subtle">Carregando…</p>
+          <p className="mt-4 text-sm text-subtle">Carregando…</p>
         ) : cards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border-strong bg-surface-raised px-6 py-10 text-center">
+          <div className="mt-4 rounded-2xl border border-dashed border-border-strong bg-surface-raised px-6 py-10 text-center">
             <p className="font-medium text-foreground-muted">
               Nenhum cartão cadastrado ainda
             </p>
@@ -898,7 +937,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             </p>
             <button
               type="button"
-              onClick={focusCardForm}
+              onClick={openNewCardForm}
               disabled={disabled}
               className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
             >
@@ -906,62 +945,614 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             </button>
           </div>
         ) : (
-          <ul className="space-y-3">
-            {cards.map((card) => (
-              <li
-                key={card.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <p className="flex items-center gap-2 font-medium text-foreground">
-                    <span className="truncate">{card.name}</span>
-                    {!card.active && (
-                      <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-                        inativo
+          <>
+            <ul className="-mx-6 mt-4 flex snap-x gap-2 overflow-x-auto px-6 pb-1.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong [&::-webkit-scrollbar-track]:bg-transparent">
+              {orderedCards.map((card) => {
+                const selected = card.id === selectedCard?.id;
+                return (
+                  <li key={card.id} className="shrink-0 snap-start">
+                    <button
+                      type="button"
+                      onClick={() => selectCard(card.id)}
+                      aria-pressed={selected}
+                      className={`block h-full min-w-36 rounded-xl border px-4 py-3 text-left transition ${
+                        selected
+                          ? "border-transparent bg-emerald-950/60 ring-2 ring-emerald-500"
+                          : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className={`max-w-40 truncate text-sm font-medium ${
+                            selected ? "text-emerald-100" : "text-foreground-muted"
+                          }`}
+                        >
+                          {card.name}
+                        </span>
+                        {!card.active && (
+                          <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                            inativo
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-subtle">
-                    Fechamento dia {card.closingDay} · Vencimento dia{" "}
-                    {card.dueDay}
-                    {cardLimitLabel(card)}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => startEditCard(card)}
-                    disabled={disabled}
-                    className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleCardActive(card)}
-                    disabled={disabled}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-60 ${
-                      card.active
-                        ? "border border-red-800 text-red-300 hover:bg-red-950"
-                        : "border border-emerald-800 text-emerald-300 hover:bg-emerald-950"
-                    }`}
-                  >
-                    {busyId === card.id
-                      ? card.active
-                        ? "Desativando…"
-                        : "Reativando…"
-                      : card.active
-                        ? "Desativar"
-                        : "Reativar"}
-                  </button>
-                </div>
+                      <span
+                        className={`mt-1 block text-lg font-bold tabular-nums ${
+                          selected ? "text-emerald-200" : "text-foreground"
+                        }`}
+                      >
+                        {formatCents(invoiceTotals[card.id] ?? 0)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+              <li className="shrink-0 snap-start">
+                <button
+                  type="button"
+                  onClick={openNewCardForm}
+                  aria-expanded={openForm === "card"}
+                  aria-controls="card-form-panel"
+                  disabled={disabled}
+                  className="block h-full min-w-36 rounded-xl border border-dashed border-border-strong px-4 py-3 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised hover:text-foreground disabled:opacity-60"
+                >
+                  + Cadastrar cartão
+                </button>
               </li>
-            ))}
-          </ul>
+            </ul>
+            <p className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+              <span className="text-foreground-muted">Total do mês</span>
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatCents(monthTotalCents)}
+              </span>
+            </p>
+          </>
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+      {selectedCard && (
+        <section
+          aria-label={`Cartão ${selectedCard.name}`}
+          className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
+                <span className="truncate">{selectedCard.name}</span>
+                {!selectedCard.active && (
+                  <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                    inativo
+                  </span>
+                )}
+              </h3>
+              <p className="text-sm text-subtle">
+                Fechamento dia {selectedCard.closingDay} · Vencimento dia{" "}
+                {selectedCard.dueDay}
+                {cardLimitLabel(selectedCard)}
+              </p>
+              <TermHelpLink termId="limite-disponivel" />
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => startEditCard(selectedCard)}
+                disabled={disabled}
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleCardActive(selectedCard)}
+                disabled={disabled}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-60 ${
+                  selectedCard.active
+                    ? "border border-red-800 text-red-300 hover:bg-red-950"
+                    : "border border-emerald-800 text-emerald-300 hover:bg-emerald-950"
+                }`}
+              >
+                {busyId === selectedCard.id
+                  ? selectedCard.active
+                    ? "Desativando…"
+                    : "Reativando…"
+                  : selectedCard.active
+                    ? "Desativar"
+                    : "Reativar"}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <h4 className="text-sm font-medium uppercase tracking-widest text-subtle">
+              Extrato da fatura
+            </h4>
+            {selectedInvoice.lines.length === 0 ? (
+              <p className="mt-3 text-foreground-muted">
+                Nenhuma parcela deste cartão cai em {referenceLabel}
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {selectedInvoice.lines.map((line) => (
+                  <li
+                    key={`${line.purchaseId}-${line.installmentNumber}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-raised px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground">
+                        {line.description}
+                      </p>
+                      <p className="text-sm text-subtle">
+                        parcela {line.installmentNumber}/{line.installmentsTotal}{" "}
+                        · {categoryLabel(line.category)}
+                      </p>
+                    </div>
+                    <span className="font-semibold tabular-nums text-foreground">
+                      {formatCents(line.amountCents)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-4 flex items-center justify-between border-t border-border pt-4 text-base">
+              <span className="font-medium text-foreground-muted">
+                Total da fatura
+              </span>
+              <span className="text-xl font-bold tabular-nums text-foreground">
+                {formatCents(selectedInvoice.totalCents)}
+              </span>
+            </p>
+          </div>
+
+          {selectedFuture.some((month) => month.amountCents > 0) && (
+            <p className="mt-3 text-sm text-foreground-muted">
+              <span className="font-medium text-foreground">
+                Próximas parcelas:
+              </span>{" "}
+              {selectedFuture
+                .filter((month) => month.amountCents > 0)
+                .map(
+                  (month) =>
+                    `${monthLabel(month.monthKey)} ${formatCents(month.amountCents)}`,
+                )
+                .join(" · ")}
+            </p>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={openNewPurchaseForm}
+              aria-expanded={openForm === "purchase"}
+              aria-controls="card-purchase-panel"
+              disabled={disabled}
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+            >
+              Lançar compra
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleForm("adjustment")}
+              aria-expanded={openForm === "adjustment"}
+              aria-controls="card-adjustment-panel"
+              disabled={disabled}
+              className={toggleButtonClass(openForm === "adjustment")}
+            >
+              Definir total da fatura
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleForm("import")}
+              aria-expanded={openForm === "import"}
+              aria-controls="card-import-panel"
+              disabled={disabled}
+              className={toggleButtonClass(openForm === "import")}
+            >
+              Importar CSV
+            </button>
+          </div>
+
+          <div
+            id="card-adjustment-panel"
+            hidden={openForm !== "adjustment"}
+            className="mt-4"
+          >
+            <h4 className="text-lg font-semibold text-foreground">
+              Definir total da fatura
+            </h4>
+            <p className="mt-1 text-sm text-foreground-muted">
+              Informe o total que a fatura de {referenceLabel} deste cartão deve
+              ter. A diferença para o total já lançado vira um lançamento
+              genérico de ajuste.
+            </p>
+
+            <form
+              onSubmit={handleInvoiceAdjustment}
+              className="mt-4 space-y-4"
+              noValidate
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Total atual da fatura
+                  </span>
+                  <div className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground">
+                    {formatCents(currentTotalCents)}
+                  </div>
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Total-alvo (R$)
+                  </span>
+                  <input
+                    ref={adjustmentInputRef}
+                    id="card-adjustment-target"
+                    name="target"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="750,00"
+                    value={adjustmentTarget}
+                    onChange={(event) => {
+                      setAdjustmentTarget(event.target.value);
+                      setAdjustmentFieldError(null);
+                      setAdjustmentError(null);
+                      setAdjustmentMessage(null);
+                    }}
+                    disabled={loading || savingAdjustment}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      adjustmentFieldError
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {adjustmentFieldError && (
+                    <span className="text-sm text-red-400">
+                      {adjustmentFieldError}
+                    </span>
+                  )}
+                </label>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={loading || savingAdjustment}
+                  className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {savingAdjustment ? "Salvando…" : "Salvar total"}
+                </button>
+              </div>
+
+              {adjustmentMessage && (
+                <p
+                  role="status"
+                  className="rounded-lg border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+                >
+                  {adjustmentMessage.text}
+                </p>
+              )}
+
+              {adjustmentError && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+                >
+                  {adjustmentError}
+                </p>
+              )}
+            </form>
+          </div>
+
+          <div
+            id="card-import-panel"
+            hidden={openForm !== "import"}
+            className="mt-4"
+          >
+            <InvoiceImportPanel
+              key={`${selectedCard.id}:${openForm === "import" ? "open" : "closed"}`}
+              cards={cards.map((card) => ({ id: card.id, name: card.name }))}
+              initialCardId={selectedCard.id}
+            />
+          </div>
+
+          <div
+            id="card-purchase-panel"
+            hidden={openForm !== "purchase"}
+            className="mt-4"
+          >
+            <h4 className="mb-4 text-lg font-semibold text-foreground">
+              {editingPurchaseId ? "Editar compra" : "Lançar compra"}
+            </h4>
+
+            {purchaseError && (
+              <p
+                role="alert"
+                className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+              >
+                {purchaseError}
+              </p>
+            )}
+
+            <form
+              ref={purchaseFormRef}
+              onSubmit={handlePurchaseSubmit}
+              className="space-y-4"
+              noValidate
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Cartão
+                  </span>
+                  <select
+                    id="card-purchase-card"
+                    name="cardId"
+                    value={purchaseCardId}
+                    onChange={(event) => setPurchaseCardId(event.target.value)}
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.cardId
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  >
+                    <option value="">Selecione um cartão</option>
+                    {cards.map((card) => (
+                      <option key={card.id} value={card.id}>
+                        {card.name}
+                        {card.active ? "" : " (inativo)"}
+                      </option>
+                    ))}
+                  </select>
+                  {purchaseErrors.cardId && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.cardId}
+                    </span>
+                  )}
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Descrição
+                  </span>
+                  <input
+                    ref={purchaseDescInputRef}
+                    id="card-purchase-description"
+                    name="description"
+                    type="text"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.description
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {purchaseErrors.description && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.description}
+                    </span>
+                  )}
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Valor total (R$)
+                  </span>
+                  <input
+                    id="card-purchase-amount"
+                    name="amount"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="1.234,56"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.amount
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {purchaseErrors.amount && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.amount}
+                    </span>
+                  )}
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Data
+                  </span>
+                  <MaskedInput
+                    id="card-purchase-date"
+                    name="purchaseDate"
+                    mask="date"
+                    value={purchaseDate}
+                    onChange={setPurchaseDate}
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.purchaseDate
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {purchaseErrors.purchaseDate && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.purchaseDate}
+                    </span>
+                  )}
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Parcela (nº)
+                  </span>
+                  <input
+                    id="card-purchase-installment"
+                    name="installmentNumber"
+                    type="number"
+                    min={1}
+                    value={installmentNumber}
+                    onChange={(event) =>
+                      setInstallmentNumber(event.target.value)
+                    }
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.installmentNumber
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {purchaseErrors.installmentNumber && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.installmentNumber}
+                    </span>
+                  )}
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Total de parcelas
+                  </span>
+                  <input
+                    id="card-purchase-installments"
+                    name="installmentsTotal"
+                    type="number"
+                    min={1}
+                    value={installmentsTotal}
+                    onChange={(event) =>
+                      setInstallmentsTotal(event.target.value)
+                    }
+                    disabled={disabled}
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                      purchaseErrors.installmentsTotal
+                        ? "border-red-500"
+                        : "border-border-strong"
+                    }`}
+                  />
+                  {purchaseErrors.installmentsTotal && (
+                    <span className="text-sm text-red-400">
+                      {purchaseErrors.installmentsTotal}
+                    </span>
+                  )}
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-sm font-medium text-foreground-muted">
+                    Categoria (opcional)
+                  </span>
+                  <input
+                    id="card-purchase-category"
+                    name="category"
+                    type="text"
+                    value={category}
+                    list={CATEGORY_DATALIST_ID}
+                    onChange={(event) => setCategory(event.target.value)}
+                    disabled={disabled}
+                    className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong"
+                  />
+                  <CategoryDatalist suggestions={categorySuggestions} />
+                </label>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={disabled}
+                  className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {savingPurchase
+                    ? "Salvando…"
+                    : editingPurchaseId
+                      ? "Salvar alterações"
+                      : "Lançar compra"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeForm("purchase")}
+                  disabled={disabled}
+                  className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+                >
+                  {editingPurchaseId ? "Cancelar" : "Fechar"}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div className="mt-8 space-y-3">
+            <h4 className="text-sm font-medium uppercase tracking-widest text-subtle">
+              Compras do cartão
+            </h4>
+            {cardPurchases.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border-strong bg-surface-raised px-6 py-8 text-center">
+                <p className="font-medium text-foreground-muted">
+                  Nenhuma compra lançada neste cartão
+                </p>
+                <button
+                  type="button"
+                  onClick={openNewPurchaseForm}
+                  disabled={disabled}
+                  className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  Lançar compra
+                </button>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {cardPurchases.map((purchase) => (
+                  <li
+                    key={purchase.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="font-medium text-foreground">
+                        {purchase.description}
+                      </p>
+                      <p className="text-sm text-subtle">
+                        {formatCents(purchase.amountCents)} ·{" "}
+                        {toDateInput(purchase.purchaseDate)} · parcela{" "}
+                        {purchase.installmentNumber}/
+                        {purchase.installmentsTotal} ·{" "}
+                        {categoryLabel(purchase.category)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditPurchase(purchase)}
+                        disabled={disabled}
+                        className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deletePurchase(purchase)}
+                        disabled={disabled}
+                        className="rounded-lg border border-red-800 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-950 disabled:opacity-60"
+                      >
+                        {busyId === purchase.id ? "Excluindo…" : "Excluir"}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section
+        id="card-form-panel"
+        hidden={openForm !== "card"}
+        className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+      >
         <h3 className="mb-4 text-lg font-semibold text-foreground">
           {editingCardId ? "Editar cartão" : "Cadastrar cartão"}
         </h3>
@@ -983,7 +1574,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">Nome</span>
+              <span className="text-sm font-medium text-foreground-muted">
+                Nome
+              </span>
               <input
                 ref={cardNameInputRef}
                 id="card-name"
@@ -1039,7 +1632,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 onChange={(event) => setClosingDay(event.target.value)}
                 disabled={disabled}
                 className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  cardErrors.closingDay ? "border-red-500" : "border-border-strong"
+                  cardErrors.closingDay
+                    ? "border-red-500"
+                    : "border-border-strong"
                 }`}
               />
               {cardErrors.closingDay && (
@@ -1067,7 +1662,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 }`}
               />
               {cardErrors.dueDay && (
-                <span className="text-sm text-red-400">{cardErrors.dueDay}</span>
+                <span className="text-sm text-red-400">
+                  {cardErrors.dueDay}
+                </span>
               )}
             </label>
           </div>
@@ -1084,297 +1681,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   ? "Salvar alterações"
                   : "Cadastrar cartão"}
             </button>
-            {editingCardId && (
-              <button
-                type="button"
-                onClick={resetCardForm}
-                disabled={disabled}
-                className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
-              >
-                Cancelar
-              </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Compras</h2>
-
-        {loading ? (
-          <p className="text-sm text-subtle">Carregando…</p>
-        ) : purchases.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border-strong bg-surface-raised px-6 py-10 text-center">
-            <p className="font-medium text-foreground-muted">Nenhuma compra lançada</p>
             <button
               type="button"
-              onClick={focusPurchaseForm}
+              onClick={() => closeForm("card")}
               disabled={disabled}
-              className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
             >
-              Lançar compra
+              {editingCardId ? "Cancelar" : "Fechar"}
             </button>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {purchases.map((purchase) => {
-              const card = purchase.card ?? cardsById.get(purchase.cardId);
-              return (
-                <li
-                  key={purchase.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-medium text-foreground">
-                      {purchase.description}
-                    </p>
-                    <p className="text-sm text-subtle">
-                      {formatCents(purchase.amountCents)} ·{" "}
-                      {toDateInput(purchase.purchaseDate)} ·{" "}
-                      parcela {purchase.installmentNumber}/
-                      {purchase.installmentsTotal}
-                      {card ? ` · ${card.name}` : ""}
-                      {` · ${categoryLabel(purchase.category)}`}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => startEditPurchase(purchase)}
-                      disabled={disabled}
-                      className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deletePurchase(purchase)}
-                      disabled={disabled}
-                      className="rounded-lg border border-red-800 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-950 disabled:opacity-60"
-                    >
-                      {busyId === purchase.id ? "Excluindo…" : "Excluir"}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h3 className="mb-4 text-lg font-semibold text-foreground">
-          {editingPurchaseId ? "Editar compra" : "Lançar compra"}
-        </h3>
-
-        {purchaseError && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
-          >
-            {purchaseError}
-          </p>
-        )}
-
-        <form
-          ref={purchaseFormRef}
-          onSubmit={handlePurchaseSubmit}
-          className="space-y-4"
-          noValidate
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">Cartão</span>
-              <select
-                id="card-purchase-card"
-                name="cardId"
-                value={purchaseCardId}
-                onChange={(event) => setPurchaseCardId(event.target.value)}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.cardId ? "border-red-500" : "border-border-strong"
-                }`}
-              >
-                <option value="">Selecione um cartão</option>
-                {cards.map((card) => (
-                  <option key={card.id} value={card.id}>
-                    {card.name}
-                    {card.active ? "" : " (inativo)"}
-                  </option>
-                ))}
-              </select>
-              {purchaseErrors.cardId && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.cardId}
-                </span>
-              )}
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Descrição
-              </span>
-              <input
-                ref={purchaseDescInputRef}
-                id="card-purchase-description"
-                name="description"
-                type="text"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.description
-                    ? "border-red-500"
-                    : "border-border-strong"
-                }`}
-              />
-              {purchaseErrors.description && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.description}
-                </span>
-              )}
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Valor total (R$)
-              </span>
-              <input
-                id="card-purchase-amount"
-                name="amount"
-                type="text"
-                inputMode="decimal"
-                placeholder="1.234,56"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.amount ? "border-red-500" : "border-border-strong"
-                }`}
-              />
-              {purchaseErrors.amount && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.amount}
-                </span>
-              )}
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">Data</span>
-              <MaskedInput
-                id="card-purchase-date"
-                name="purchaseDate"
-                mask="date"
-                value={purchaseDate}
-                onChange={setPurchaseDate}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.purchaseDate
-                    ? "border-red-500"
-                    : "border-border-strong"
-                }`}
-              />
-              {purchaseErrors.purchaseDate && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.purchaseDate}
-                </span>
-              )}
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Parcela (nº)
-              </span>
-              <input
-                id="card-purchase-installment"
-                name="installmentNumber"
-                type="number"
-                min={1}
-                value={installmentNumber}
-                onChange={(event) => setInstallmentNumber(event.target.value)}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.installmentNumber
-                    ? "border-red-500"
-                    : "border-border-strong"
-                }`}
-              />
-              {purchaseErrors.installmentNumber && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.installmentNumber}
-                </span>
-              )}
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Total de parcelas
-              </span>
-              <input
-                id="card-purchase-installments"
-                name="installmentsTotal"
-                type="number"
-                min={1}
-                value={installmentsTotal}
-                onChange={(event) => setInstallmentsTotal(event.target.value)}
-                disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  purchaseErrors.installmentsTotal
-                    ? "border-red-500"
-                    : "border-border-strong"
-                }`}
-              />
-              {purchaseErrors.installmentsTotal && (
-                <span className="text-sm text-red-400">
-                  {purchaseErrors.installmentsTotal}
-                </span>
-              )}
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-sm font-medium text-foreground-muted">
-                Categoria (opcional)
-              </span>
-              <input
-                id="card-purchase-category"
-                name="category"
-                type="text"
-                value={category}
-                list={CATEGORY_DATALIST_ID}
-                onChange={(event) => setCategory(event.target.value)}
-                disabled={disabled}
-                className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong"
-              />
-              <CategoryDatalist suggestions={categorySuggestions} />
-            </label>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="submit"
-              disabled={disabled}
-              className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {savingPurchase
-                ? "Salvando…"
-                : editingPurchaseId
-                  ? "Salvar alterações"
-                  : "Lançar compra"}
-            </button>
-            {editingPurchaseId && (
-              <button
-                type="button"
-                onClick={resetPurchaseForm}
-                disabled={disabled}
-                className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
-              >
-                Cancelar
-              </button>
-            )}
           </div>
         </form>
       </section>

@@ -444,6 +444,22 @@ export function invoiceLinesForMonth(
 }
 
 /**
+ * Fatura de um único cartão: as linhas de `invoiceLinesForMonth` recortadas
+ * por `cardId`, com o total daquele cartão. É o extrato exibido pela tela
+ * `/cartoes`, que mostra um cartão por vez.
+ */
+export function invoiceForCard(
+  purchases: CardPurchaseRecord[],
+  cardId: string,
+  monthKey: string,
+): InvoiceMonth {
+  return invoiceLinesForMonth(
+    purchases.filter((purchase) => purchase.card.id === cardId),
+    monthKey,
+  );
+}
+
+/**
  * Resolve o mês de referência a partir do parâmetro `?mes=YYYY-MM`.
  *
  * - Ausente ou inválido → `now`.

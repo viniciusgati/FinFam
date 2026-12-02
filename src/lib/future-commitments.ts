@@ -28,6 +28,28 @@ export interface FutureCommitmentMonth {
   cards: FutureCommitmentCardTotal[];
 }
 
+/** Parcelas futuras de um único cartão, na ordem dos meses recebidos. */
+export interface FutureCommitmentCardMonth {
+  monthKey: string;
+  amountCents: number;
+}
+
+/**
+ * Recorta a projeção para um único cartão: o valor dele em cada mês da
+ * janela (mês sem parcela do cartão vira `0`). Usado pela linha "Próximas
+ * parcelas" do cartão selecionado na tela `/cartoes`.
+ */
+export function futureCommitmentsForCard(
+  months: FutureCommitmentMonth[],
+  cardId: string,
+): FutureCommitmentCardMonth[] {
+  return months.map((month) => ({
+    monthKey: month.monthKey,
+    amountCents:
+      month.cards.find((card) => card.cardId === cardId)?.amountCents ?? 0,
+  }));
+}
+
 /**
  * Recorta `months` em 1..`FUTURE_COMMITMENT_MONTHS`: `0` (ou menos) vira 1 e
  * `99` vira 3. Valores fracionários são truncados.

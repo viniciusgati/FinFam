@@ -371,6 +371,11 @@ export function InvoiceImportBody({
 
 export interface InvoiceImportPanelProps {
   cards: InvoiceImportCardOption[];
+  /**
+   * Cartão já selecionado ao abrir o painel (tela `/cartoes` abre o formulário
+   * com o cartão em exibição). Ausente ou vazio mantém "Selecione um cartão".
+   */
+  initialCardId?: string;
 }
 
 /**
@@ -382,9 +387,10 @@ export interface InvoiceImportPanelProps {
  */
 export default function InvoiceImportPanel({
   cards,
+  initialCardId = "",
 }: InvoiceImportPanelProps) {
   const router = useRouter();
-  const [cardId, setCardId] = useState("");
+  const [cardId, setCardId] = useState(initialCardId);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<InvoiceImportMode | null>(null);
   const [preview, setPreview] = useState<InvoiceImportPreviewSummary | null>(
