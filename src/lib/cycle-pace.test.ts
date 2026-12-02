@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cyclePace, cyclePaceCardView } from "./cycle-pace";
+import { cyclePace, cyclePaceStatus } from "./cycle-pace";
 
 const base = {
   percent: 71,
-  basisLabel: "Orçamento variável",
   elapsedDays: 18,
   daysInCycle: 30,
 };
@@ -47,34 +46,21 @@ describe("cyclePace", () => {
   });
 });
 
-describe("cyclePaceCardView", () => {
-  it("textos exatos com a base do orçamento variável", () => {
-    const view = cyclePaceCardView(cyclePace(base), base);
+describe("cyclePaceStatus", () => {
+  it("acima do ritmo: marcador em 60% e veredito exato", () => {
+    expect(cyclePaceStatus(base)).toEqual({
+      elapsedPercent: 60,
+      inside: false,
+      label: "Acima do ritmo do ciclo.",
+    });
+  });
 
-    expect(view.state).toBe("above");
-    expect(view.title).toBe("Ritmo do ciclo");
-    expect(view.percentLabel).toBe("Orçamento variável: 71% consumido");
-    expect(view.elapsedLabel).toBe("Ciclo decorrido: 60% · dia 18 de 30");
-    expect(view.paceLabel).toBe("Acima do ritmo do ciclo.");
-    expect(view.ariaLabel).toBe(
-      "Ritmo do ciclo: Orçamento variável: 71% consumido. Ciclo decorrido: 60% · dia 18 de 30. Acima do ritmo do ciclo.",
+  it("dentro do ritmo (inclusive no empate)", () => {
+    expect(cyclePaceStatus({ ...base, percent: 50 }).label).toBe(
+      "Dentro do ritmo do ciclo.",
     );
-  });
-
-  it("dentro do ritmo cita a base da renda do ciclo", () => {
-    const input = { ...base, percent: 50, basisLabel: "Renda do ciclo" };
-    const view = cyclePaceCardView(cyclePace(input), input);
-
-    expect(view.state).toBe("inside");
-    expect(view.percentLabel).toBe("Renda do ciclo: 50% consumido");
-    expect(view.paceLabel).toBe("Dentro do ritmo do ciclo.");
-  });
-
-  it("ciclo no primeiro dia nunca é acima (0% decorrido)", () => {
-    const input = { ...base, percent: 20, elapsedDays: 1, daysInCycle: 30 };
-    const view = cyclePaceCardView(cyclePace(input), input);
-
-    expect(view.elapsedPercent).toBe(3);
-    expect(view.state).toBe("above");
+    expect(cyclePaceStatus({ ...base, percent: 60 }).label).toBe(
+      "Dentro do ritmo do ciclo.",
+    );
   });
 });

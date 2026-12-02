@@ -4,15 +4,15 @@
  * decorrido** (dia 18 de um ciclo de 30 dias = 60%).
  *
  * Motivação: comparar laranjas com laranjas — o % do card principal é da
- * moldura do ciclo, então a referência de tempo também é. Nada aqui acessa
- * banco, rede ou relógio: `percent`/`elapsedDays`/`daysInCycle` chegam prontos
- * do chamador (ver cycle-pace.test.ts).
+ * moldura do ciclo, então a referência de tempo também é. O resultado entra
+ * **dentro do card principal** (marcador na barra + veredito), sem card
+ * próprio. Nada aqui acessa banco, rede ou relógio: `percent`,
+ * `elapsedDays`/`daysInCycle` chegam prontos do chamador (ver
+ * cycle-pace.test.ts).
  */
 export interface CyclePaceInput {
   /** % consumido exibido no card principal (mode-aware). */
   percent: number;
-  /** Rótulo da base do percentual (ex.: "Renda do ciclo", "Orçamento variável"). */
-  basisLabel: string;
   /** Dia do ciclo decorrido, contando hoje (1-based; 0 = antes do início). */
   elapsedDays: number;
   /** Total de dias do ciclo (28–31). */
@@ -43,49 +43,27 @@ export function cyclePace(input: CyclePaceInput): CyclePace {
   };
 }
 
-export type CyclePaceCardState = "inside" | "above";
-
-export interface CyclePaceCardView {
-  state: CyclePaceCardState;
-  title: string;
-  /** Largura da barra (0–100; o componente limita em 100 para exibição). */
-  percent: number;
+/** Estado de ritmo embutido no card principal (marcador na barra + veredito). */
+export interface CyclePaceStatus {
+  /** Posição do marcador do ciclo decorrido (0–100). */
   elapsedPercent: number;
-  percentLabel: string;
-  elapsedLabel: string;
+  /** `true` quando o percentual ≤ decorrido (empate é dentro). */
+  inside: boolean;
   /** "Dentro do ritmo do ciclo." / "Acima do ritmo do ciclo." */
-  paceLabel: string;
-  ariaLabel: string;
+  label: string;
 }
 
 /**
- * Estado de exibição do card "Ritmo do ciclo". Função pura para que os textos
- * exatos sejam testáveis (o projeto não possui test runner de DOM).
+ * Veredito compacto do ritmo, para o card principal. Função pura para que os
+ * textos exatos sejam testáveis (o projeto não possui test runner de DOM).
  */
-export function cyclePaceCardView(
-  pace: CyclePace,
-  input: CyclePaceInput,
-): CyclePaceCardView {
-  const title = "Ritmo do ciclo";
-  const daysInCycle = Math.max(input.daysInCycle, 1);
-  const elapsedDays = Math.min(
-    Math.max(Math.trunc(input.elapsedDays) || 0, 0),
-    daysInCycle,
-  );
-  const percentLabel = `${input.basisLabel}: ${pace.percent}% consumido`;
-  const elapsedLabel = `Ciclo decorrido: ${pace.elapsedPercent}% · dia ${elapsedDays} de ${daysInCycle}`;
-  const paceLabel = pace.inside
-    ? "Dentro do ritmo do ciclo."
-    : "Acima do ritmo do ciclo.";
-
+export function cyclePaceStatus(input: CyclePaceInput): CyclePaceStatus {
+  const pace = cyclePace(input);
   return {
-    state: pace.inside ? "inside" : "above",
-    title,
-    percent: pace.percent,
     elapsedPercent: pace.elapsedPercent,
-    percentLabel,
-    elapsedLabel,
-    paceLabel,
-    ariaLabel: `${title}: ${percentLabel}. ${elapsedLabel}. ${paceLabel}`,
+    inside: pace.inside,
+    label: pace.inside
+      ? "Dentro do ritmo do ciclo."
+      : "Acima do ritmo do ciclo.",
   };
 }

@@ -255,4 +255,32 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     expect(html).not.toContain("NaN");
     expect(html).not.toContain("Infinity");
   });
+
+  it("com ritmo, exibe o veredito e o marcador do ciclo decorrido na barra", () => {
+    const html = render({
+      pace: { elapsedPercent: 60, inside: false, label: "Acima do ritmo do ciclo." },
+    });
+
+    expect(html).toContain("Acima do ritmo do ciclo.");
+    // Marcador posicionado em 60% da barra.
+    expect(html).toContain("left:60%");
+    expect(html).toContain('role="status"');
+  });
+
+  it("sem ritmo (ciclo fechado/futuro) não há marcador nem veredito", () => {
+    const html = render();
+
+    expect(html).not.toContain("Dentro do ritmo do ciclo.");
+    expect(html).not.toContain("Acima do ritmo do ciclo.");
+    expect(html).not.toContain("left:");
+  });
+
+  it("ritmo dentro cita o veredito verde", () => {
+    const html = render({
+      pace: { elapsedPercent: 50, inside: true, label: "Dentro do ritmo do ciclo." },
+    });
+
+    expect(html).toContain("Dentro do ritmo do ciclo.");
+    expect(html).not.toContain("Acima do ritmo do ciclo.");
+  });
 });

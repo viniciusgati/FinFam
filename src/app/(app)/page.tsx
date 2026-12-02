@@ -44,11 +44,7 @@ import {
 } from "@/lib/consumption-mode";
 import { cycleInvoicePaymentLabel } from "@/lib/invoices";
 import { invoiceMonthKeyForCycle } from "@/lib/card-adjustment";
-import {
-  cyclePace,
-  cyclePaceCardView,
-  type CyclePaceCardView,
-} from "@/lib/cycle-pace";
+import { cyclePaceStatus, type CyclePaceStatus } from "@/lib/cycle-pace";
 import {
   loadCardAdjustmentData,
   type CardAdjustmentData,
@@ -62,7 +58,6 @@ import type { DailySeries } from "@/lib/dashboard-series";
 import CyclePreviewNotice from "@/components/CyclePreviewNotice";
 import ConsumptionModeToggle from "@/components/ConsumptionModeToggle";
 import DashboardZones from "@/components/DashboardZones";
-import CyclePaceCard from "@/components/CyclePaceCard";
 import {
   buildMonthReviewData,
   localMonthReview,
@@ -166,7 +161,7 @@ export default async function DashboardPage({
   let isFutureCycle = false;
   let isNextCycle = false;
   let isNextDisabled = true;
-  let cyclePaceView: CyclePaceCardView | null = null;
+  let cyclePaceStatusView: CyclePaceStatus | null = null;
 
   try {
     const settings = await getSettings();
@@ -286,19 +281,15 @@ export default async function DashboardPage({
     });
 
     // Ritmo do ciclo (% consumido do card principal × ciclo decorrido): a
-    // mesma moldura do %, então a comparação é maçã com maçã. Derivado dos
-    // dados já carregados — nenhuma consulta adicional. Só no ciclo corrente.
-    if (isCurrentCycle && series !== null) {
-      const paceInput = {
+    // mesma moldura do %, então a comparação é maçã com maçã. Entra DENTRO do
+    // card principal (marcador na barra + veredito) — sem card próprio e sem
+    // consulta adicional. Só no ciclo corrente.
+    if (isCurrentCycle) {
+      cyclePaceStatusView = cyclePaceStatus({
         percent: consumptionView?.percent ?? (view.state === "ok" ? view.percent : 0),
-        basisLabel:
-          consumptionMode === "VARIABLE_BUDGET"
-            ? "Orçamento variável"
-            : "Renda do ciclo",
         elapsedDays: data.series.elapsedDay,
         daysInCycle: data.series.daysInMonth,
-      };
-      cyclePaceView = cyclePaceCardView(cyclePace(paceInput), paceInput);
+      });
     }
 
     // Um único bloco de recomendação no ciclo corrente: compara o consumo
@@ -408,9 +399,6 @@ export default async function DashboardPage({
   // bloco: o que não pode ser exibido entra como `error` e fica fora das zonas.
   const blocks: DashboardBlock[] = [
     { id: "month-spend", state: "ok" },
-    ...(cyclePaceView !== null
-      ? [{ id: "cycle-pace" as const, state: "ok" as const }]
-      : []),
     ...(shoppingPlan !== null
       ? [{ id: "shopping-list" as const, state: "ok" as const }]
       : shoppingLoadFailed
@@ -464,6 +452,7 @@ export default async function DashboardPage({
         incomeCents={incomeCents}
         consumedCents={consumedCents}
         projectedCents={projectedCents}
+        pace={cyclePaceStatusView ?? undefined}
         title={consumptionView?.title}
         stats={consumptionView?.stats}
         ariaValueText={consumptionView?.ariaValueText}
@@ -553,10 +542,6 @@ export default async function DashboardPage({
                         </div>
                       ) : (
                         monthSpendCard
-                      )}
-
-                      {cyclePaceView !== null && (
-                        <CyclePaceCard view={cyclePaceView} />
                       )}
 
                       {spendAdvice !== null && (

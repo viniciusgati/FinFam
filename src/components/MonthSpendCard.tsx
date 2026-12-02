@@ -5,6 +5,7 @@ import {
   textColorForBackground,
   type FinanceLevel,
 } from "@/lib/finance";
+import type { CyclePaceStatus } from "@/lib/cycle-pace";
 import { buildMonthSpendStats } from "@/lib/month-spend";
 import TermHelpLink from "./TermHelpLink";
 
@@ -40,6 +41,12 @@ export interface MonthSpendCardProps {
   ariaValueText?: string;
   /** Nota extra no rodapé (ex.: pausa por dia com orçamento zero). */
   statusNote?: string;
+  /**
+   * Ritmo do ciclo embutido (marcador do ciclo decorrido na barra + veredito).
+   * Opcional: ausente em ciclos fechado/futuro (a comparação de ritmo é um
+   * instrumento do "agora").
+   */
+  pace?: CyclePaceStatus;
   className?: string;
 }
 
@@ -67,6 +74,7 @@ export default function MonthSpendCard({
   stats: statsOverride,
   ariaValueText,
   statusNote,
+  pace,
   className = "",
 }: MonthSpendCardProps) {
   const stats =
@@ -130,13 +138,31 @@ export default function MonthSpendCard({
               aria-valuemax={100}
               aria-valuenow={barPercent}
               aria-valuetext={valueText}
-              className="h-3 w-full overflow-hidden rounded-full bg-current/20"
+              className="relative h-3 w-full overflow-hidden rounded-full bg-current/20"
             >
               <div
                 className="h-full rounded-full bg-current/70"
                 style={{ width: `${barPercent}%` }}
               />
+              {/* Marcador do ciclo decorrido: a "linha do ritmo" do ciclo. */}
+              {pace ? (
+                <div
+                  aria-hidden
+                  className="absolute top-0 h-full w-0.5 bg-current"
+                  style={{ left: `${pace.elapsedPercent}%` }}
+                />
+              ) : null}
             </div>
+
+            {pace ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm font-medium opacity-90"
+              >
+                {pace.label}
+              </p>
+            ) : null}
 
             {projectedPercent !== undefined && (
               <p className="text-sm font-medium opacity-80">

@@ -17,7 +17,6 @@
 
 export type DashboardBlockId =
   | "month-spend"
-  | "cycle-pace"
   | "shopping-list"
   | "spend-advice"
   | "quick-expense"
@@ -65,7 +64,7 @@ const ZONE_DEFINITIONS: readonly ZoneDefinition[] = [
     id: "summary",
     title: "Resumo do ciclo",
     priority: 1,
-    blocks: ["month-spend", "cycle-pace", "shopping-list", "spend-advice"],
+    blocks: ["month-spend", "shopping-list", "spend-advice"],
   },
   {
     id: "actions",

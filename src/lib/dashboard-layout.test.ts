@@ -305,7 +305,6 @@ describe("estados de navegação e onboarding do ciclo", () => {
 
 const ALL_DASHBOARD_BLOCKS: DashboardBlock[] = [
   { id: "month-spend", state: "ok" },
-  { id: "cycle-pace", state: "ok" },
   { id: "shopping-list", state: "ok" },
   { id: "spend-advice", state: "ok" },
   { id: "quick-expense", state: "ok" },
@@ -322,7 +321,7 @@ const ALL_DASHBOARD_BLOCKS: DashboardBlock[] = [
 ];
 
 describe("zonas de decisão do dashboard", () => {
-  it("organiza os 15 blocos ok nas quatro zonas na ordem canônica", () => {
+  it("organiza os 14 blocos ok nas quatro zonas na ordem canônica", () => {
     const { zones, failed } = buildDashboardLayout(ALL_DASHBOARD_BLOCKS);
 
     expect(failed).toEqual([]);
@@ -342,7 +341,6 @@ describe("zonas de decisão do dashboard", () => {
 
     expect(zones[0].blocks).toEqual([
       { id: "month-spend", state: "ok" },
-      { id: "cycle-pace", state: "ok" },
       { id: "shopping-list", state: "ok" },
       { id: "spend-advice", state: "ok" },
     ]);
@@ -365,11 +363,10 @@ describe("zonas de decisão do dashboard", () => {
     ]);
   });
 
-  it("inclui shopping-list na zona summary logo após month-pace (e month-spend)", () => {
+  it("inclui shopping-list na zona summary logo após month-spend", () => {
     const { zones, failed } = buildDashboardLayout([
       { id: "spend-advice", state: "ok" },
       { id: "shopping-list", state: "ok" },
-      { id: "cycle-pace", state: "ok" },
       { id: "month-spend", state: "ok" },
     ]);
 
@@ -377,7 +374,6 @@ describe("zonas de decisão do dashboard", () => {
     expect(zones[0].id).toBe("summary");
     expect(zones[0].blocks.map((block) => block.id)).toEqual([
       "month-spend",
-      "cycle-pace",
       "shopping-list",
       "spend-advice",
     ]);
@@ -386,7 +382,6 @@ describe("zonas de decisão do dashboard", () => {
   it("move shopping-list para failed quando a leitura da lista falha", () => {
     const { zones, failed } = buildDashboardLayout([
       { id: "month-spend", state: "ok" },
-      { id: "cycle-pace", state: "ok" },
       { id: "shopping-list", state: "error" },
       { id: "spend-advice", state: "ok" },
     ]);
@@ -394,7 +389,6 @@ describe("zonas de decisão do dashboard", () => {
     expect(failed).toEqual(["shopping-list"]);
     expect(zones[0].blocks.map((block) => block.id)).toEqual([
       "month-spend",
-      "cycle-pace",
       "spend-advice",
     ]);
   });
@@ -458,7 +452,6 @@ describe("zonas de decisão do dashboard", () => {
     ]);
     expect(zones[0].blocks).toEqual([
       { id: "month-spend", state: "empty" },
-      { id: "cycle-pace", state: "ok" },
       { id: "shopping-list", state: "ok" },
       { id: "spend-advice", state: "ok" },
     ]);
