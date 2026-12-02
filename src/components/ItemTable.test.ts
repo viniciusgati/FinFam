@@ -115,18 +115,25 @@ describe("ItemTable", () => {
   it("linha busy pulsa com semáforo e anuncia aria-busy", () => {
     const html = renderTable({ rowState: () => "busy" });
 
-    expect(html).toContain("opacity-70");
+    expect(html).toContain("opacity-60");
     expect(html).toContain("animate-pulse");
     expect(html).toContain("rounded-full bg-emerald-400");
     expect(html).toContain('aria-busy="true"');
   });
 
-  it("linha desabilitada esmaece e perde o clique, mesmo com onRowClick", () => {
+  it("linha desabilitada esmaece forte e perde o clique, mesmo com onRowClick", () => {
     const html = renderTable({ rowState: () => "disabled" });
 
-    expect(html).toContain("opacity-50");
+    expect(html).toContain("opacity-40");
     expect(html).not.toContain("cursor-pointer");
     expect(html).not.toContain("animate-pulse");
+  });
+
+  it("descrição quebra em até 2 linhas no mobile e trunca em uma no desktop", () => {
+    const html = renderTable();
+
+    expect(html).toContain("line-clamp-2");
+    expect(html).toContain("sm:truncate");
   });
 
   it("linha em edição ganha destaque esmeralda com ponto fixo", () => {

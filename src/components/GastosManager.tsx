@@ -409,7 +409,7 @@ export default function GastosManager({
     }
   }
 
-  function handleEdit(expense: ExpenseDTO) {
+  function handleEdit(expense: ExpenseDTO, scrollToForm = false) {
     setEditingId(expense.id);
     setErrors({});
     setFeedback(null);
@@ -421,7 +421,11 @@ export default function GastosManager({
       paymentMethod: expense.paymentMethod,
       paid: expense.paid,
     });
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Tocar na linha no celular não pode pular a tela até o formulário: só o
+    // botão de lápis (ação explícita) leva até ele.
+    if (scrollToForm) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function handleCancelEdit() {
@@ -860,16 +864,14 @@ export default function GastosManager({
             items={visibleExpenses}
             getKey={(expense) => expense.id}
             primaryHeader="Descrição"
-            primary={(expense) => (
-              <>
-                {expense.description}
-                {expense.paymentMethod === "CREDIT" ? (
-                  <span className="ml-2 rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
-                    Cartão — não conta no orçamento
-                  </span>
-                ) : null}
-              </>
-            )}
+            primary={(expense) => expense.description}
+            notes={(expense) =>
+              expense.paymentMethod === "CREDIT" ? (
+                <span className="inline-block rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                  Cartão — não conta no orçamento
+                </span>
+              ) : undefined
+            }
             mobileSubtitle={(expense) =>
               `${formatDate(expense.date)} · ${
                 PAYMENT_LABELS[expense.paymentMethod]
@@ -947,7 +949,7 @@ export default function GastosManager({
                   <RowIconButton
                     label={`Editar gasto: ${expense.description}`}
                     disabled={busy || submitting}
-                    onClick={() => handleEdit(expense)}
+                    onClick={() => handleEdit(expense, true)}
                   >
                     <PencilIcon />
                   </RowIconButton>

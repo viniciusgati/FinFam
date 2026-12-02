@@ -54,6 +54,13 @@ const ALIGN_CLASS: Record<"left" | "right", string> = {
   right: "text-right",
 };
 
+const ROW_STATE_CLASS: Record<ItemTableRowState, string> = {
+  default: "",
+  busy: "opacity-60",
+  disabled: "opacity-40",
+  selected: "bg-emerald-950/40",
+};
+
 function columnClass<T>(column: ItemTableColumn<T>): string {
   return [
     "px-3 py-2 font-medium sm:px-4",
@@ -77,13 +84,6 @@ export default function ItemTable<T>({
   rowState,
 }: ItemTableProps<T>) {
   const clickable = onRowClick !== undefined;
-
-  const ROW_STATE_CLASS: Record<ItemTableRowState, string> = {
-    default: "",
-    busy: "opacity-70",
-    disabled: "opacity-50",
-    selected: "bg-emerald-950/40",
-  };
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
@@ -140,12 +140,12 @@ export default function ItemTable<T>({
                         aria-hidden="true"
                       />
                     ) : null}
-                    <div className="min-w-0 flex-1 truncate text-base font-medium text-foreground sm:text-sm">
+                    <div className="min-w-0 flex-1 text-base font-medium leading-snug text-foreground line-clamp-2 sm:truncate sm:text-sm sm:leading-normal">
                       {primary(item)}
                     </div>
                   </div>
                   {mobileSubtitle?.(item) ? (
-                    <p className="mt-0.5 truncate text-[13px] text-subtle sm:hidden sm:text-xs">
+                    <p className="mt-0.5 line-clamp-2 text-[13px] text-subtle sm:hidden">
                       {mobileSubtitle(item)}
                     </p>
                   ) : null}

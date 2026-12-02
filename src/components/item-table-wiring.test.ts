@@ -1,5 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import ExtraIncomesManager, {
   type VariableIncomeDTO,
@@ -10,6 +12,13 @@ import GastosManager, { type ExpenseDTO } from "./GastosManager";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
+
+function readSource(relativePath: string): string {
+  return readFileSync(
+    fileURLToPath(new URL(relativePath, import.meta.url)),
+    "utf8",
+  );
+}
 
 const FIXED_ITEM: FixedItem = {
   id: "f1",
@@ -165,5 +174,32 @@ describe("tabelas de itens nas telas de listagem", () => {
     );
 
     expect(html).not.toContain("Marcar como pago");
+  });
+
+  it("editar pela linha não rola a tela; pelo lápis sim (regressão mobile)", () => {
+    // Sintoma: tocar na linha no celular jogava a viewport até o formulário.
+    // Agora só a ação explícita (lápis) passa scrollToForm=true.
+    const gastos = readSource("./GastosManager.tsx");
+    expect(gastos).toContain(
+      "function handleEdit(expense: ExpenseDTO, scrollToForm = false)",
+    );
+    expect(gastos).toContain("if (scrollToForm) {");
+    expect(gastos).toContain("handleEdit(expense, true)");
+
+    const fixed = readSource("./FixedItemsManager.tsx");
+    expect(fixed).toContain(
+      "function startEdit(item: FixedItem, scrollToForm = false)",
+    );
+    expect(fixed).toContain("startEdit(item, true)");
+  });
+
+  it("abrir compra pela linha não rola até o formulário (regressão mobile)", () => {
+    const source = readSource("./CreditCardsManager.tsx");
+
+    expect(source).toContain(
+      'function startEditPurchase(\n    purchase: CardPurchaseData,\n    intent: "explicit" | "row" = "explicit",\n  )',
+    );
+    expect(source).toContain('startEditPurchase(purchase, "row")');
+    expect(source).toContain("const explicit = formIntentRef.current === \"explicit\";");
   });
 });

@@ -242,7 +242,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
     }
   }
 
-  function startEdit(item: FixedItem) {
+  function startEdit(item: FixedItem, scrollToForm = false) {
     setEditingId(item.id);
     setName(item.name);
     setAmount((item.amountCents / 100).toFixed(2).replace(".", ","));
@@ -252,7 +252,11 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
     setEndMonth(item.endMonth ?? "");
     setFieldErrors({});
     setError(null);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Tocar na linha no celular não pode pular a tela até o formulário: só o
+    // botão de lápis (ação explícita) leva até ele.
+    if (scrollToForm) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function focusForm() {
@@ -370,13 +374,12 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
               if (busyId === item.id) return "busy";
               if (editingId === item.id) return "selected";
               return disabled ? "disabled" : "default";
-            }}
-            actions={(item) => (
+            }}            actions={(item) => (
               <>
                 <RowIconButton
                   label={`Editar item: ${item.name}`}
                   disabled={disabled}
-                  onClick={() => startEdit(item)}
+                  onClick={() => startEdit(item, true)}
                 >
                   <PencilIcon />
                 </RowIconButton>

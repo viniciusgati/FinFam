@@ -209,6 +209,8 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const purchaseFormRef = useRef<HTMLFormElement>(null);
   const purchaseDescInputRef = useRef<HTMLInputElement>(null);
   const adjustmentInputRef = useRef<HTMLInputElement>(null);
+  /** Como o bloco foi aberto: botão explícito rola até o form; toque na linha não. */
+  const formIntentRef = useRef<"explicit" | "row">("explicit");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -225,18 +227,26 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setPurchases(sortPurchases(initialPurchases));
   }, [initialCards, initialPurchases]);
 
-  // Abrir um bloco de formulário rola até ele e foca o primeiro campo; o foco
-  // precisa esperar o re-render porque o bloco nasce oculto.
+  // Abrir um bloco de formulário rola até ele e foca o primeiro campo — mas
+  // só quando a abertura é explícita (botão). Tocar na linha da tabela
+  // preenche o formulário sem pular a tela (péssimo no celular); a linha fica
+  // destacada como "em edição".
   useEffect(() => {
+    const explicit = formIntentRef.current === "explicit";
+    formIntentRef.current = "explicit";
     if (openForm === "card") {
-      cardFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      cardNameInputRef.current?.focus();
+      if (explicit) {
+        cardFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        cardNameInputRef.current?.focus();
+      }
     } else if (openForm === "purchase") {
-      purchaseFormRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-      purchaseDescInputRef.current?.focus();
+      if (explicit) {
+        purchaseFormRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+        purchaseDescInputRef.current?.focus();
+      }
     } else if (openForm === "adjustment") {
       adjustmentInputRef.current?.focus();
     }
@@ -698,8 +708,12 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     }
   }
 
-  function startEditPurchase(purchase: CardPurchaseData) {
+  function startEditPurchase(
+    purchase: CardPurchaseData,
+    intent: "explicit" | "row" = "explicit",
+  ) {
     if (openForm && openForm !== "purchase") resetFormState(openForm);
+    formIntentRef.current = intent;
     setEditingPurchaseId(purchase.id);
     setPurchaseCardId(purchase.cardId);
     setDescription(purchase.description);
@@ -1619,7 +1633,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   },
                 ]}
                 onRowClick={(purchase) => {
-                  if (!disabled) startEditPurchase(purchase);
+                  if (!disabled) startEditPurchase(purchase, "row");
                 }}
                 rowState={(purchase) =>
                   busyId === purchase.id
