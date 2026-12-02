@@ -558,10 +558,11 @@ Adiantado/atrasado/no ritmo usam `role="status"`/`aria-live="polite"`.
 **Limites:** o bloco só existe com `isCurrentCycle === true`,
 `diaria_variavel > 0` e `hasMovements === true` (mesma base do estado `ok`);
 em ciclo fechado/futuro, sem renda, sem orçamento variável ou sem movimentação
-nada é renderizado (sem espaço vazio). O `DailyAllowanceCard` segue como única
-fonte de "Ainda tem…/por dia"; `MonthSpendCard` e `IncomeAllocationCard` não
-repetem esses números nem a orientação. Com meta configurada, o
-`DailyAllowanceCard` também mostra o comparativo "com meta × sem meta" (§4.8).
+nada é renderizado (sem espaço vazio). O card principal segue como única
+fonte de "por dia" (tiles `Por dia`/`Por dia c/ meta`, §4.8) e da orientação
+do ciclo; `IncomeAllocationCard` não repete esses números nem a orientação.
+Com meta configurada, os tiles mostram o comparativo "com meta × sem meta"
+(§4.8).
 
 ### 4.8 Meta de economia acionável (história #378)
 
@@ -596,19 +597,20 @@ G = max(0, round(B × dias_decorridos / dias_da_janela) − consumo_variável)
 
 **Comparativo com meta × sem meta** na diária (`dailyAllowanceScenarios` /
 `dailyAllowanceCard`): "com meta" reserva a meta antes de calcular a diária
-(`obrigações = fixas + meta`); "sem meta" considera somente as fixas. O card
-exibe os valores em **tiles** (formato dos "cards internos" do card
-principal): `Por dia` (base sem a meta), `Por dia c/ meta`, `Hoje` (base sem a
-meta) e `Hoje c/ meta` — sem meta, apenas `Por dia` e `Hoje`. A diária com
-meta é sempre **menor ou igual** à sem meta. `hasData` dos dois cenários é
-derivado dos dados-base (renda/fixas, sem somar a meta), então configurar a
-meta **não** inventa dados do ciclo e o estado `no-data` é idêntico nos dois.
+(`obrigações = fixas + meta`); "sem meta" considera somente as fixas. O valor
+exibe-se como **tiles no card principal** — depois da projeção do ciclo:
+`Por dia` (base sem a meta) e, quando há meta, `Por dia c/ meta` (a diária
+principal). A diária com meta é sempre **menor ou igual** à sem meta.
+`hasData` dos dois cenários é derivado dos dados-base (renda/fixas, sem somar
+a meta), então configurar a meta **não** inventa dados do ciclo. Sem meta há
+um único tile `Por dia`; em ciclo fechado (sem diária calculada) nenhum tile
+aparece.
 
-**Layout**: no ciclo corrente (e na prévia de ciclo futuro), o card "Pode
-gastar por dia" fica **ao lado do card principal** em grade **70/30**
-(`lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]`), na zona Resumo; a lista de
-compras segue em largura total abaixo do par. Nas Ações fica o lançamento
-rápido (e o ajuste rápido do cartão). Em ciclo fechado, sem diária, o card
+**Layout**: no ciclo corrente e na prévia de ciclo futuro, a **lista de
+compras fica ao lado do card principal** em grade de duas colunas
+(`md:grid-cols-2`), na zona Resumo — quando há itens ativos. Nas **Ações**
+ficam dois **botões** (grade `sm:grid-cols-2`) que abrem os **modais** do
+lançamento rápido e do ajuste rápido do cartão. Em ciclo fechado, o card
 principal ocupa a largura inteira sozinho.
 
 **Histórico dos últimos 12 meses** (`loadSavingsGoalHistory` +

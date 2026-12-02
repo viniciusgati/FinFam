@@ -11,7 +11,6 @@ import {
   cycleLengthDays,
   cycleRangeLabel,
   cycleStartCountdownLabel,
-  dailyAllowanceCard,
   dailyAllowanceScenarios,
   daysUntilCycleStart,
   remainingCycleDays,
@@ -42,6 +41,9 @@ import {
   type ConsumptionMode,
   type ConsumptionModeView,
 } from "@/lib/consumption-mode";
+import { buildMonthSpendStats } from "@/lib/month-spend";
+import type { MonthSpendCardStat } from "@/components/MonthSpendCard";
+import { formatCents } from "@/lib/money";
 import { cycleInvoicePaymentLabel } from "@/lib/invoices";
 import { invoiceMonthKeyForCycle } from "@/lib/card-adjustment";
 import { cyclePaceStatus, type CyclePaceStatus } from "@/lib/cycle-pace";
@@ -76,7 +78,6 @@ import QuickCardAdjustmentModal from "@/components/QuickCardAdjustmentModal";
 import PurchaseSimulator from "@/components/PurchaseSimulator";
 import QuickExpenseModal from "@/components/QuickExpenseModal";
 import MonthSpendCard from "@/components/MonthSpendCard";
-import DailyAllowanceCard from "@/components/DailyAllowanceCard";
 import ShoppingListCard from "@/components/ShoppingListCard";
 import { buildShoppingPlan, type ShoppingItem } from "@/lib/shopping-list";
 import { loadActiveShoppingItems } from "@/lib/shopping-items";
@@ -162,6 +163,8 @@ export default async function DashboardPage({
   let isNextCycle = false;
   let isNextDisabled = true;
   let cyclePaceStatusView: CyclePaceStatus | null = null;
+  let dailyStatTiles: MonthSpendCardStat[] = [];
+  let monthSpendStats: MonthSpendCardStat[] = [];
 
   try {
     const settings = await getSettings();
@@ -292,6 +295,52 @@ export default async function DashboardPage({
       });
     }
 
+    // Tiles da diária dentro do card principal (o card "Pode gastar por dia"
+    // virou dois tiles): "Por dia" (base sem a meta) e, quando há meta,
+    // "Por dia c/ meta" — a diária principal. Sem diária (ciclo fechado),
+    // nenhum tile. Vêm após a projeção do ciclo.
+    dailyStatTiles =
+      allowance !== null
+        ? allowanceWithoutGoal !== null
+          ? [
+              {
+                key: "daily",
+                label: "Por dia",
+                value: formatCents(allowanceWithoutGoal.dailyCents),
+                detail: null,
+              },
+              {
+                key: "daily-goal",
+                label: "Por dia c/ meta",
+                value: formatCents(allowance.dailyCents),
+                detail: null,
+              },
+            ]
+          : [
+              {
+                key: "daily",
+                label: "Por dia",
+                value: formatCents(allowance.dailyCents),
+                detail: null,
+              },
+            ]
+        : [];
+
+    // Stats do card principal: modo variável usa os stats do modo; modo renda
+    // reconstrói o default do componente — e os tiles da diária entram no fim.
+    monthSpendStats = [
+      ...(consumptionView?.stats ??
+        buildMonthSpendStats({
+          incomeCents,
+          consumedCents,
+          projectedCents,
+          consumedPercent:
+            consumptionView?.percent ??
+            (view.state === "ok" ? view.percent : 0),
+        })),
+      ...dailyStatTiles,
+    ];
+
     // Um único bloco de recomendação no ciclo corrente: compara o consumo
     // variável do ciclo com o orçamento variável (renda − contas fixas − meta
     // de economia). Sem movimentação não há ritmo a avaliar.
@@ -409,7 +458,6 @@ export default async function DashboardPage({
       id: "quick-expense",
       state: isCurrentCycle || isNextCycle ? "ok" : "error",
     },
-    { id: "daily-allowance", state: allowance !== null ? "ok" : "error" },
     {
       id: "card-adjustment",
       state: cardAdjustmentData !== null ? "ok" : "error",
@@ -453,8 +501,8 @@ export default async function DashboardPage({
         consumedCents={consumedCents}
         projectedCents={projectedCents}
         pace={cyclePaceStatusView ?? undefined}
+        stats={monthSpendStats}
         title={consumptionView?.title}
-        stats={consumptionView?.stats}
         ariaValueText={consumptionView?.ariaValueText}
         statusNote={consumptionView?.pausePerDayLabel ?? undefined}
       />
@@ -531,27 +579,17 @@ export default async function DashboardPage({
                         />
                       )}
 
-                      {allowance !== null ? (
-                        <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+                      {shoppingPlan !== null ? (
+                        <div className="grid gap-6 md:grid-cols-2 items-stretch">
                           {monthSpendCard}
-                          <DailyAllowanceCard
-                            card={dailyAllowanceCard(allowance, {
-                              showToday: isCurrentCycle,
-                              withoutGoal: allowanceWithoutGoal ?? undefined,
-                            })}
-                            withoutGoal={allowanceWithoutGoal ?? undefined}
+                          <ShoppingListCard
+                            plan={shoppingPlan}
+                            items={shoppingItems}
+                            referenceDate={todayIso}
                           />
                         </div>
                       ) : (
                         monthSpendCard
-                      )}
-
-                      {shoppingPlan !== null && (
-                        <ShoppingListCard
-                          plan={shoppingPlan}
-                          items={shoppingItems}
-                          referenceDate={todayIso}
-                        />
                       )}
 
                       {spendAdvice !== null && (

@@ -64,7 +64,7 @@ const ZONE_DEFINITIONS: readonly ZoneDefinition[] = [
     id: "summary",
     title: "Resumo do ciclo",
     priority: 1,
-    blocks: ["month-spend", "daily-allowance", "shopping-list", "spend-advice"],
+    blocks: ["month-spend", "shopping-list", "spend-advice"],
   },
   {
     id: "actions",

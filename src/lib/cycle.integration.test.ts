@@ -1,14 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import {
   disconnectTestDatabase,
   getTestPrisma,
   requireTestDatabase,
   resetDatabase,
 } from "../test/integration";
-import DailyAllowanceCard from "../components/DailyAllowanceCard";
-import { dailyAllowanceCard, usualDailySpendCents } from "./cycle";
+import { usualDailySpendCents } from "./cycle";
 import { loadCycleAllowance, loadDashboardData } from "./dashboard";
 import { updateSettings } from "./settings";
 
@@ -64,15 +61,6 @@ describe("loadCycleAllowance — integração com PostgreSQL", () => {
     expect(allowance.remainingDays).toBe(26);
     expect(allowance.dailyCents).toBe(22500);
     expect(allowance.hasData).toBe(true);
-
-    // Renderização com dados reais: R$ 225,00/dia e 26 dias restantes.
-    const html = renderToStaticMarkup(
-      createElement(DailyAllowanceCard, {
-        card: dailyAllowanceCard(allowance),
-      }),
-    ).replace(/\u00a0/g, " ");
-    expect(html).toContain("R$ 225,00 por dia");
-    expect(html).toContain("26 dias restantes no ciclo");
   });
 
   it("soma entradas avulsas da janela do ciclo e ignora as de fora", async () => {
@@ -115,14 +103,6 @@ describe("loadCycleAllowance — integração com PostgreSQL", () => {
     // 100000 - 126000 = -26000 em 26 dias → -1000/dia.
     expect(allowance.freeBudgetCents).toBe(0);
     expect(allowance.dailyCents).toBe(-1000);
-
-    const html = renderToStaticMarkup(
-      createElement(DailyAllowanceCard, {
-        card: dailyAllowanceCard(allowance),
-      }),
-    ).replace(/\u00a0/g, " ");
-    expect(html).toContain("-R$ 10,00 por dia");
-    expect(html).toContain("Orçamento do ciclo estourado");
   });
 
   it("cycleStartDay = 1 considera o dia 19 (mês calendário)", async () => {
