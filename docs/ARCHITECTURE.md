@@ -100,8 +100,8 @@ e data de referência. O percentual nunca é persistido; é sempre calculado.
 
 ## Análise de período
 
-`src/lib/period-analysis.ts` é o motor **puro** do diagnóstico do período
-(evolução do "Ajuda à família"). Recebe snapshots fechados, o ciclo corrente,
+`src/lib/period-analysis.ts` é o motor **puro** do diagnóstico do período.
+Recebe snapshots fechados, o ciclo corrente,
 transações cruas, contas fixas, entradas, cartões e — opcionalmente — reserva e
 metas, e devolve seis dimensões estruturadas:
 

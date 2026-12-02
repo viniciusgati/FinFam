@@ -51,7 +51,7 @@ APIs (`src/app/api`): autenticação (`login`, `logout`), CRUDs de
 `incomes`, `variable-incomes`, `fixed-expenses`, `variable-expenses`,
 `credit-cards`, `card-purchases`, `settings`, importação/ajuste de fatura
 (`card-invoices/import`, `card-invoices/set-total`) e três rotas de IA
-(`ai/family-help`, `ai/month-review`, `ai/purchase-simulator`).
+(`ai/month-review`, `ai/purchase-simulator`, `ai/period-analysis`).
 
 ### 2.3 Organização do código
 
@@ -106,8 +106,6 @@ interface:
   "Consumo por dia" (consumo variável + marcadores de vencimento),
   "Gastos por categoria" (com tabela, legenda e estado vazio) e, no histórico,
   "Evolução dos meses".
-- **Ajuda à família:** insights determinísticos (renda insuficiente, categoria
-  acima da média, variação diária) + resumo opcional por IA com fallback local.
 - **Avaliação de mês fechado:** resumo local e, opcionalmente, IA com cache em
   `MonthlyReview`.
 - **Ajuste rápido do cartão** (somente ciclo corrente): bloco na zona "Ações" do

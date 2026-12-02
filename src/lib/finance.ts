@@ -467,7 +467,7 @@ export function hasComparisonData(item: {
  * Exige ao menos {@link MIN_COMPARISON_MONTHS} meses com dados; abaixo disso o
  * texto é o mesmo de "sem histórico" para não comparar contra uma base de um
  * mês só. A filtragem de meses sem dados é responsabilidade de quem monta a
- * lista (ver `comparableMonths` em family-insights).
+ * lista.
  */
 export function compareWithHistory(
   currentPercent: number,

@@ -29,7 +29,6 @@ export type DashboardBlockId =
   | "future-commitments"
   | "purchase-simulator"
   | "open-expenses"
-  | "family-help"
   | "month-review";
 
 export type DashboardBlockState = "ok" | "error" | "empty" | "future";
@@ -91,7 +90,7 @@ const ZONE_DEFINITIONS: readonly ZoneDefinition[] = [
     id: "explore",
     title: "Explorar",
     priority: 4,
-    blocks: ["family-help", "month-review"],
+    blocks: ["month-review"],
   },
 ];
 

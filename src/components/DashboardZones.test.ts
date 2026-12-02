@@ -27,7 +27,7 @@ const zones: DashboardZone[] = [
     id: "explore",
     title: "Explorar",
     priority: 4,
-    blocks: [{ id: "family-help", state: "ok" }],
+    blocks: [{ id: "month-review", state: "ok" }],
   },
 ];
 

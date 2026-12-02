@@ -62,15 +62,6 @@ import {
   localMonthReview,
   monthReviewSnapshotFrom,
 } from "@/lib/ai/month-review";
-import {
-  buildFamilyHelpData,
-  buildFamilyInsightInput,
-  localFamilyHelp,
-} from "@/lib/ai/family-help";
-import {
-  buildFamilyInsights,
-  type FamilyInsight,
-} from "@/lib/family-insights";
 import { buildSpendAdvice, type SpendAdvice } from "@/lib/spend-advice";
 import { loadPeriodAnalysis } from "@/lib/period-analysis-data";
 import { periodAnalysisView } from "@/lib/period-analysis-view";
@@ -94,7 +85,6 @@ import FutureCommitmentsCard from "@/components/FutureCommitmentsCard";
 import OpenExpensesCard from "@/components/OpenExpensesCard";
 import SavingsGoalCard from "@/components/SavingsGoalCard";
 import PeriodDiagnosisCard from "@/components/PeriodDiagnosisCard";
-import FamilyHelpCard from "@/components/FamilyHelpCard";
 import type { CategoryBreakdown } from "@/lib/category-breakdown";
 import type { FutureCommitmentMonth } from "@/lib/future-commitments";
 import type {
@@ -158,8 +148,6 @@ export default async function DashboardPage({
   let openExpenses: OpenExpensesSummary = { totalCents: 0, count: 0 };
   let shoppingItems: ShoppingItem[] = [];
   let shoppingLoadFailed = false;
-  let familyInsights: FamilyInsight[] = [];
-  let familyHelpFallback = "";
   let periodAnalysis: PeriodAnalysis | null = null;
   let cycleStartDay = defaultSettings().cycleStartDay;
   let savingsGoalCents = defaultSettings().savingsGoalCents ?? 0;
@@ -303,16 +291,6 @@ export default async function DashboardPage({
         })
       : null;
 
-    if (view.state === "ok") {
-      const familyInput = buildFamilyInsightInput({
-        referenceMonthKey,
-        isCurrentCycle,
-        data,
-      });
-      familyInsights = buildFamilyInsights(familyInput);
-      familyHelpFallback = localFamilyHelp(buildFamilyHelpData(familyInput));
-    }
-
     // O bloco de ajuste só existe no ciclo corrente: carrega os cartões e o
     // total de competência do mês de fatura exibido (mesmo deslocamento do
     // seletor de mês). Ajustes em ciclos fechado/futuro ficam fora de escopo.
@@ -432,7 +410,6 @@ export default async function DashboardPage({
       state: isCurrentCycle && allowance !== null ? "ok" : "error",
     },
     { id: "open-expenses", state: "ok" },
-    { id: "family-help", state: "ok" },
     { id: "month-review", state: "ok" },
   ];
   const { zones } = buildDashboardLayout(blocks);
@@ -678,12 +655,6 @@ export default async function DashboardPage({
                           monthKey={referenceMonthKey}
                         />
                       )}
-
-                      <FamilyHelpCard
-                        insights={familyInsights}
-                        fallback={familyHelpFallback}
-                        monthKey={referenceMonthKey}
-                      />
 
                       <MonthReviewPanel
                         key={referenceMonthKey}

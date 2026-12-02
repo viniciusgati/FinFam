@@ -312,12 +312,11 @@ const ALL_DASHBOARD_BLOCKS: DashboardBlock[] = [
   { id: "future-commitments", state: "ok" },
   { id: "purchase-simulator", state: "ok" },
   { id: "open-expenses", state: "ok" },
-  { id: "family-help", state: "ok" },
   { id: "month-review", state: "ok" },
 ];
 
 describe("zonas de decisão do dashboard", () => {
-  it("organiza os 15 blocos ok nas quatro zonas na ordem canônica", () => {
+  it("organiza os 14 blocos ok nas quatro zonas na ordem canônica", () => {
     const { zones, failed } = buildDashboardLayout(ALL_DASHBOARD_BLOCKS);
 
     expect(failed).toEqual([]);
@@ -355,7 +354,6 @@ describe("zonas de decisão do dashboard", () => {
       { id: "open-expenses", state: "ok" },
     ]);
     expect(zones[3].blocks).toEqual([
-      { id: "family-help", state: "ok" },
       { id: "month-review", state: "ok" },
     ]);
   });
@@ -392,19 +390,19 @@ describe("zonas de decisão do dashboard", () => {
 
   it("remove blocos em error das zonas e os lista em failed", () => {
     const blocks: DashboardBlock[] = ALL_DASHBOARD_BLOCKS.map((block) =>
-      block.id === "daily-consumption" || block.id === "family-help"
+      block.id === "daily-consumption" || block.id === "month-review"
         ? { ...block, state: "error" as const }
         : block,
     );
 
     const { zones, failed } = buildDashboardLayout(blocks);
 
-    expect(failed).toEqual(["daily-consumption", "family-help"]);
+    expect(failed).toEqual(["daily-consumption", "month-review"]);
+    // Sem blocos fora de error, a zona Explorar inteira é omitida.
     expect(zones.map((zone) => zone.id)).toEqual([
       "summary",
       "actions",
       "commitments",
-      "explore",
     ]);
     expect(zones[2].blocks.map((block) => block.id)).toEqual([
       "income-allocation",
@@ -414,19 +412,16 @@ describe("zonas de decisão do dashboard", () => {
       "purchase-simulator",
       "open-expenses",
     ]);
-    expect(zones[3].blocks.map((block) => block.id)).toEqual(["month-review"]);
   });
 
   it("omite uma zona quando todos os seus blocos estão em error", () => {
     const blocks: DashboardBlock[] = ALL_DASHBOARD_BLOCKS.map((block) =>
-      block.id === "family-help" || block.id === "month-review"
-        ? { ...block, state: "error" as const }
-        : block,
+      block.id === "month-review" ? { ...block, state: "error" as const } : block,
     );
 
     const { zones, failed } = buildDashboardLayout(blocks);
 
-    expect(failed).toEqual(["family-help", "month-review"]);
+    expect(failed).toEqual(["month-review"]);
     expect(zones.map((zone) => zone.id)).toEqual([
       "summary",
       "actions",
@@ -456,7 +451,6 @@ describe("zonas de decisão do dashboard", () => {
       { id: "spend-advice", state: "ok" },
     ]);
     expect(zones[3].blocks).toEqual([
-      { id: "family-help", state: "ok" },
       { id: "month-review", state: "future" },
     ]);
   });
@@ -477,7 +471,6 @@ describe("zonas de decisão do dashboard", () => {
       { id: "future-commitments", state: "ok" },
       { id: "purchase-simulator", state: "ok" },
       { id: "open-expenses", state: "ok" },
-      { id: "family-help", state: "ok" },
       { id: "month-spend", state: "error" },
       { id: "unknown-block" as DashboardBlockId, state: "ok" },
     ];
@@ -511,7 +504,6 @@ describe("zonas de decisão do dashboard", () => {
       "open-expenses",
     ]);
     expect(zones[3].blocks.map((block) => block.id)).toEqual([
-      "family-help",
       "month-review",
     ]);
   });
@@ -623,11 +615,10 @@ describe("página do dashboard em zonas de decisão", () => {
     "FutureCommitmentsCard",
     "PurchaseSimulator",
     "OpenExpensesCard",
-    "FamilyHelpCard",
     "MonthReviewPanel",
   ];
 
-  it("renderiza cada um dos 15 blocos exatamente uma vez na fonte", () => {
+  it("renderiza cada um dos 14 blocos exatamente uma vez na fonte", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     for (const component of DASHBOARD_COMPONENTS) {
@@ -783,16 +774,16 @@ describe("ajuste rápido do cartão no dashboard", () => {
     expect(page).toContain("invoiceMonthKeyForCycle(referenceMonthKey, cycleStartDay)");
   });
 
-  it("renderiza o diagnóstico do período na zona Explorar, antes da ajuda à família", () => {
+  it("renderiza o diagnóstico do período na zona Explorar", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     const exploreIndex = page.indexOf('case "explore":');
     const diagnosisIndex = page.indexOf("<PeriodDiagnosisCard");
-    const familyIndex = page.indexOf("<FamilyHelpCard");
+    const reviewIndex = page.indexOf("<MonthReviewPanel");
 
     expect(exploreIndex).toBeGreaterThanOrEqual(0);
     expect(diagnosisIndex).toBeGreaterThan(exploreIndex);
-    expect(familyIndex).toBeGreaterThan(diagnosisIndex);
+    expect(reviewIndex).toBeGreaterThan(diagnosisIndex);
     expect(page).toContain("loadPeriodAnalysis");
     expect(page).toContain("periodAnalysisView");
     expect(page).toContain("periodAnalysis !== null");
