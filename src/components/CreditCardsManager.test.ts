@@ -158,4 +158,17 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
       "janeiro/2027 R$ 200,00 · fevereiro/2027 R$ 200,00 · março/2027 R$ 200,00",
     );
   });
+
+  it("compras do cartão ficam em tabela compacta, com data dd/mm/aaaa e ações acessíveis", () => {
+    const html = render();
+
+    expect(html).toContain("<table");
+    expect(html).toContain("Descrição");
+    expect(html).toContain("Categoria");
+    expect(html).toContain("Parcela");
+    expect(html).toContain("08/11/2026");
+    expect(html).not.toContain("2026-11-08");
+    expect(html).toContain('aria-label="Editar compra: Supermercado"');
+    expect(html).toContain('aria-label="Excluir compra: Supermercado"');
+  });
 });
