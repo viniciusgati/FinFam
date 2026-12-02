@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
 import MaskedInput from "@/components/MaskedInput";
+import ItemTable, {
+  PencilIcon,
+  PowerIcon,
+  RowIconButton,
+} from "@/components/ItemTable";
 import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
 } from "@/components/CategoryDatalist";
@@ -294,69 +299,98 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             </button>
           </div>
         ) : (
-          <ul className="space-y-3">
-            {items.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <p className="flex items-center gap-2 font-medium text-foreground">
-                    <span className="truncate">{item.name}</span>
-                    {!item.active && (
-                      <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-                        inativa
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-subtle">
-                    {formatCents(item.amountCents)} · {dayVerb} dia{" "}
-                    {daysOf(item, dayField)}
-                    {showCategory ? ` · ${categoryLabel(item.category)}` : ""}
-                  </p>
-                  {(item.startMonth || item.endMonth) && (
-                    <p className="text-xs text-subtle">
-                      Vigência: {item.startMonth ?? "início"} →{" "}
-                      {item.endMonth ?? "sem fim"}
-                    </p>
-                  )}
-                  {endingSoonLabels[item.id] && (
-                    <p className="text-xs font-medium text-amber-300">
-                      {endingSoonLabels[item.id]}
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => startEdit(item)}
-                    disabled={disabled}
-                    className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleActive(item)}
-                    disabled={disabled}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-60 ${
-                      item.active
-                        ? "border border-red-800 text-red-300 hover:bg-red-950"
-                        : "border border-emerald-800 text-emerald-300 hover:bg-emerald-950"
-                    }`}
-                  >
-                    {busyId === item.id
-                      ? item.active
-                        ? "Desativando…"
-                        : "Reativando…"
-                      : item.active
-                        ? "Desativar"
-                        : "Reativar"}
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ItemTable
+            items={items}
+            getKey={(item) => item.id}
+            primaryHeader="Nome"
+            primary={(item) => (
+              <>
+                {item.name}
+                {!item.active && (
+                  <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                    inativa
+                  </span>
+                )}
+              </>
+            )}
+            mobileSubtitle={(item) => {
+              const parts = [`${dayVerb} dia ${daysOf(item, dayField)}`];
+              if (showCategory) parts.push(categoryLabel(item.category));
+              if (item.startMonth || item.endMonth) {
+                parts.push(
+                  `${item.startMonth ?? "início"} → ${item.endMonth ?? "sem fim"}`,
+                );
+              }
+              return parts.join(" · ");
+            }}
+            notes={(item) =>
+              endingSoonLabels[item.id] ? (
+                <p className="text-xs font-medium text-amber-300">
+                  {endingSoonLabels[item.id]}
+                </p>
+              ) : undefined
+            }
+            columns={[
+              {
+                header: "Valor",
+                align: "right",
+                render: (item) => (
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {formatCents(item.amountCents)}
+                  </span>
+                ),
+              },
+              {
+                header: "Dia",
+                desktopOnly: true,
+                render: (item) => `${dayVerb} dia ${daysOf(item, dayField)}`,
+              },
+              ...(showCategory
+                ? [
+                    {
+                      header: "Categoria",
+                      desktopOnly: true,
+                      render: (item: FixedItem) => categoryLabel(item.category),
+                    },
+                  ]
+                : []),
+              {
+                header: "Vigência",
+                desktopOnly: true,
+                render: (item) =>
+                  item.startMonth || item.endMonth
+                    ? `${item.startMonth ?? "início"} → ${item.endMonth ?? "sem fim"}`
+                    : "—",
+              },
+            ]}
+            onRowClick={(item) => {
+              if (!disabled) startEdit(item);
+            }}
+            actions={(item) => (
+              <>
+                <RowIconButton
+                  label={`Editar item: ${item.name}`}
+                  disabled={disabled}
+                  onClick={() => startEdit(item)}
+                >
+                  <PencilIcon />
+                </RowIconButton>
+                <RowIconButton
+                  label={
+                    item.active
+                      ? `Desativar item: ${item.name}`
+                      : `Reativar item: ${item.name}`
+                  }
+                  tone={item.active ? "danger" : "positive"}
+                  busy={busyId === item.id}
+                  disabled={disabled}
+                  onClick={() => toggleActive(item)}
+                >
+                  <PowerIcon />
+                </RowIconButton>
+              </>
+            )}
+          />
         )}
       </section>
 

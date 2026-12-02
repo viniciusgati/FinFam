@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import MaskedInput from "@/components/MaskedInput";
+import ItemTable, { RowIconButton, TrashIcon } from "@/components/ItemTable";
 import { dateMaskToIso, isoToDateMask } from "@/lib/mask";
 import { savedElsewhereMessage } from "@/lib/saved-elsewhere";
 import { deleteConfirmMessage } from "@/lib/delete-confirm";
@@ -431,40 +432,40 @@ export default function ExtraIncomesManager({
             {`Nenhuma entrada avulsa em ${monthName}. Lance a primeira.`}
           </p>
         ) : (
-          <ul className="divide-y divide-border">
-            {incomes.map((income) => {
-              const busy = deletingId === income.id;
-              return (
-                <li
-                  key={income.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-medium text-foreground">
-                      {income.description}
-                    </p>
-                    <p className="text-sm text-foreground-muted">
-                      {formatDate(income.date)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="tabular-nums font-semibold text-emerald-300">
-                      + {formatBRL(income.amountCents)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(income)}
-                      disabled={busy || submitting}
-                      aria-busy={busy}
-                      className="rounded-lg border border-red-800 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:opacity-60"
-                    >
-                      {busy ? "Excluindo..." : "Excluir"}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <ItemTable
+            items={incomes}
+            getKey={(income) => income.id}
+            primaryHeader="Descrição"
+            primary={(income) => income.description}
+            mobileSubtitle={(income) => formatDate(income.date)}
+            columns={[
+              {
+                header: "Data",
+                desktopOnly: true,
+                render: (income) => formatDate(income.date),
+              },
+              {
+                header: "Valor",
+                align: "right",
+                render: (income) => (
+                  <span className="font-semibold tabular-nums text-emerald-300">
+                    + {formatBRL(income.amountCents)}
+                  </span>
+                ),
+              },
+            ]}
+            actions={(income) => (
+              <RowIconButton
+                label={`Excluir entrada: ${income.description}`}
+                tone="danger"
+                busy={deletingId === income.id}
+                disabled={deletingId === income.id || submitting}
+                onClick={() => handleDelete(income)}
+              >
+                <TrashIcon />
+              </RowIconButton>
+            )}
+          />
         )}
       </div>
     </section>

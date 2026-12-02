@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type SVGProps } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import InvoiceImportPanel from "@/components/InvoiceImportPanel";
+import ItemTable, {
+  PencilIcon,
+  RowIconButton,
+  TrashIcon,
+} from "@/components/ItemTable";
 import {
   availableCardLimitCents,
   invoiceForCard,
@@ -125,27 +130,6 @@ function formatDateBr(value: string | Date): string {
     .split("-")
     .reverse()
     .join("/");
-}
-
-/** Ícones de ação da tabela de compras, no padrão SVG inline do projeto. */
-function ActionIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      {props.children}
-    </svg>
-  );
 }
 
 function toggleButtonClass(active: boolean): string {
@@ -1541,116 +1525,65 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full border-collapse bg-surface text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-surface-raised/60 text-left text-xs font-medium uppercase tracking-wider text-subtle">
-                      <th scope="col" className="px-4 py-2 font-medium">
-                        Descrição
-                      </th>
-                      <th
-                        scope="col"
-                        className="hidden px-4 py-2 font-medium sm:table-cell"
-                      >
-                        Categoria
-                      </th>
-                      <th
-                        scope="col"
-                        className="hidden px-4 py-2 font-medium sm:table-cell"
-                      >
-                        Data
-                      </th>
-                      <th
-                        scope="col"
-                        className="hidden px-4 py-2 font-medium sm:table-cell"
-                      >
-                        Parcela
-                      </th>
-                      <th scope="col" className="px-4 py-2 text-right font-medium">
-                        Valor
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right font-medium">
-                        <span className="sr-only">Ações</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cardPurchases.map((purchase) => (
-                      <tr
-                        key={purchase.id}
-                        onClick={() => {
-                          if (!disabled) startEditPurchase(purchase);
-                        }}
-                        className="cursor-pointer border-b border-border transition-colors last:border-b-0 hover:bg-surface-raised active:bg-surface-strong"
-                      >
-                        <td className="max-w-0 px-4 py-2.5">
-                          <p className="truncate font-medium text-foreground">
-                            {purchase.description}
-                          </p>
-                          <p className="mt-0.5 truncate text-xs text-subtle sm:hidden">
-                            {categoryLabel(purchase.category)} · parcela{" "}
-                            {purchase.installmentNumber}/
-                            {purchase.installmentsTotal} ·{" "}
-                            {formatDateBr(purchase.purchaseDate)}
-                          </p>
-                        </td>
-                        <td className="hidden px-4 py-2.5 text-foreground-muted sm:table-cell">
-                          {categoryLabel(purchase.category)}
-                        </td>
-                        <td className="hidden px-4 py-2.5 tabular-nums text-foreground-muted sm:table-cell">
-                          {formatDateBr(purchase.purchaseDate)}
-                        </td>
-                        <td className="hidden px-4 py-2.5 tabular-nums text-foreground-muted sm:table-cell">
-                          {purchase.installmentNumber}/
-                          {purchase.installmentsTotal}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-foreground">
-                          {formatCents(purchase.amountCents)}
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                startEditPurchase(purchase);
-                              }}
-                              disabled={disabled}
-                              aria-label={`Editar compra: ${purchase.description}`}
-                              title="Editar compra"
-                              className="rounded-lg p-2 text-foreground-muted transition hover:bg-surface-strong hover:text-foreground disabled:opacity-60"
-                            >
-                              <ActionIcon>
-                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                                <path d="m15 5 4 4" />
-                              </ActionIcon>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                deletePurchase(purchase);
-                              }}
-                              disabled={disabled}
-                              aria-label={`Excluir compra: ${purchase.description}`}
-                              title="Excluir compra"
-                              className="rounded-lg p-2 text-foreground-muted transition hover:bg-red-950 hover:text-red-300 disabled:opacity-60"
-                            >
-                              <ActionIcon>
-                                <path d="M3 6h18" />
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                <path d="M10 11v6" />
-                                <path d="M14 11v6" />
-                              </ActionIcon>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ItemTable
+                items={cardPurchases}
+                getKey={(purchase) => purchase.id}
+                primaryHeader="Descrição"
+                primary={(purchase) => purchase.description}
+                mobileSubtitle={(purchase) =>
+                  `${categoryLabel(purchase.category)} · parcela ${purchase.installmentNumber}/${purchase.installmentsTotal} · ${formatDateBr(purchase.purchaseDate)}`
+                }
+                columns={[
+                  {
+                    header: "Categoria",
+                    desktopOnly: true,
+                    render: (purchase) => categoryLabel(purchase.category),
+                  },
+                  {
+                    header: "Data",
+                    desktopOnly: true,
+                    render: (purchase) => formatDateBr(purchase.purchaseDate),
+                  },
+                  {
+                    header: "Parcela",
+                    desktopOnly: true,
+                    render: (purchase) =>
+                      `${purchase.installmentNumber}/${purchase.installmentsTotal}`,
+                  },
+                  {
+                    header: "Valor",
+                    align: "right",
+                    render: (purchase) => (
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {formatCents(purchase.amountCents)}
+                      </span>
+                    ),
+                  },
+                ]}
+                onRowClick={(purchase) => {
+                  if (!disabled) startEditPurchase(purchase);
+                }}
+                actions={(purchase) => (
+                  <>
+                    <RowIconButton
+                      label={`Editar compra: ${purchase.description}`}
+                      disabled={disabled}
+                      onClick={() => startEditPurchase(purchase)}
+                    >
+                      <PencilIcon />
+                    </RowIconButton>
+                    <RowIconButton
+                      label={`Excluir compra: ${purchase.description}`}
+                      tone="danger"
+                      busy={busyId === purchase.id}
+                      disabled={disabled}
+                      onClick={() => deletePurchase(purchase)}
+                    >
+                      <TrashIcon />
+                    </RowIconButton>
+                  </>
+                )}
+              />
             )}
           </div>
         </section>

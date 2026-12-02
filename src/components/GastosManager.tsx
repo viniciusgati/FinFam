@@ -43,6 +43,11 @@ import {
   type ExpenseFilters,
 } from "@/lib/expense-filters";
 import MaskedInput from "@/components/MaskedInput";
+import ItemTable, {
+  PencilIcon,
+  RowIconButton,
+  TrashIcon,
+} from "@/components/ItemTable";
 import TermHelpLink from "@/components/TermHelpLink";
 import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
@@ -183,6 +188,7 @@ export default function GastosManager({
   const [searchText, setSearchText] = useState(() =>
     canonicalSearchTerm(initialFilters?.q),
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const syncedUrlRef = useRef(false);
   const [form, setForm] = useState<FormState>(() => emptyForm(today));
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -415,6 +421,7 @@ export default function GastosManager({
       paymentMethod: expense.paymentMethod,
       paid: expense.paid,
     });
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function handleCancelEdit() {
@@ -668,6 +675,7 @@ export default function GastosManager({
       </div>
 
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         noValidate
         className="space-y-4 rounded-2xl border border-border bg-surface p-4"
@@ -848,70 +856,106 @@ export default function GastosManager({
             </p>
           )
         ) : (
-          <ul className="divide-y divide-border">
-            {visibleExpenses.map((expense) => {
-              const onCredit = expense.paymentMethod === "CREDIT";
+          <ItemTable
+            items={visibleExpenses}
+            getKey={(expense) => expense.id}
+            primaryHeader="Descrição"
+            primary={(expense) => (
+              <>
+                {expense.description}
+                {expense.paymentMethod === "CREDIT" ? (
+                  <span className="ml-2 rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                    Cartão — não conta no orçamento
+                  </span>
+                ) : null}
+              </>
+            )}
+            mobileSubtitle={(expense) =>
+              `${formatDate(expense.date)} · ${
+                PAYMENT_LABELS[expense.paymentMethod]
+              } · ${categoryLabel(expense.category)} · ${
+                expense.paid ? "Pago" : "Em aberto"
+              }`
+            }
+            columns={[
+              {
+                header: "Data",
+                desktopOnly: true,
+                render: (expense) => formatDate(expense.date),
+              },
+              {
+                header: "Pagamento",
+                desktopOnly: true,
+                render: (expense) => PAYMENT_LABELS[expense.paymentMethod],
+              },
+              {
+                header: "Categoria",
+                desktopOnly: true,
+                render: (expense) => categoryLabel(expense.category),
+              },
+              {
+                header: "Status",
+                desktopOnly: true,
+                render: (expense) =>
+                  expense.paid ? (
+                    <span className="text-emerald-300">Pago</span>
+                  ) : (
+                    <span className="text-amber-300">Em aberto</span>
+                  ),
+              },
+              {
+                header: "Valor",
+                align: "right",
+                render: (expense) => (
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {formatBRL(expense.amountCents)}
+                  </span>
+                ),
+              },
+            ]}
+            onRowClick={(expense) => {
+              if (submitting || deletingId !== null || markingId !== null) {
+                return;
+              }
+              handleEdit(expense);
+            }}
+            actions={(expense) => {
               const deleting = deletingId === expense.id;
               const marking = markingId === expense.id;
               const busy = deleting || marking;
               return (
-                <li
-                  key={expense.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-medium text-foreground">
-                      {expense.description}
-                      {onCredit ? (
-                        <span className="ml-2 rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
-                          Cartão — não conta no orçamento
-                        </span>
-                      ) : null}
-                    </p>
-                    <p className="text-sm text-foreground-muted">
-                      {formatDate(expense.date)} ·{" "}
-                      {PAYMENT_LABELS[expense.paymentMethod]} ·{" "}
-                      {categoryLabel(expense.category)} ·{" "}
-                      {expense.paid ? "Pago" : "Em aberto"}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="tabular-nums font-semibold text-foreground">
-                      {formatBRL(expense.amountCents)}
-                    </span>
-                    {!expense.paid || marking ? (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkPaid(expense)}
-                        disabled={busy || submitting || markingId !== null}
-                        aria-busy={marking}
-                        className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
-                      >
-                        {marking ? "Marcando..." : "Marcar como pago"}
-                      </button>
-                    ) : null}
+                <>
+                  {!expense.paid || marking ? (
                     <button
                       type="button"
-                      onClick={() => handleEdit(expense)}
-                      disabled={busy || submitting}
-                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                      onClick={() => handleMarkPaid(expense)}
+                      disabled={busy || submitting || markingId !== null}
+                      aria-busy={marking}
+                      className="rounded-lg border border-emerald-700 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-950 disabled:opacity-60"
                     >
-                      Editar
+                      {marking ? "Marcando..." : "Marcar como pago"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(expense)}
-                      disabled={busy || submitting}
-                      aria-busy={deleting}
-                      className="rounded-lg border border-red-800 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:opacity-60"
-                    >
-                      {deleting ? "Excluindo..." : "Excluir"}
-                    </button>
-                  </div>
-                </li>
+                  ) : null}
+                  <RowIconButton
+                    label={`Editar gasto: ${expense.description}`}
+                    disabled={busy || submitting}
+                    onClick={() => handleEdit(expense)}
+                  >
+                    <PencilIcon />
+                  </RowIconButton>
+                  <RowIconButton
+                    label={`Excluir gasto: ${expense.description}`}
+                    tone="danger"
+                    busy={deleting}
+                    disabled={busy || submitting}
+                    onClick={() => handleDelete(expense)}
+                  >
+                    <TrashIcon />
+                  </RowIconButton>
+                </>
               );
-            })}
-          </ul>
+            }}
+          />
         )}
       </div>
     </section>
