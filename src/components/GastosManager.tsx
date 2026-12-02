@@ -919,6 +919,14 @@ export default function GastosManager({
               }
               handleEdit(expense);
             }}
+            rowState={(expense) => {
+              if (deletingId === expense.id || markingId === expense.id) {
+                return "busy";
+              }
+              if (editingId === expense.id) return "selected";
+              if (submitting) return "disabled";
+              return "default";
+            }}
             actions={(expense) => {
               const deleting = deletingId === expense.id;
               const marking = markingId === expense.id;

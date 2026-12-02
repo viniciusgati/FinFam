@@ -366,6 +366,11 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             onRowClick={(item) => {
               if (!disabled) startEdit(item);
             }}
+            rowState={(item) => {
+              if (busyId === item.id) return "busy";
+              if (editingId === item.id) return "selected";
+              return disabled ? "disabled" : "default";
+            }}
             actions={(item) => (
               <>
                 <RowIconButton

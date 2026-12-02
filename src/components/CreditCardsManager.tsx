@@ -1621,6 +1621,15 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 onRowClick={(purchase) => {
                   if (!disabled) startEditPurchase(purchase);
                 }}
+                rowState={(purchase) =>
+                  busyId === purchase.id
+                    ? "busy"
+                    : editingPurchaseId === purchase.id
+                      ? "selected"
+                      : disabled
+                        ? "disabled"
+                        : "default"
+                }
                 actions={(purchase) => (
                   <>
                     <RowIconButton

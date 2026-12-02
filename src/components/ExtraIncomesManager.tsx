@@ -465,6 +465,13 @@ export default function ExtraIncomesManager({
                 <TrashIcon />
               </RowIconButton>
             )}
+            rowState={(income) =>
+              deletingId === income.id
+                ? "busy"
+                : submitting
+                  ? "disabled"
+                  : "default"
+            }
           />
         )}
       </div>

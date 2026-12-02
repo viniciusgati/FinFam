@@ -112,6 +112,32 @@ describe("ItemTable", () => {
     ).not.toContain("cursor-pointer");
   });
 
+  it("linha busy pulsa com semáforo e anuncia aria-busy", () => {
+    const html = renderTable({ rowState: () => "busy" });
+
+    expect(html).toContain("opacity-70");
+    expect(html).toContain("animate-pulse");
+    expect(html).toContain("rounded-full bg-emerald-400");
+    expect(html).toContain('aria-busy="true"');
+  });
+
+  it("linha desabilitada esmaece e perde o clique, mesmo com onRowClick", () => {
+    const html = renderTable({ rowState: () => "disabled" });
+
+    expect(html).toContain("opacity-50");
+    expect(html).not.toContain("cursor-pointer");
+    expect(html).not.toContain("animate-pulse");
+  });
+
+  it("linha em edição ganha destaque esmeralda com ponto fixo", () => {
+    const html = renderTable({
+      rowState: (item) => (item.id === "a1" ? "selected" : "default"),
+    });
+
+    expect(html).toContain("bg-emerald-950/40");
+    expect(html.match(/bg-emerald-400/g)?.length).toBe(1);
+  });
+
   it("célula de ações nunca propaga o clique para a linha (guarda na fonte)", () => {
     // `renderToStaticMarkup` não serializa handlers; o wiring fica na fonte.
     expect(readSource("./ItemTable.tsx")).toContain(

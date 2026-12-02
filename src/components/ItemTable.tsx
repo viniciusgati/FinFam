@@ -10,7 +10,14 @@ import type { ReactNode, SVGProps } from "react";
  * A linha inteira pode ser clicável (`onRowClick`, ex.: abrir edição), com
  * destaque no hover do mouse e no toque do dedo (`active`). Cliques dentro da
  * coluna de ações nunca disparam o clique da linha.
+ *
+ * `rowState` dá o estado visual da linha: "busy" (operação da própria linha em
+ * andamento — semáforo pulsante), "disabled" (tela congelada durante um
+ * salvamento — linha esmaecida, sem clique), "selected" (linha em edição) ou
+ * "default".
  */
+
+export type ItemTableRowState = "default" | "busy" | "disabled" | "selected";
 
 export interface ItemTableColumn<T> {
   /** Rótulo do cabeçalho (visível só no desktop, junto das colunas de apoio). */
@@ -38,6 +45,8 @@ export interface ItemTableProps<T> {  items: T[];
   onRowClick?: (item: T) => void;
   /** Botões de ação da linha (nunca disparam `onRowClick`). */
   actions?: (item: T) => ReactNode;
+  /** Estado visual da linha (ocupada/desabilitada/em edição). */
+  rowState?: (item: T) => ItemTableRowState;
 }
 
 const ALIGN_CLASS: Record<"left" | "right", string> = {
@@ -47,7 +56,7 @@ const ALIGN_CLASS: Record<"left" | "right", string> = {
 
 function columnClass<T>(column: ItemTableColumn<T>): string {
   return [
-    "px-4 py-2 font-medium",
+    "px-3 py-2 font-medium sm:px-4",
     column.desktopOnly ? "hidden sm:table-cell" : "",
     ALIGN_CLASS[column.align ?? "left"],
   ]
@@ -65,15 +74,23 @@ export default function ItemTable<T>({
   columns,
   onRowClick,
   actions,
+  rowState,
 }: ItemTableProps<T>) {
   const clickable = onRowClick !== undefined;
 
+  const ROW_STATE_CLASS: Record<ItemTableRowState, string> = {
+    default: "",
+    busy: "opacity-70",
+    disabled: "opacity-50",
+    selected: "bg-emerald-950/40",
+  };
+
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full border-collapse bg-surface text-sm">
+      <table className="w-full border-collapse bg-surface text-[15px] sm:text-sm">
         <thead>
           <tr className="border-b border-border bg-surface-raised/60 text-left text-xs font-medium uppercase tracking-wider text-subtle">
-            <th scope="col" className="px-4 py-2 font-medium">
+            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
               {primaryHeader}
             </th>
             {columns.map((column, index) => (
@@ -93,54 +110,74 @@ export default function ItemTable<T>({
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => (
-            <tr
-              key={getKey(item)}
-              onClick={clickable ? () => onRowClick(item) : undefined}
-              className={[
-                "border-b border-border transition-colors last:border-b-0 hover:bg-surface-raised",
-                clickable ? "cursor-pointer active:bg-surface-strong" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <td className="max-w-0 px-4 py-2.5">
-                <div className="truncate font-medium text-foreground">
-                  {primary(item)}
-                </div>
-                {mobileSubtitle?.(item) ? (
-                  <p className="mt-0.5 truncate text-xs text-subtle sm:hidden">
-                    {mobileSubtitle(item)}
-                  </p>
-                ) : null}
-                {notes?.(item) ? (
-                  <div className="mt-0.5">{notes(item)}</div>
-                ) : null}
-              </td>
-              {columns.map((column, index) => (
-                <td
-                  key={`${column.header}-${index}`}
-                  className={[
-                    "px-4 py-2.5",
-                    column.desktopOnly ? "hidden sm:table-cell" : "",
-                    ALIGN_CLASS[column.align ?? "left"],
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  {column.render(item)}
+          {items.map((item) => {
+            const state = rowState?.(item) ?? "default";
+            const interactive = clickable && state !== "disabled";
+            return (
+              <tr
+                key={getKey(item)}
+                onClick={interactive ? () => onRowClick(item) : undefined}
+                aria-busy={state === "busy" ? true : undefined}
+                className={[
+                  "border-b border-border transition-colors last:border-b-0",
+                  interactive ? "hover:bg-surface-raised" : "",
+                  interactive ? "cursor-pointer active:bg-surface-strong" : "",
+                  ROW_STATE_CLASS[state],
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <td className="max-w-0 px-3 py-2.5 sm:px-4">
+                  <div className="flex items-center gap-2">
+                    {state === "busy" ? (
+                      <span
+                        className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400"
+                        aria-hidden="true"
+                      />
+                    ) : state === "selected" ? (
+                      <span
+                        className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-400"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <div className="min-w-0 flex-1 truncate text-base font-medium text-foreground sm:text-sm">
+                      {primary(item)}
+                    </div>
+                  </div>
+                  {mobileSubtitle?.(item) ? (
+                    <p className="mt-0.5 truncate text-[13px] text-subtle sm:hidden sm:text-xs">
+                      {mobileSubtitle(item)}
+                    </p>
+                  ) : null}
+                  {notes?.(item) ? (
+                    <div className="mt-0.5">{notes(item)}</div>
+                  ) : null}
                 </td>
-              ))}
-              {actions ? (
-                <td
-                  className="px-3 py-2"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <div className="flex justify-end gap-1">{actions(item)}</div>
-                </td>
-              ) : null}
-            </tr>
-          ))}
+                {columns.map((column, index) => (
+                  <td
+                    key={`${column.header}-${index}`}
+                    className={[
+                      "px-3 py-2.5 sm:px-4",
+                      column.desktopOnly ? "hidden sm:table-cell" : "",
+                      ALIGN_CLASS[column.align ?? "left"],
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {column.render(item)}
+                  </td>
+                ))}
+                {actions ? (
+                  <td
+                    className="px-2 py-2 sm:px-3"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <div className="flex justify-end gap-1">{actions(item)}</div>
+                  </td>
+                ) : null}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -182,7 +219,7 @@ export function RowIconButton({
       aria-label={label}
       aria-busy={busy || undefined}
       title={label}
-      className={`rounded-lg p-2 text-foreground-muted transition disabled:opacity-60 ${toneClass}`}
+      className={`rounded-lg p-1.5 text-foreground-muted transition disabled:opacity-60 sm:p-2 ${toneClass}`}
     >
       {children}
     </button>
