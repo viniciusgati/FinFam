@@ -94,7 +94,7 @@ describe("QuickExpenseCard (modo entrada e wiring)", () => {
     );
     expect(source).toContain("!isIncome ? (");
     expect(source).toContain("bg-sky-600");
-    expect(source).toContain("bg-emerald-600");
+    expect(source).toContain("bg-primary");
   });
 
   it("roteia o POST para a API do tipo selecionado", () => {

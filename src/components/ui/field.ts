@@ -11,7 +11,7 @@
  * - `disabled:opacity-60` já embutido: estados de salvamento ficam uniformes.
  */
 export const fieldClass =
-  "w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2.5 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 /** Mensagem de erro de campo (mesma tipografia em todas as telas). */
 export const fieldErrorClass = "text-sm font-medium text-status-danger";

@@ -177,6 +177,11 @@ descrições, contas fixas e metas nunca entram no prompt.
   `text-status-*` (funciona nos dois temas); todos os painéis de
   erro/sucesso/alerta usam `border-status-*/30 + bg-status-*/10` — não há mais
   painéis escuros fixos (`bg-*-950`) no app.
+- **Token de acento primário**: `--color-primary` (e hover/active/soft/contrast)
+  declarado no `@theme` e sobrescrito no `.dark` (índigo). Ações, foco, seleção e
+  links usam `bg-primary`/`text-primary`/`ring-primary`/`border-primary`,
+  separando o acento (ação) do verde de status (sucesso/ok). Paleta de
+  superfícies/bordas/textos modernizada (neutros frios com tint azul).
 - **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
   `Badge` (tons de status), `Button` (primary/secondary/ghost/danger,
   `type` sempre informado), `LinkButton` (âncora CTA com a mesma aparência e
@@ -189,7 +194,7 @@ descrições, contas fixas e metas nunca entram no prompt.
   os primitivos a classes soltas; já os usam `AppShell`, `SettingsForm`,
   `InstallAppButton`, os submits de `GastosManager`/`FixedItemsManager`/
   `ExtraIncomesManager` e o `FeedbackBanner` nos mesmos managers + `AppShell`.
-- **Foco**: um único tom de anel em todo o app (`focus-visible:ring-emerald-500`,
+- **Foco**: um único tom de anel em todo o app (`focus-visible:ring-primary`,
   visível nos dois temas); estados inválidos de campo usam o token
   `border-status-danger` (nunca vermelhos crus). Ações destrutivas primárias
   usam a variante `danger` do `Button` (texto claro no tema claro e

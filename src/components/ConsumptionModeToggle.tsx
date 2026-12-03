@@ -34,7 +34,7 @@ export interface ConsumptionModeToggleProps {
 }
 
 const BUTTON_CLASSES =
-  "rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Seletor do modo de consumo do ciclo na Home (história #380).
@@ -121,7 +121,7 @@ export default function ConsumptionModeToggle({
               aria-busy={savingThis ? true : undefined}
               className={`${BUTTON_CLASSES} ${
                 selected
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-primary text-primary-contrast"
                   : "text-foreground-muted hover:bg-surface-raised"
               }`}
             >

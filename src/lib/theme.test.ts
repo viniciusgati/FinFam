@@ -117,8 +117,8 @@ describe("guardas do tema nos fontes", () => {
   it("layout.tsx declara themeColor para os dois temas", () => {
     const layout = readAppFile("../app/layout.tsx");
 
-    expect(layout).toContain('"#f8fafc"');
-    expect(layout).toContain('"#020617"');
+    expect(layout).toContain('"#f5f7fb"');
+    expect(layout).toContain('"#0b1120"');
     expect(layout).toContain('colorScheme: "light dark"');
   });
 });

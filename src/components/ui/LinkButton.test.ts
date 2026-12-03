@@ -20,9 +20,9 @@ describe("LinkButton (âncora CTA com aparência do Button)", () => {
 
     expect(html).toContain('href="/gastos"');
     expect(html).toContain(">Registrar gastos</a>");
-    expect(html).toContain("bg-emerald-600");
+    expect(html).toContain("bg-primary");
     expect(html).toContain("rounded-lg");
-    expect(html).toContain("focus-visible:ring-emerald-500");
+    expect(html).toContain("focus-visible:ring-primary");
   });
 
   it("tamanho lg para CTAs de tela cheia e md como padrão", () => {
@@ -33,7 +33,7 @@ describe("LinkButton (âncora CTA com aparência do Button)", () => {
   it("variante secondary troca o fundo pelo padrão de contorno", () => {
     const html = render({ variant: "secondary" });
 
-    expect(html).not.toContain("bg-emerald-600");
+    expect(html).not.toContain("bg-primary");
     expect(html).toContain("border-border-strong");
   });
 

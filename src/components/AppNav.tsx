@@ -87,9 +87,9 @@ export default function AppNav({
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
+                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                     active
-                      ? "text-emerald-700 dark:text-emerald-300"
+                      ? "text-primary dark:text-indigo-300"
                       : "text-subtle hover:text-foreground"
                   }`}
                 >
@@ -110,7 +110,7 @@ export default function AppNav({
               onClick={() => setOpen(true)}
               aria-expanded={open}
               aria-controls="app-menu"
-              className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium text-subtle transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+              className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium text-subtle transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             >
               <span aria-hidden="true" className="flex items-center justify-center">
                 <MenuIcon className="h-5 w-5" />
@@ -138,7 +138,7 @@ export default function AppNav({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:hidden"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
           >
             Fechar menu
           </button>
@@ -150,7 +150,7 @@ export default function AppNav({
           aria-expanded={expanded}
           aria-controls="app-menu"
           title={collapseLabel}
-          className={`mb-2 hidden items-center gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:flex ${
+          className={`mb-2 hidden items-center gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex ${
             expanded ? "" : "md:justify-center md:px-0"
           }`}
         >
@@ -172,11 +172,11 @@ export default function AppNav({
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   title={item.label}
-                  className={`flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  className={`flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     expanded ? "" : "md:px-0"
                   } ${
                     active
-                      ? "border-emerald-500 bg-emerald-500/15 font-bold text-emerald-800 dark:text-emerald-200"
+                      ? "border-primary bg-primary/15 font-bold text-primary dark:text-indigo-200"
                       : "border-transparent text-foreground-muted hover:bg-surface-raised hover:text-foreground"
                   } ${expanded ? "" : "md:justify-center md:px-2"}`}
                 >

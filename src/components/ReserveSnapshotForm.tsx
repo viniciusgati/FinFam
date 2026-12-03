@@ -81,7 +81,7 @@ export default function ReserveSnapshotForm({
             placeholder="0,00"
             aria-label={RESERVE_FORM_LABEL}
             aria-invalid={showInvalid}
-            className={`w-full rounded-lg border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-emerald-500 ${
+            className={`w-full rounded-lg border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary ${
               showInvalid ? "border-status-danger" : "border-border-strong"
             }`}
           />

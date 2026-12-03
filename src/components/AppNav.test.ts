@@ -63,7 +63,7 @@ describe("AppNav (markup estático)", () => {
     const tab = linkSlice(html, "/gastos");
 
     expect(tab).toContain('aria-current="page"');
-    expect(tab).toContain("dark:text-emerald-300");
+    expect(tab).toContain("dark:text-indigo-300");
 
     const inactive = linkSlice(html, "/");
     expect(inactive).not.toContain('aria-current="page"');
@@ -111,8 +111,8 @@ describe("AppNav (markup estático)", () => {
     const active = railLinkSlice(html, "/gastos");
 
     expect(active).toContain('aria-current="page"');
-    expect(active).toContain("border-emerald-500");
-    expect(active).toContain("bg-emerald-500/15");
+    expect(active).toContain("border-primary");
+    expect(active).toContain("bg-primary/15");
     expect(active).toContain('title="Gastos avulsos"');
 
     const inactive = railLinkSlice(html, "/");

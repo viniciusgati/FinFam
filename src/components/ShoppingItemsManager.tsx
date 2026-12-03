@@ -631,7 +631,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleSearchPrice(item)}
                       disabled={busy}
                       aria-busy={searching}
-                      className="rounded-lg border border-status-ok/40 px-3 py-1.5 text-sm font-medium text-status-ok transition hover:bg-status-ok/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-status-ok/40 px-3 py-1.5 text-sm font-medium text-status-ok transition hover:bg-status-ok/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {searching ? "Pesquisando…" : "Pesquisar preço"}
                     </button>
@@ -639,7 +639,7 @@ export default function ShoppingItemsManager({
                       type="button"
                       onClick={() => openPriceEditor(item)}
                       disabled={busy}
-                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {unitPrice !== null && unitPrice > 0
                         ? "Editar preço"
@@ -650,7 +650,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleMarkPurchased(item)}
                       disabled={busy}
                       aria-busy={marking}
-                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {marking ? "Salvando…" : "Marcar como comprado"}
                     </button>

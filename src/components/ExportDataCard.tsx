@@ -74,7 +74,7 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 const LINK_CLASS =
-  "font-medium text-emerald-700 dark:text-emerald-300 underline-offset-2 transition hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+  "font-medium text-primary dark:text-indigo-300 underline-offset-2 transition hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 /**
  * Bloco "Baixar meus dados" em `/configuracoes`.
@@ -166,7 +166,7 @@ export default function ExportDataCard() {
           {linkLabel("json", "Baixar tudo (JSON)")}
         </a>
         {successMessageFor("json") ? (
-          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
+          <p role="status" className="text-sm text-primary dark:text-indigo-300">
             {successMessageFor("json")}
           </p>
         ) : null}
@@ -190,7 +190,7 @@ export default function ExportDataCard() {
                   {linkLabel(name, EXPORT_TABLES[name].label)}
                 </a>
                 {message ? (
-                  <p role="status" className="text-emerald-700 dark:text-emerald-300">
+                  <p role="status" className="text-primary dark:text-indigo-300">
                     {message}
                   </p>
                 ) : null}

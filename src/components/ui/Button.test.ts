@@ -47,7 +47,7 @@ describe("Button (markup estático)", () => {
   it("variante primary usa o destaque esmeralda", () => {
     const html = render({ variant: "primary", children: "Salvar" });
 
-    expect(html).toContain("bg-emerald-600");
+    expect(html).toContain("bg-primary");
   });
 
   it("variante ghost não tem borda nem fundo", () => {

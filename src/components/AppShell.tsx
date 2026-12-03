@@ -73,7 +73,7 @@ export default function AppShell({ user, children }: AppShellProps) {
             aria-busy={loading}
             aria-label={logoutLabel}
             title={logoutLabel}
-            className="flex w-full items-center justify-center rounded-lg border border-border-strong p-2 text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-lg border border-border-strong p-2 text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
           >
             <svg
               aria-hidden="true"

@@ -216,8 +216,8 @@ export default function QuickExpenseCard({
             onClick={() => selectEntryType("expense")}
             className={`${TYPE_BUTTON_CLASSES} ${
               entryType === "expense"
-                ? "bg-emerald-600 text-white focus-visible:ring-emerald-500"
-                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-emerald-500"
+                ? "bg-primary text-primary-contrast focus-visible:ring-primary"
+                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-primary"
             }`}
           >
             Despesa

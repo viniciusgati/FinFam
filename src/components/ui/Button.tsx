@@ -5,7 +5,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-600",
+    "bg-primary text-primary-contrast hover:bg-primary-hover active:bg-primary-active",
   secondary:
     "border border-border-strong bg-surface text-foreground-muted hover:bg-surface-raised hover:text-foreground",
   ghost: "text-foreground-muted hover:bg-surface-raised hover:text-foreground",
@@ -34,7 +34,7 @@ export function buttonClasses(
   size: ButtonSize = "md",
   className = "",
 ): string {
-  return `inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`.trim();
+  return `inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`.trim();
 }
 
 /**

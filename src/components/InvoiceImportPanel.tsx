@@ -280,7 +280,7 @@ export function InvoiceImportBody({
             value={cardId}
             onChange={(event) => onCardChange(event.target.value)}
             disabled={busy !== null}
-            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:opacity-60"
+            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:opacity-60"
           >
             <option value="">Selecione um cartão</option>
             {cards.map((card) => (

@@ -117,7 +117,7 @@ export default function ShoppingListCard({
         )}
         <Link
           href={href}
-          className="font-semibold text-emerald-700 dark:text-emerald-300 transition hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          className="font-semibold text-primary dark:text-indigo-300 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Ver todos
         </Link>

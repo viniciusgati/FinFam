@@ -1018,7 +1018,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       aria-pressed={selected}
                       className={`block h-full min-w-32 rounded-xl border px-4 py-2.5 text-left transition ${
                         selected
-                          ? "border-transparent bg-status-ok/15 ring-2 ring-emerald-500"
+                          ? "border-transparent bg-status-ok/15 ring-2 ring-primary"
                           : !card.active
                             ? "border-status-warn/30 bg-status-warn/10 hover:border-status-warn/40 hover:bg-status-warn/20"
                             : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
@@ -1265,7 +1265,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setAdjustmentMessage(null);
                     }}
                     disabled={loading || savingAdjustment}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       adjustmentFieldError
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1295,7 +1295,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   }}
                   aria-invalid={adjustmentObservacaoError ? true : undefined}
                   disabled={loading || savingAdjustment}
-                  className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                  className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                     adjustmentObservacaoError
                       ? "border-status-danger"
                       : "border-border-strong"
@@ -1391,7 +1391,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={purchaseCardId}
                     onChange={(event) => setPurchaseCardId(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.cardId
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1424,7 +1424,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.description
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1452,7 +1452,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.amount
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1476,7 +1476,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={purchaseDate}
                     onChange={setPurchaseDate}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.purchaseDate
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1505,7 +1505,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setInstallmentNumber(event.target.value)
                     }
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.installmentNumber
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1532,7 +1532,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setInstallmentsTotal(event.target.value)
                     }
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                       purchaseErrors.installmentsTotal
                         ? "border-status-danger"
                         : "border-border-strong"
@@ -1557,7 +1557,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     list={CATEGORY_DATALIST_ID}
                     onChange={(event) => setCategory(event.target.value)}
                     disabled={disabled}
-                    className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong"
+                    className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong"
                   />
                   <CategoryDatalist suggestions={categorySuggestions} />
                 </label>
@@ -1717,7 +1717,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={cardName}
                 onChange={(event) => setCardName(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                   cardErrors.name ? "border-status-danger" : "border-border-strong"
                 }`}
               />
@@ -1739,7 +1739,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={cardLimit}
                 onChange={(event) => setCardLimit(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                   cardErrors.limit ? "border-status-danger" : "border-border-strong"
                 }`}
               />
@@ -1763,7 +1763,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={closingDay}
                 onChange={(event) => setClosingDay(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                   cardErrors.closingDay
                     ? "border-status-danger"
                     : "border-border-strong"
@@ -1789,7 +1789,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={dueDay}
                 onChange={(event) => setDueDay(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
+                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
                   cardErrors.dueDay ? "border-status-danger" : "border-border-strong"
                 }`}
               />

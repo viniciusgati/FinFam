@@ -8,14 +8,18 @@
  * `var(--color-*)`, então sobrescrever os tokens no `.dark` troca o tema
  * inteiro. `@custom-variant dark` liga o sufixo `dark:` à classe, não ao
  * media query do sistema.
+ *
+ * Paleta: neutros frios (slate) com leve tint azul para profundidade, mais
+ * um acento primário (índigo) separado do verde de status (sucesso/ok).
+ * Status semânticos mantêm verde/âmbar/vermelho/azul para leitura imediata.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Superfícies (base clara) */
-  --color-canvas: #f8fafc;
+  --color-canvas: #f5f7fb;
   --color-surface: #ffffff;
-  --color-surface-raised: #f1f5f9;
+  --color-surface-raised: #eef2f7;
   --color-surface-strong: #e2e8f0;
 
   /* Bordas */
@@ -27,11 +31,18 @@
   --color-foreground-muted: #334155;
   --color-subtle: #64748b;
 
+  /* Acento primário (ações, foco, seleção) — separado do verde de sucesso */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-active: #4f46e5;
+  --color-primary-soft: #eef2ff;
+  --color-primary-contrast: #ffffff;
+
   /* Status semânticos (variantes de alto contraste no claro) */
-  --color-status-ok: #059669;
-  --color-status-warn: #b45309;
-  --color-status-danger: #dc2626;
-  --color-status-info: #2563eb;
+  --color-status-ok: #10b981;
+  --color-status-warn: #f59e0b;
+  --color-status-danger: #ef4444;
+  --color-status-info: #3b82f6;
 }
 
 :root {
@@ -39,29 +50,40 @@
 }
 
 /*
- * Tema escuro: mesmos nomes de token com os valores da paleta slate escura
- * (a identidade original do app). O verde esmeralda segue como destaque; os
- * painéis escuros de status (`bg-*-950`) são consistentes nos dois temas.
+ * Tema escuro: superfícies em camadas (mais profundidade), acento primário
+ * mais claro para contraste e status com luminosidade adequada.
  */
 .dark {
   color-scheme: dark;
 
-  --color-canvas: #020617;
-  --color-surface: #0f172a;
+  --color-canvas: #0b1120;
+  --color-surface: #111827;
   --color-surface-raised: #1e293b;
-  --color-surface-strong: #334155;
+  --color-surface-strong: #334151;
 
   --color-border: #1e293b;
-  --color-border-strong: #334155;
+  --color-border-strong: #334151;
 
-  --color-foreground: #f1f5f9;
+  --color-foreground: #f8fafc;
   --color-foreground-muted: #cbd5e1;
   --color-subtle: #94a3b8;
+
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-primary-active: #6366f1;
+  --color-primary-soft: #1e1b4b;
+  --color-primary-contrast: #ffffff;
 
   --color-status-ok: #34d399;
   --color-status-warn: #fbbf24;
   --color-status-danger: #f87171;
   --color-status-info: #60a5fa;
+}
+
+/* Fundo sutil em camadas no tema escuro (profundidade sem decoração). */
+.dark body {
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, rgba(99, 102, 241, 0.08), transparent 60%);
 }
 
 /* O anel de foco tem offset na cor do canvas para não abrir um halo claro. */

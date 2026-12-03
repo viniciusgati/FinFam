@@ -645,7 +645,7 @@ export default function GastosManager({
               type="button"
               onClick={() => handleRemoveFilter(chip.key)}
               aria-label={`Remover filtro ${chip.label}`}
-              className="flex items-center gap-1 rounded-full border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+              className="flex items-center gap-1 rounded-full border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {chip.label}
               <span aria-hidden="true">×</span>
@@ -654,7 +654,7 @@ export default function GastosManager({
           <button
             type="button"
             onClick={handleClearFilters}
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {CLEAR_FILTERS_LABEL}
           </button>
@@ -783,7 +783,7 @@ export default function GastosManager({
               type="checkbox"
               checked={form.paid}
               onChange={(event) => updateField("paid", event.target.checked)}
-              className="h-4 w-4 rounded border-border-strong text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+              className="h-4 w-4 rounded border-border-strong text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             />
             Pago
           </label>
@@ -847,7 +847,7 @@ export default function GastosManager({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="font-medium text-status-ok underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="font-medium text-status-ok underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {CLEAR_FILTERS_LABEL}
               </button>
