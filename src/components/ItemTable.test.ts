@@ -142,7 +142,7 @@ describe("ItemTable", () => {
       rowState: (item) => (item.id === "a1" ? "selected" : "default"),
     });
 
-    expect(html).toContain("bg-emerald-950/40");
+    expect(html).toContain("bg-status-ok/10");
     expect(html).not.toContain("bg-emerald-400");
   });
 
@@ -175,7 +175,7 @@ describe("ItemTable", () => {
       rowTint: (item) => (item.id === "a1" ? "amber" : "default"),
     });
 
-    expect(html.match(/bg-amber-950\/40/g)?.length).toBe(1);
+    expect(html.match(/bg-status-warn\/10/g)?.length).toBe(1);
   });
 
   it("RowValue compacta o valor: fonte menor, tabular e tom por intenção", () => {
@@ -217,7 +217,7 @@ describe("ItemTable", () => {
     expect(html).toContain('aria-label="Excluir item: Item A"');
     expect(html).toContain('title="Excluir item: Item A"');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain("hover:bg-red-950");
+    expect(html).toContain("hover:bg-status-danger/10");
     expect(html).toContain("<svg");
   });
 
@@ -237,7 +237,7 @@ describe("ItemTable", () => {
       ),
     );
 
-    expect(positive).toContain("hover:bg-emerald-950");
+    expect(positive).toContain("hover:bg-status-ok/10");
     expect(neutral).toContain("hover:bg-surface-strong");
   });
 });

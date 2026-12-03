@@ -69,12 +69,12 @@ const ROW_STATE_CLASS: Record<ItemTableRowState, string> = {
   default: "",
   busy: "opacity-60",
   disabled: "opacity-40",
-  selected: "bg-emerald-950/40",
+  selected: "bg-status-ok/10",
 };
 
 const ROW_TINT_CLASS = {
   default: "",
-  amber: "bg-amber-950/40",
+  amber: "bg-status-warn/10",
 } as const;
 
 function columnClass<T>(column: ItemTableColumn<T>): string {
@@ -230,9 +230,9 @@ export function RowIconButton({
 }) {
   const toneClass =
     tone === "danger"
-      ? "hover:bg-red-950 hover:text-red-300"
+      ? "hover:bg-status-danger/10 hover:text-status-danger"
       : tone === "positive"
-        ? "hover:bg-emerald-950 hover:text-emerald-300"
+        ? "hover:bg-status-ok/10 hover:text-status-ok"
         : "hover:bg-surface-strong hover:text-foreground";
 
   return (

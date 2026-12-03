@@ -860,7 +860,7 @@ export default function GastosManager({
             primary={(expense) => expense.description}
             notes={(expense) =>
               expense.paymentMethod === "CREDIT" ? (
-                <span className="inline-block rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                <span className="inline-block rounded-full bg-status-warn/15 px-2 py-0.5 text-xs font-medium text-status-warn">
                   Cartão — não conta no orçamento
                 </span>
               ) : undefined

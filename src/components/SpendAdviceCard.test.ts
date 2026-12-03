@@ -30,8 +30,8 @@ describe("SpendAdviceCard (renderização)", () => {
     expect(html).toContain(
       "Segure o consumo por 4 dias para se manter dentro do necessário.",
     );
-    expect(html).toContain("bg-amber-950");
-    expect(html).toContain("text-amber-100");
+    expect(html).toContain("bg-status-warn/15");
+    expect(html).toContain("text-status-warn");
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
   });
@@ -42,16 +42,16 @@ describe("SpendAdviceCard (renderização)", () => {
     expect(html).toContain(
       "No ritmo esperado: continue assim para fechar o ciclo dentro do orçamento.",
     );
-    expect(html).toContain("bg-emerald-950");
-    expect(html).toContain("text-emerald-100");
+    expect(html).toContain("bg-status-ok/10");
+    expect(html).toContain("text-status-ok");
   });
 
   it("mostra o estouro em vermelho com role=alert", () => {
     const html = render({ variableConsumedCents: 220000 });
 
     expect(html).toContain("Orçamento variável do ciclo estourado");
-    expect(html).toContain("bg-red-950");
-    expect(html).toContain("text-red-200");
+    expect(html).toContain("bg-status-danger/10");
+    expect(html).toContain("text-status-danger");
     expect(html).toContain('role="alert"');
     expect(html).toContain('aria-live="assertive"');
   });

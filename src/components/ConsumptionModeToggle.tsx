@@ -88,7 +88,7 @@ export default function ConsumptionModeToggle({
       {success && (
         <p
           role="status"
-          className="rounded-lg border border-emerald-800 bg-emerald-950 px-3 py-2 text-sm font-medium text-emerald-200"
+          className="rounded-lg border border-status-ok/30 bg-status-ok/10 px-3 py-2 text-sm font-medium text-status-ok"
         >
           {CONSUMPTION_MODE_SAVED_MESSAGE}
         </p>
@@ -97,7 +97,7 @@ export default function ConsumptionModeToggle({
       {error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm font-medium text-red-200"
+          className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-3 py-2 text-sm font-medium text-status-danger"
         >
           {error}
         </p>

@@ -136,7 +136,7 @@ describe("tabelas de itens nas telas de listagem", () => {
       }),
     ).replace(/\u00a0/g, " ");
 
-    expect(html).toContain("bg-amber-950/40");
+    expect(html).toContain("bg-status-warn/10");
     expect(html).toContain("inativa");
     expect(html).toContain("rounded-full bg-amber-400");
     expect(html).toContain('aria-label="Reativar item: Streaming"');

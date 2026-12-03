@@ -272,7 +272,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
         >
           {success}
         </div>
@@ -310,11 +310,11 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             primaryHeader="Nome"
             primary={(item) => (
               <>
-                <span className={item.active ? undefined : "text-amber-200"}>
+                <span className={item.active ? undefined : "text-status-warn/80"}>
                   {item.name}
                 </span>
                 {!item.active && (
-                  <span className="ml-2 inline-block rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
+                  <span className="ml-2 inline-block rounded-full bg-status-warn/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-status-warn">
                     inativa
                   </span>
                 )}
@@ -413,7 +413,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
         {error && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+            className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
           >
             {error}
           </p>

@@ -350,7 +350,7 @@ export function InvoiceImportBody({
       {status !== null && (
         <p
           role="status"
-          className="mt-4 rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="mt-4 rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
         >
           {status}
         </p>
@@ -360,7 +360,7 @@ export function InvoiceImportBody({
         <p
           role="alert"
           aria-live="assertive"
-          className="mt-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+          className="mt-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
         >
           {error}
         </p>

@@ -42,9 +42,9 @@ interface SimulatorResponse {
 }
 
 const VERDICT_CLASSES: Record<PurchaseVerdict, string> = {
-  ok: "border-emerald-700 bg-emerald-950 text-emerald-200",
-  cuidado: "border-amber-700 bg-amber-950 text-amber-200",
-  nao: "border-red-700 bg-red-950 text-red-200",
+  ok: "border-status-ok/30 bg-status-ok/10 text-status-ok",
+  cuidado: "border-status-warn/30 bg-status-warn/10 text-status-warn",
+  nao: "border-status-danger/30 bg-status-danger/10 text-status-danger",
 };
 
 const INVALID_INSTALLMENTS_MESSAGE =

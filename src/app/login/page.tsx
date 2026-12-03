@@ -105,7 +105,7 @@ export default function LoginPage() {
             <div
               role="alert"
               aria-live="polite"
-              className="flex items-start gap-2 rounded-lg border border-amber-700 bg-amber-950 px-3 py-2 text-sm text-amber-200"
+              className="flex items-start gap-2 rounded-lg border border-status-warn/30 bg-status-warn/10 px-3 py-2 text-sm text-status-warn"
             >
               <svg
                 aria-hidden="true"
@@ -125,7 +125,7 @@ export default function LoginPage() {
             <p
               role="alert"
               aria-live="polite"
-              className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-200"
+              className="rounded-lg bg-status-danger/10 px-3 py-2 text-sm text-status-danger"
             >
               {error.message}
             </p>

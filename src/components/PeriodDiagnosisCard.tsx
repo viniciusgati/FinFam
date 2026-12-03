@@ -14,14 +14,14 @@ export interface PeriodDiagnosisCardProps {
 }
 
 const CONFIDENCE_CLASSES: Record<PeriodAnalysisTone, string> = {
-  positive: "bg-emerald-950 text-emerald-200",
-  warning: "bg-amber-950 text-amber-200",
+  positive: "bg-status-ok/10 text-status-ok",
+  warning: "bg-status-warn/10 text-status-warn",
   neutral: "bg-surface-strong text-foreground-muted",
 };
 
 const SEVERITY_CLASSES: Record<PeriodAnomalySeverity, string> = {
-  critical: "border-red-800 bg-red-950 text-red-200",
-  warning: "border-amber-800 bg-amber-950 text-amber-200",
+  critical: "border-status-danger/30 bg-status-danger/10 text-status-danger",
+  warning: "border-status-warn/30 bg-status-warn/10 text-status-warn",
   info: "border-border bg-surface-strong text-foreground-muted",
 };
 
@@ -163,7 +163,7 @@ export default function PeriodDiagnosisCard({
                 ))}
               </ul>
               {view.totalSavingsLabel !== null && (
-                <p className="mt-2 text-sm font-semibold text-emerald-300">
+                <p className="mt-2 text-sm font-semibold text-status-ok">
                   {view.totalSavingsLabel}
                 </p>
               )}

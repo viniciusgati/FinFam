@@ -138,7 +138,7 @@ function formatDateBr(value: string | Date): string {
 
 function toggleButtonClass(active: boolean): string {
   return active
-    ? "rounded-lg border border-emerald-500 bg-emerald-950 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-900"
+    ? "rounded-lg border border-status-ok/40 bg-status-ok/10 px-4 py-2 text-sm font-medium text-status-ok transition hover:bg-status-ok/20"
     : "rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised";
 }
 
@@ -915,7 +915,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       {success && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
         >
           {success}
         </div>
@@ -924,7 +924,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+          className="rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
         >
           {error}
         </p>
@@ -933,7 +933,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       {loadError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
         >
           <span>{loadError}</span>
           <button
@@ -1017,9 +1017,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       aria-pressed={selected}
                       className={`block h-full min-w-32 rounded-xl border px-4 py-2.5 text-left transition ${
                         selected
-                          ? "border-transparent bg-emerald-950/60 ring-2 ring-emerald-500"
+                          ? "border-transparent bg-status-ok/15 ring-2 ring-emerald-500"
                           : !card.active
-                            ? "border-amber-800/60 bg-amber-950/30 hover:border-amber-700/60 hover:bg-amber-950/50"
+                            ? "border-status-warn/30 bg-status-warn/10 hover:border-status-warn/40 hover:bg-status-warn/20"
                             : "border-border bg-surface-raised hover:border-border-strong hover:bg-surface-strong"
                       }`}
                     >
@@ -1027,23 +1027,23 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                         <span
                           className={`max-w-36 truncate text-sm font-medium ${
                             selected
-                              ? "text-emerald-100"
+                              ? "text-status-ok"
                               : !card.active
-                                ? "text-amber-200/80"
+                                ? "text-status-warn/80"
                                 : "text-foreground-muted"
                           }`}
                         >
                           {card.name}
                         </span>
                         {!card.active && (
-                          <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
+                          <span className="rounded-full bg-status-warn/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-status-warn">
                             inativo
                           </span>
                         )}
                       </span>
                       <span
                         className={`mt-1 block text-lg font-bold tabular-nums ${
-                          selected ? "text-emerald-200" : "text-foreground"
+                          selected ? "text-status-ok" : "text-foreground"
                         }`}
                       >
                         {formatCents(invoiceTotals[card.id] ?? 0)}
@@ -1085,7 +1085,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-foreground">
                 <span className="truncate">{selectedCard.name}</span>
                 {!selectedCard.active && (
-                  <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-200">
+                  <span className="rounded-full bg-status-warn/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-status-warn">
                     inativo
                   </span>
                 )}
@@ -1325,7 +1325,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               {adjustmentMessage && (
                 <p
                   role="status"
-                  className="rounded-lg border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+                  className="rounded-lg border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
                 >
                   {adjustmentMessage.text}
                 </p>
@@ -1334,7 +1334,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               {adjustmentError && (
                 <p
                   role="alert"
-                  className="rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+                  className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
                 >
                   {adjustmentError}
                 </p>
@@ -1366,7 +1366,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             {purchaseError && (
               <p
                 role="alert"
-                className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+                className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
               >
                 {purchaseError}
               </p>
@@ -1689,7 +1689,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         {cardError && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300"
+            className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
           >
             {cardError}
           </p>

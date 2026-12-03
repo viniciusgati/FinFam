@@ -594,7 +594,7 @@ export default function ShoppingItemsManager({
                         {KIND_LABELS[item.kind]}
                       </span>
                       {stale ? (
-                        <span className="ml-2 rounded-full bg-amber-950 px-2 py-0.5 text-xs font-medium text-amber-200">
+                        <span className="ml-2 rounded-full bg-status-warn/15 px-2 py-0.5 text-xs font-medium text-status-warn">
                           adiado
                         </span>
                       ) : null}

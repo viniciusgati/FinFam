@@ -138,8 +138,8 @@ describe("PurchaseSimulator (fonte do veredito e feedbacks)", () => {
   it("aplica uma classe de cor por veredito", () => {
     const source = readSource("./PurchaseSimulator.tsx");
 
-    expect(source).toContain("border-emerald-700 bg-emerald-950 text-emerald-200");
-    expect(source).toContain("border-amber-700 bg-amber-950 text-amber-200");
-    expect(source).toContain("border-red-700 bg-red-950 text-red-200");
+    expect(source).toContain("border-status-ok/30 bg-status-ok/10 text-status-ok");
+    expect(source).toContain("border-status-warn/30 bg-status-warn/10 text-status-warn");
+    expect(source).toContain("border-status-danger/30 bg-status-danger/10 text-status-danger");
   });
 });

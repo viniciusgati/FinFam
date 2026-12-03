@@ -178,8 +178,8 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
       { ...CARD, id: "c2", name: "Inativo", active: false, limitCents: null },
     ]);
 
-    expect(html).toContain("bg-amber-950/30");
-    expect(html).toContain("bg-amber-950 px-2 py-0.5");
+    expect(html).toContain("bg-status-warn/10");
+    expect(html).toContain("bg-status-warn/15 px-2 py-0.5");
     expect(html).toContain("inativo");
   });
 });

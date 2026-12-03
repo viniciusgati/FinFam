@@ -50,10 +50,10 @@ export interface SpendAdviceInput {
   isCurrentCycle: boolean;
 }
 
-export const SPEND_ADVICE_AHEAD_COLOR = "bg-amber-950 text-amber-100";
-export const SPEND_ADVICE_BEHIND_COLOR = "bg-amber-950 text-amber-100";
-export const SPEND_ADVICE_ON_PACE_COLOR = "bg-emerald-950 text-emerald-100";
-export const SPEND_ADVICE_OVER_BUDGET_COLOR = "bg-red-950 text-red-200";
+export const SPEND_ADVICE_AHEAD_COLOR = "bg-status-warn/15 text-status-warn";
+export const SPEND_ADVICE_BEHIND_COLOR = "bg-status-warn/15 text-status-warn";
+export const SPEND_ADVICE_ON_PACE_COLOR = "bg-status-ok/10 text-status-ok";
+export const SPEND_ADVICE_OVER_BUDGET_COLOR = "bg-status-danger/10 text-status-danger";
 
 function daysLabel(days: number): string {
   return `${days} ${days === 1 ? "dia" : "dias"}`;
