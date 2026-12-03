@@ -8,7 +8,7 @@ function render(size?: number): string {
 }
 
 describe("BrandMark (markup estático)", () => {
-  it("renderiza a moeda da família em 32×32 na cor do acento", () => {
+  it("renderiza a moeda com coração em 32×32 na cor do acento", () => {
     const html = render();
 
     expect(html).toContain('viewBox="0 0 32 32"');
@@ -16,17 +16,16 @@ describe("BrandMark (markup estático)", () => {
     expect(html).toContain("<path");
   });
 
-  it("desenha a moeda e o recorte da família num único path evenodd", () => {
+  it("desenha a moeda e o coração num único path evenodd", () => {
     const html = render();
 
-    // Mesmo path: moeda (círculo r=14) + pai/mãe (cabeça r=2.55 e ombros)
-    // + filho (cabeça r=1.95 e ombros menores) — os recortes deixam o fundo
-    // transparecer, então a marca funciona em qualquer tema.
+    // Moeda (círculo r=14) + coração recortado no centro (duas curvas
+    // cúbicas formando o lobo) — o recorte deixa o fundo transparecer,
+    // então a marca funciona em qualquer tema e fica legível até 16px.
     expect(html).toContain('fill-rule="evenodd"');
     expect(html).toContain("a14 14");
-    expect(html).toContain("a2.55 2.55");
-    expect(html).toContain("a1.95 1.95");
-    expect((html.match(/M1[46]/g) ?? []).length).toBeGreaterThanOrEqual(1);
+    expect(html).toContain("C11.1 19");
+    expect(html).toContain("23.2");
   });
 
   it("é decorativa: aria-hidden e sem nome acessível próprio", () => {

@@ -6,13 +6,13 @@ export interface BrandMarkProps extends Omit<SVGProps<SVGSVGElement>, "children"
 }
 
 /**
- * Marca do FinFam: a **moeda da família** — um círculo de moeda na cor do
- * acento (`var(--color-primary)`) com o recorte de pai/mãe + filho no
- * centro. O recorte usa `fill-rule="evenodd"` e deixa o fundo transparecer
- * (a família aparece na cor do que estiver atrás), então a marca funciona
- * em qualquer tema de acento e nos dois modos. Decorativa: sempre
- * renderizada com `aria-hidden`; o nome "FinFam" fica no texto ao lado
- * (login, topbar e menu).
+ * Marca do FinFam: a **moeda com coração** — um círculo de moeda na cor do
+ * acento (`var(--color-primary)`) com um coração grande recortado no centro
+ * (família + dinheiro, em duas formas simples e legíveis até 16px). O
+ * recorte usa `fill-rule="evenodd"` e deixa o fundo transparecer, então a
+ * marca funciona em qualquer tema de acento e nos dois modos. Decorativa:
+ * sempre renderizada com `aria-hidden`; o nome "FinFam" fica no texto ao
+ * lado (login, topbar e menu).
  */
 export default function BrandMark({
   size = 24,
@@ -29,10 +29,10 @@ export default function BrandMark({
       className={className}
       {...rest}
     >
-      {/* Moeda + recorte da família (pai/mãe + filho). */}
+      {/* Moeda (círculo) + coração recortado no centro. */}
       <path
         fillRule="evenodd"
-        d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM14.15 11.4a2.55 2.55 0 1 1-5.1 0 2.55 2.55 0 0 1 5.1 0ZM7 22.6a4.6 4.6 0 0 1 9.2 0ZM22.55 13.2a1.95 1.95 0 1 1-3.9 0 1.95 1.95 0 0 1 3.9 0ZM17.2 23.4a3.4 3.4 0 0 1 6.8 0Z"
+        d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM16 23.2C11.1 19 7.5 15.3 7.5 11.4 7.5 9 9 7.4 11.2 7.4c1.6 0 2.9.8 4.8 3 1.9-2.2 3.2-3 4.8-3 2.2 0 3.7 1.6 3.7 4 0 3.9-3.6 7.6-8.5 11.8Z"
         fill="var(--color-primary)"
       />
     </svg>
