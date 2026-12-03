@@ -190,7 +190,7 @@ export default function MonthSpendCard({
                 <dt className="text-xs font-medium uppercase tracking-wide opacity-80">
                   {stat.label}
                 </dt>
-                <dd className="text-xl font-bold tabular-nums sm:text-2xl">
+                <dd className="text-lg font-bold tabular-nums sm:text-xl">
                   {stat.value}
                 </dd>
                 {stat.detail !== null && (
