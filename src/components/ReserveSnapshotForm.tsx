@@ -95,13 +95,13 @@ export default function ReserveSnapshotForm({
       </form>
 
       {showInvalid && (
-        <p className="mt-1 text-xs text-red-400">{RESERVE_FORM_INVALID}</p>
+        <p className="mt-1 text-xs text-status-danger">{RESERVE_FORM_INVALID}</p>
       )}
 
       {feedback === "error" && (
         <p
           role="alert"
-          className="mt-1 text-xs text-red-400"
+          className="mt-1 text-xs text-status-danger"
         >
           {error ?? RESERVE_FORM_ERROR}
         </p>
@@ -111,7 +111,7 @@ export default function ReserveSnapshotForm({
         <p
           role="status"
           aria-live="polite"
-          className="mt-1 text-xs font-medium text-emerald-300"
+          className="mt-1 text-xs font-medium text-status-ok"
         >
           {RESERVE_FORM_SUCCESS}
         </p>

@@ -210,7 +210,7 @@ export default function QuickCardAdjustmentCard({
       {isFutureCycle ? (
         <p
           role="note"
-          className="mt-2 text-sm font-medium text-amber-300"
+          className="mt-2 text-sm font-medium text-status-warn"
         >
           {futureCycleAdjustmentNotice(monthKey)}
         </p>
@@ -296,8 +296,8 @@ export default function QuickCardAdjustmentCard({
             aria-live="polite"
             className={`min-h-5 text-sm ${
               feedback?.tone === "error" || error !== null
-                ? "text-red-400"
-                : "text-emerald-300"
+                ? "text-status-danger"
+                : "text-status-ok"
             }`}
           >
             {message}

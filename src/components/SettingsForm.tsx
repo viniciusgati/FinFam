@@ -5,6 +5,7 @@ import {
   savingsGoalInputToCents,
   savingsGoalPreview,
 } from "@/lib/savings-goal";
+import Button from "./ui/Button";
 import RetryButton from "./RetryButton";
 import TermHelpLink from "./TermHelpLink";
 
@@ -126,7 +127,7 @@ export default function SettingsForm({
   return (
     <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
       {loadError && (
-        <div className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200">
+        <div className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger">
           <p role="alert" className="mb-3">
             {loadError}
           </p>
@@ -137,7 +138,7 @@ export default function SettingsForm({
       {success && (
         <div
           role="status"
-          className="mb-4 rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="mb-4 rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
         >
           Configuração salva com sucesso
         </div>
@@ -146,7 +147,7 @@ export default function SettingsForm({
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+          className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
         >
           {error}
         </p>
@@ -205,13 +206,14 @@ export default function SettingsForm({
           <p className="text-sm text-foreground-muted">{goalPreview}</p>
         )}
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={saving || readOnly}
-          className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+          className="px-5 py-2"
         >
           {saving ? "Salvando…" : "Salvar"}
-        </button>
+        </Button>
       </form>
     </section>
   );

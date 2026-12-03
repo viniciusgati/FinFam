@@ -209,11 +209,11 @@ export default function PurchaseSimulator({
       </form>
 
       {showValidation && (
-        <p className="text-sm text-red-400">Informe um valor maior que zero</p>
+        <p className="text-sm text-status-danger">Informe um valor maior que zero</p>
       )}
 
       {showInstallmentsValidation && (
-        <p className="text-sm text-red-400">{INVALID_INSTALLMENTS_MESSAGE}</p>
+        <p className="text-sm text-status-danger">{INVALID_INSTALLMENTS_MESSAGE}</p>
       )}
 
       {status === "loading" && (
@@ -227,7 +227,7 @@ export default function PurchaseSimulator({
       )}
 
       {status === "done" && failed && (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm text-status-danger">
           Não foi possível simular agora. Tente novamente.
         </p>
       )}

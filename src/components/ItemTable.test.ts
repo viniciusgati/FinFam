@@ -189,7 +189,7 @@ describe("ItemTable", () => {
     const positive = renderToStaticMarkup(
       createElement(RowValue, { tone: "positive" }, "+ 500,00"),
     );
-    expect(positive).toContain("text-emerald-300");
+    expect(positive).toContain("text-status-ok");
   });
 
   it("célula de ações nunca propaga o clique para a linha (guarda na fonte)", () => {

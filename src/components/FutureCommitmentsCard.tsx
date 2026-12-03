@@ -106,13 +106,13 @@ export default function FutureCommitmentsCard({
       <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-sm font-medium">
         <Link
           href="/cartoes"
-          className="text-emerald-700 transition hover:text-emerald-800"
+          className="text-emerald-700 dark:text-emerald-300 transition hover:text-emerald-800"
         >
           Ver cartões
         </Link>
         <Link
           href="/saidas"
-          className="text-emerald-700 transition hover:text-emerald-800"
+          className="text-emerald-700 dark:text-emerald-300 transition hover:text-emerald-800"
         >
           Ver saídas fixas
         </Link>

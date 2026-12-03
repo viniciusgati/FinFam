@@ -827,6 +827,23 @@ link para `/login`) e **erro 500/rede** ("Não foi possível gerar a exportaçã
 Tente novamente.", com o link reabilitado). Tabelas sem registros geram um
 arquivo apenas com o cabeçalho, e a tela avisa isso.
 
+### 6.2 Navegação e feedback visual
+
+- **Celular (<768px)**: barra inferior fixa com os atalhos **Início, Gastos,
+  Entradas e Cartões** + botão **"Mais"**, que abre o menu completo em tela
+  cheia (todas as rotas + "Sair"); fecha com Escape ou "Fechar menu". O
+  conteúdo principal reserva espaço para a barra não sobrepor nada.
+- **Tablet/desktop (≥768px)**: menu lateral recolhível; a preferência
+  (recolhido/expandido) é lembrada entre sessões.
+- **Feedback visual**: mensagens de erro/sucesso usam o banner único — erro é
+  anunciado imediatamente (`role="alert"`); sucesso/info são anunciados com
+  `aria-live="polite"`. O `%` do herói conta de 0 até o valor com animação
+  suave, desativada quando o sistema pede menos movimento
+  (`prefers-reduced-motion`); a barra de progresso anima a largura na
+  troca de mês.
+- **Tipografia**: fonte Inter (auto-hospedada, funciona offline); valores
+  numéricos grandes usam dígitos tabulares.
+
 ## 7. Requisitos não funcionais
 
 - **PWA**: instalável, com manifest e service worker. O botão **"Instalar
@@ -837,6 +854,11 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   renderiza e o caminho é o menu do navegador; instalado (standalone), o botão
   some.
 - **Responsivo**: prioridade para tablet (paisagem) e desktop.
+- **Aparência (tema claro/escuro)**: a família escolhe **Sistema, Claro ou
+  Escuro** em `/configuracoes`; o padrão é seguir o sistema. A preferência é
+  persistida no dispositivo (`localStorage`) e aplicada antes do primeiro
+  paint (sem flash de tema errado). Com "Sistema", o app acompanha a troca de
+  tema do sistema operacional.
 - **Valores monetários em R$ no dashboard** (história #224 supersede o "apenas
   %" anterior); o percentual continua sendo o protagonista.
 - **Privacidade**: por padrão sem envio para terceiros; tudo no PostgreSQL

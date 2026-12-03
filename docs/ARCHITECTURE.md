@@ -11,10 +11,10 @@
 ┌───────────────▼─────────────────────────────────────────┐
 │  Next.js 15 (server)                                     │
 │  ├─ middleware.ts      → protege rotas                    │
-│  ├─ app/api/**         → rotas HTTP (auth, finance)       │
+│  ├─ app/api/**         → rotas HTTP (auth, finanças, IA)  │
 │  ├─ lib/session.ts     → assinatura/validação do cookie   │
 │  ├─ lib/auth.ts        → valida credenciais (env)         │
-│  ├─ lib/finance.ts     → lógica pura do dashboard         │
+│  ├─ lib/*              → lógica pura do domínio           │
 │  └─ lib/db.ts          → PrismaClient (singleton)         │
 └───────────────┬─────────────────────────────────────────┘
                 │ Prisma
@@ -35,40 +35,66 @@
 | Cookie de sessão assinado com `jose` | Simples, stateless, funciona no edge (middleware). |
 | Autenticação por env (`FINFAM_USER`/`FINFAM_PASS`) | Requisito explícito; um único login familiar. |
 | PWA manual (manifest + SW) | Evita dependência extra e incompatibilidades de versão. |
+| Tokens de status + primitivos em `src/components/ui` + Inter via `next/font` | Consistência visual sem biblioteca de UI; fonte self-hosted funciona offline. |
+| Tema claro/escuro por classe `dark` (script de bootstrap sem flash) | Preferência da família (Sistema/Claro/Escuro) persistida no dispositivo; tokens únicos servem aos dois temas. |
 
 ## Estrutura de pastas
 
 ```
 .
-├── docs/                       # especificação e arquitetura
+├── docs/                       # especificação, arquitetura e análises
 ├── prisma/
 │   ├── schema.prisma           # modelo de dados
-│   └── seed.ts                 # dados de exemplo
+│   ├── migrations/             # migrations versionadas
+│   ├── seed.ts                 # dados de exemplo (npm run db:seed)
+│   └── snapshots.ts            # snapshots de apoio (npm run db:snapshots)
 ├── public/
 │   ├── manifest.webmanifest    # PWA
 │   ├── sw.js                   # service worker
-│   └── icons/                  # ícones
+│   └── icons/                  # ícones (scripts/generate-icons.mjs)
+├── scripts/                    # utilitários (generate-icons, acceptance-env)
 ├── src/
+│   ├── middleware.ts           # proteção de rotas (edge)
 │   ├── app/
 │   │   ├── layout.tsx          # shell HTML
 │   │   ├── globals.css         # Tailwind
-│   │   ├── page.tsx            # dashboard (protegido)
 │   │   ├── login/page.tsx      # tela de login
+│   │   ├── offline/page.tsx    # fallback offline do PWA
+│   │   ├── (app)/              # área autenticada (route group; layout com AppShell)
+│   │   │   ├── page.tsx        # dashboard
+│   │   │   ├── gastos/         # saídas variáveis
+│   │   │   ├── entradas/       # rendas
+│   │   │   ├── cartoes/        # cartões e faturas
+│   │   │   ├── compras/        # lista de compras
+│   │   │   ├── historico/      # snapshots e comparação de meses
+│   │   │   ├── configuracoes/  # settings da família
+│   │   │   └── ajuda/          # glossário e termos
 │   │   └── api/
-│   │       ├── auth/login/route.ts
-│   │       └── auth/logout/route.ts
-│   ├── components/             # componentes de UI
-│   ├── lib/
-│   │   ├── auth.ts             # credenciais + sessão (server)
-│   │   ├── session.ts          # jose (edge-safe)
-│   │   ├── db.ts               # PrismaClient
-│   │   └── finance.ts          # cálculo do dashboard
-│   └── middleware.ts           # proteção de rotas
+│   │       ├── auth/{login,logout}/
+│   │       ├── ai/{period-analysis,month-review,purchase-simulator}/
+│   │       ├── incomes/  variable-incomes/  fixed-expenses/  variable-expenses/
+│   │       ├── credit-cards/  card-purchases/  card-invoices/
+│   │       └── reserve/  settings/  shopping-items/  export/
+│   ├── components/
+│   │   ├── ui/                 # primitivos de design (Card, Badge, Button, FeedbackBanner)
+│   │   └── *.tsx               # componentes de UI (cada um com *.test.ts de render)
+│   ├── lib/                    # regras de negócio puras; módulo novo = *.test.ts ao lado
+│   │   ├── db.ts  env.ts  theme.ts  time.ts        # infra comum (fuso, env, tema)
+│   │   ├── auth.ts  session.ts                     # sessão (server e edge-safe)
+│   │   ├── finance.ts  cycle.ts  dashboard*.ts …   # cálculos de dashboard/ciclo
+│   │   ├── period-analysis*.ts  snapshot*.ts …     # diagnóstico de período e histórico
+│   │   ├── count-up.ts         # easing da animação de contagem (puro, testado)
+│   │   ├── ai/                 # DeepSeek: fact sheets anônimos + validação Zod
+│   │   └── shopping/           # fonte de preço da lista de compras
+│   └── test/
+│       └── integration.ts      # requireTestDatabase() + resetDatabase() das suítes de integração
 ├── .env.example
 ├── next.config.ts
 ├── package.json
 ├── tsconfig.json
-└── vitest.config.ts
+├── eslint.config.mjs
+├── vitest.config.ts            # suíte unitária
+└── vitest.integration.config.ts # suíte de integração (PostgreSQL de teste)
 ```
 
 ## Fluxo de autenticação
@@ -93,7 +119,7 @@ Implementada em `src/lib/finance.ts` como funções puras:
 - `compareWithHistory(current, previous[])` → mensagem comparativa; sem
   histórico suficiente (menos de 2 meses válidos): "Ainda não há histórico
   suficiente.". A filtragem de meses inválidos é de quem monta a lista
-  (`comparableMonths`, `src/lib/family-insights.ts`).
+  (`src/lib/dashboard.ts` filtra os snapshots com `hasComparisonData`).
 
 Entrada resumida (`FinanceInput`): renda, saídas fixas, gastos avulsos, faturas
 e data de referência. O percentual nunca é persistido; é sempre calculado.
@@ -136,25 +162,74 @@ carrega o ciclo corrente, monta o **fact sheet anônimo**
 narrativa determinística local (`source: "local"`). Nomes de estabelecimentos,
 descrições, contas fixas e metas nunca entram no prompt.
 
+## Sistema de design (UI)
+
+- **Temas**: base **clara** com tokens do Tailwind v4; tema escuro via classe
+  `dark` no `<html>`, aplicada antes do primeiro paint por
+  `THEME_BOOTSTRAP_SCRIPT` (`src/lib/theme.ts`, funções puras + script). O
+  seletor **Sistema/Claro/Escuro** é o `ThemeToggle` (persistido em
+  `localStorage`, `THEME_STORAGE_KEY`), exibido em `/configuracoes`; com
+  "Sistema", acompanha o media query do SO. O sufixo `dark:` do Tailwind
+  funciona por classe (`@custom-variant dark`). `color-scheme` e o
+  `themeColor` do viewport são declarados para os dois temas.
+- **Tokens de status**: `ok/atenção/crítico/info` declarados no `@theme`
+  (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
+  `text-status-*` (funciona nos dois temas); painéis escuros legados
+  (`bg-*-950`) são consistentes nos dois temas e migram para tokens aos
+  poucos.
+- **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
+  `Badge` (tons de status), `Button` (primary/secondary/ghost, `type` sempre
+  informado) e `FeedbackBanner` (erro = `role="alert"` + `aria-live="assertive"`;
+  ok/info = `role="status"` + `aria-live="polite"`). Componentes novos preferem
+  os primitivos a classes soltas; `FeedbackBanner` já substitui os blocos de
+  feedback ad hoc em `AppShell`, `GastosManager`, `ExtraIncomesManager` e
+  `ShoppingItemsManager`.
+- **Tipografia**: Inter variable via `next/font` (self-hosted, funciona
+  offline), exposta como `--font-sans` no `<html>` e usada pelo body;
+  números grandes mantêm `tabular-nums`.
+- **Microinterações**: o `%` do herói usa `CountUp` (cliente; animação rAF com
+  `countUpProgress`, função pura testada; o SSR renderiza o valor final e a
+  animação respeita `prefers-reduced-motion`); a barra de progresso anima a
+  largura via CSS com `motion-reduce:transition-none`.
+- **Navegação mobile**: barra inferior fixa com os 4 atalhos de `MOBILE_TABS`
+  (`src/lib/navigation.ts`) + botão "Mais" que abre o menu completo em tela
+  cheia (`#app-menu`). `AppShell` centra o conteúdo em `max-w-6xl` e reserva
+  `pb-28` para a barra.
+
 ## Banco de dados
 
 - Migrations versionadas com Prisma (`prisma/migrations`).
 - Scripts: `npm run db:migrate` (dev), `npm run db:deploy` (prod),
-  `npm run db:seed`.
+  `npm run db:seed` (dados de exemplo), `npm run db:snapshots` (snapshots de
+  apoio) e `npm run db:studio`.
 - `DATABASE_URL` obrigatória no `.env`.
 
 ## Testes
 
-- **Vitest** para a lógica pura (`src/lib/finance.test.ts`).
-- Testes de integração (API + banco) ficam para fases seguintes; usar um banco
-  PostgreSQL de teste via `DATABASE_URL`, nunca SQLite para dados reais.
+- Suíte unitária (**Vitest**, `vitest.config.ts`): funções puras, rotas de API
+  com Prisma mockado e componentes com `renderToStaticMarkup`. O mapa completo
+  ("onde cada teste mora") está em `AGENTS.md`.
+- Suíte de integração (`vitest.integration.config.ts`): roda contra PostgreSQL
+  de teste real via `TEST_DATABASE_URL`, com os helpers de
+  `src/test/integration.ts` (`requireTestDatabase()`/`resetDatabase()`).
+  `*.integration.test.ts` não entra no `npm test`.
+- Proibições: snapshot testing e `new Date()`/`Date.now()` reais (injete
+  `now`/`referenceDate`).
 
 ## Build e execução
 
 ```bash
 npm install
-npm run typecheck
-npm test
-npm run build
-npm run start
+npm run dev          # desenvolvimento
+npm run typecheck    # tsc --noEmit
+npm run lint         # eslint .
+npm test             # unitários (não inclui *.integration.test.ts)
+npm run build        # next build
+npm run start        # produção
+```
+
+Integração (PostgreSQL de teste):
+
+```bash
+TEST_DATABASE_URL="postgresql://user:pass@host:5432/finfam_test" npm run test:integration
 ```

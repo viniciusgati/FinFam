@@ -1,31 +1,67 @@
 @import "tailwindcss";
 
 /*
- * Tema dark fixo do FinFam (sem seletor/toggle). A paleta é exposta como
- * tokens do Tailwind v4 (`--color-*`) para gerar utilitários semânticos como
- * `bg-surface`, `text-foreground` e `border-border`. O verde esmeralda segue
- * como cor de destaque; as cores semânticas de status são mantidas nos
- * componentes com variantes escuras.
+ * Tema do FinFam: claro por padrão, escuro via classe `dark` no `<html>`.
+ * O script de bootstrap (`THEME_BOOTSTRAP_SCRIPT`, aplicado em `layout.tsx`)
+ * define a classe antes do primeiro paint, a partir da preferência
+ * persistida ou do sistema — sem flash. Os utilitários do Tailwind v4 leem
+ * `var(--color-*)`, então sobrescrever os tokens no `.dark` troca o tema
+ * inteiro. `@custom-variant dark` liga o sufixo `dark:` à classe, não ao
+ * media query do sistema.
  */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Superfícies */
+  /* Superfícies (base clara) */
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f1f5f9;
+  --color-surface-strong: #e2e8f0;
+
+  /* Bordas */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Textos */
+  --color-foreground: #0f172a;
+  --color-foreground-muted: #334155;
+  --color-subtle: #64748b;
+
+  /* Status semânticos (variantes de alto contraste no claro) */
+  --color-status-ok: #059669;
+  --color-status-warn: #b45309;
+  --color-status-danger: #dc2626;
+  --color-status-info: #2563eb;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/*
+ * Tema escuro: mesmos nomes de token com os valores da paleta slate escura
+ * (a identidade original do app). O verde esmeralda segue como destaque; os
+ * painéis escuros de status (`bg-*-950`) são consistentes nos dois temas.
+ */
+.dark {
+  color-scheme: dark;
+
   --color-canvas: #020617;
   --color-surface: #0f172a;
   --color-surface-raised: #1e293b;
   --color-surface-strong: #334155;
 
-  /* Bordas */
   --color-border: #1e293b;
   --color-border-strong: #334155;
 
-  /* Textos */
   --color-foreground: #f1f5f9;
   --color-foreground-muted: #cbd5e1;
   --color-subtle: #94a3b8;
-}
 
-:root {
-  color-scheme: dark;
+  --color-status-ok: #34d399;
+  --color-status-warn: #fbbf24;
+  --color-status-danger: #f87171;
+  --color-status-info: #60a5fa;
 }
 
 /* O anel de foco tem offset na cor do canvas para não abrir um halo claro. */
@@ -45,6 +81,7 @@ body {
   background-color: var(--color-canvas);
   color: var(--color-foreground);
   font-family:
+    var(--font-sans),
     system-ui,
     -apple-system,
     "Segoe UI",

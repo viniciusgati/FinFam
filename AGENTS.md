@@ -3,6 +3,23 @@
 App de finanças da família: Next.js 15 (App Router) + Prisma/PostgreSQL + Vitest.
 Regras de negócio em `docs/SPEC.md`; arquitetura em `docs/ARCHITECTURE.md`.
 
+## Documentação viva (atualizar sempre)
+
+`docs/SPEC.md` (o que o app faz) e `docs/ARCHITECTURE.md` (como é feito) fazem
+parte da entrega: a tarefa só está completa com os dois coerentes com o código.
+Não vale "deixo a doc para depois" — ela entra no mesmo commit/PR do código.
+
+- Rota nova em `src/app/api/**`, página nova em `src/app/**` ou módulo novo em
+  `src/lib/**` → atualize a seção "Estrutura de pastas" (e as seções afetadas)
+  em `docs/ARCHITECTURE.md`.
+- Mudança de regra de negócio/comportamento → atualize `docs/SPEC.md`; se mudar
+  decisão técnica (novo padrão, nova integração externa), atualize também a
+  `ARCHITECTURE.md`.
+- Mudança no `prisma/schema.prisma` → verifique as seções de banco/snapshots
+  nos dois documentos.
+- Em dúvida sobre onde documentar: comportamento visível para a família vai em
+  `SPEC.md`; como é implementado vai em `ARCHITECTURE.md`.
+
 ## Verificação obrigatória antes de commitar
 
 ```bash

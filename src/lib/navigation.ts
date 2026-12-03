@@ -15,6 +15,24 @@ export interface NavItem {
   icon: NavIconName;
 }
 
+export interface MobileTab {
+  href: string;
+  label: string;
+  icon: NavIconName;
+}
+
+/**
+ * Atalhos fixos da barra inferior no celular (o restante fica no menu "Mais").
+ * Rótulos curtos por causa do espaço da barra; os rótulos completos continuam
+ * na navegação principal (`NAV_ITEMS`).
+ */
+export const MOBILE_TABS: MobileTab[] = [
+  { href: "/", label: "Início", icon: "dashboard" },
+  { href: "/gastos", label: "Gastos", icon: "gastos" },
+  { href: "/entradas", label: "Entradas", icon: "entradas" },
+  { href: "/cartoes", label: "Cartões", icon: "cartoes" },
+];
+
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Dashboard", icon: "dashboard" },
   { href: "/entradas", label: "Entradas", icon: "entradas" },

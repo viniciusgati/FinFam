@@ -5,6 +5,7 @@ import {
 } from "@/lib/finance";
 import type { CyclePaceStatus } from "@/lib/cycle-pace";
 import { buildMonthSpendStats } from "@/lib/month-spend";
+import CountUp from "./CountUp";
 import TermHelpLink from "./TermHelpLink";
 
 /** Estatística exibida no card (view model já formatada em R$). */
@@ -113,7 +114,7 @@ export default function MonthSpendCard({
             </div>
 
             <p className="text-5xl font-black tabular-nums sm:text-7xl">
-              {percent}
+              <CountUp value={percent} />
               <span className="align-top text-2xl sm:text-4xl">%</span>
             </p>
 
@@ -131,7 +132,7 @@ export default function MonthSpendCard({
               className="relative h-3 w-full overflow-hidden rounded-full bg-current/20"
             >
               <div
-                className="h-full rounded-full bg-current/70"
+                className="h-full rounded-full bg-current/70 transition-[width] duration-500 motion-reduce:transition-none"
                 style={{ width: `${barPercent}%` }}
               />
               {/* Marcador do ciclo decorrido: a "linha do ritmo" do ciclo. */}

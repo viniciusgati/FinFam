@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import AppNav from "./AppNav";
 import InstallAppButton from "./InstallAppButton";
+import Button from "./ui/Button";
+import FeedbackBanner from "./ui/FeedbackBanner";
 
 type LogoutState = "idle" | "loading" | "error";
 
@@ -42,20 +44,25 @@ export default function AppShell({ user, children }: AppShellProps) {
               <InstallAppButton className="w-full" />
             </div>
             <p className="px-3 text-xs text-subtle">Conectado como {user}</p>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={handleLogout}
               disabled={loading}
               aria-busy={loading}
-              className="w-full rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-60"
+              className="w-full"
             >
               {logoutLabel}
-            </button>
-            <p aria-live="polite" className="min-h-5 px-1 text-xs text-red-400">
-              {logoutState === "error"
-                ? "Não foi possível sair. Tente novamente."
-                : ""}
-            </p>
+            </Button>
+            {logoutState === "error" ? (
+              <FeedbackBanner
+                tone="error"
+                className="min-h-5 px-1"
+              >
+                Não foi possível sair. Tente novamente.
+              </FeedbackBanner>
+            ) : (
+              <p aria-live="polite" className="min-h-5 px-1" />
+            )}
           </div>
         }
         railFooter={
@@ -86,7 +93,9 @@ export default function AppShell({ user, children }: AppShellProps) {
           </button>
         }
       />
-      <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 pb-28 sm:p-6 sm:pb-28 md:p-8 md:pb-8">
+        {children}
+      </main>
     </div>
   );
 }

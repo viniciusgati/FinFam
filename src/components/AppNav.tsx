@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { isActivePath, NAV_ITEMS } from "@/lib/navigation";
+import { isActivePath, MOBILE_TABS, NAV_ITEMS } from "@/lib/navigation";
 import { readNavExpanded, writeNavExpanded } from "@/lib/nav-collapse";
 import InstallAppButton from "@/components/InstallAppButton";
 import { CollapseIcon, NAV_ICONS } from "@/components/NavIcons";
-
 interface AppNavProps {
   footer?: ReactNode;
   /** Sair (botão compacto) exibido apenas no trilho colapsado (≥768px). */
@@ -16,6 +15,15 @@ interface AppNavProps {
   initialExpanded?: boolean;
 }
 
+/**
+ * Navegação do app.
+ *
+ * - Celular (<768px): barra inferior fixa com os 4 atalhos de
+ *   `MOBILE_TABS` + botão "Mais", que abre o menu completo em tela cheia
+ *   (`#app-menu`; fecha com Escape ou no botão Fechar).
+ * - Tablet/desktop (≥768px): rail lateral sticky, recolhível, com
+ *   preferência persistida (`nav-collapse`).
+ */
 export default function AppNav({
   footer,
   railFooter,
@@ -50,39 +58,82 @@ export default function AppNav({
 
   return (
     <>
+      {/* Topbar do celular: marca + instalação do PWA. O menu abre na barra
+          inferior (botão "Mais"); o aviso automático do Chrome não reaparece
+          após desinstalar, então o app oferece o diálogo explicitamente. */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
         <span className="text-lg font-bold text-foreground">FinFam</span>
-        <div className="flex items-center gap-2">
-          {/* Instalação do PWA: o aviso automático do Chrome não reaparece
-              após desinstalar, então o app oferece o diálogo explicitamente. */}
-          <InstallAppButton className="px-2.5 py-1.5" />
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="app-menu"
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <span aria-hidden="true">{open ? "✕" : "☰"}</span>
-            <span className="sr-only">{open ? "Fechar menu" : "Abrir menu"}</span>
-          </button>
-        </div>
+        <InstallAppButton className="px-2.5 py-1.5" />
       </div>
+
+      {/* Barra inferior do celular: atalhos fixos + "Mais" abre o menu completo. */}
+      <nav
+        aria-label="Atalhos"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <ul className="flex">
+          {MOBILE_TABS.map((tab) => {
+            const active = isActivePath(pathname, tab.href);
+            return (
+              <li key={tab.href} className="flex-1">
+                <Link
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
+                    active
+                      ? "text-emerald-700 dark:text-emerald-300"
+                      : "text-subtle hover:text-foreground"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center justify-center"
+                  >
+                    {NAV_ICONS[tab.icon]}
+                  </span>
+                  {tab.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li className="flex-1">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="app-menu"
+              className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium text-subtle transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+            >
+              <span aria-hidden="true">☰</span>
+              <span className="sr-only">Abrir menu</span>
+              Mais
+            </button>
+          </li>
+        </ul>
+      </nav>
 
       <nav
         id="app-menu"
         aria-label="Navegação principal"
-        className={`${open ? "flex" : "hidden"} flex-col border-b border-border bg-surface p-2 transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r ${
+        className={`${
+          open
+            ? "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-canvas p-4"
+            : "hidden"
+        } md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-border md:bg-surface md:p-2 ${
           expanded ? "md:w-64 md:p-4" : "md:w-16"
         }`}
       >
-        <span
-          className={`mb-2 hidden px-3 text-lg font-bold text-foreground ${
-            expanded ? "md:block" : ""
-          }`}
-        >
-          FinFam
-        </span>
+        <header className="flex items-center justify-between gap-4 md:mb-2 md:px-3">
+          <span className="text-lg font-bold text-foreground">FinFam</span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 md:hidden"
+          >
+            Fechar menu
+          </button>
+        </header>
 
         <button
           type="button"
@@ -115,7 +166,7 @@ export default function AppNav({
                     expanded ? "" : "md:px-0"
                   } ${
                     active
-                      ? "border-emerald-500 bg-emerald-500/15 font-bold text-emerald-200"
+                      ? "border-emerald-500 bg-emerald-500/15 font-bold text-emerald-800 dark:text-emerald-200"
                       : "border-transparent text-foreground-muted hover:bg-surface-raised hover:text-foreground"
                   } ${expanded ? "" : "md:justify-center md:px-2"}`}
                 >

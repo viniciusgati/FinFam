@@ -74,7 +74,7 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 const LINK_CLASS =
-  "font-medium text-emerald-700 underline-offset-2 transition hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+  "font-medium text-emerald-700 dark:text-emerald-300 underline-offset-2 transition hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 /**
  * Bloco "Baixar meus dados" em `/configuracoes`.
@@ -166,7 +166,7 @@ export default function ExportDataCard() {
           {linkLabel("json", "Baixar tudo (JSON)")}
         </a>
         {successMessageFor("json") ? (
-          <p role="status" className="text-sm text-emerald-700">
+          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
             {successMessageFor("json")}
           </p>
         ) : null}
@@ -190,7 +190,7 @@ export default function ExportDataCard() {
                   {linkLabel(name, EXPORT_TABLES[name].label)}
                 </a>
                 {message ? (
-                  <p role="status" className="text-emerald-700">
+                  <p role="status" className="text-emerald-700 dark:text-emerald-300">
                     {message}
                   </p>
                 ) : null}
@@ -204,7 +204,7 @@ export default function ExportDataCard() {
 
       {feedback.message && result.status !== "success" ? (
         <div role="alert" className="space-y-1 text-sm">
-          <p className="text-red-600">{feedback.message}</p>
+          <p className="text-status-danger">{feedback.message}</p>
           {feedback.loginHref ? (
             <a href={EXPORT_LOGIN_HREF} className={LINK_CLASS}>
               Entrar novamente

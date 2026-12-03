@@ -1,5 +1,7 @@
 "use client";
 
+import FeedbackBanner from "./ui/FeedbackBanner";
+
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -658,20 +660,16 @@ export default function GastosManager({
         {visibleExpensesCountText(visibleExpenses.length, expenses.length)}
       </p>
 
-      <div aria-live="assertive" role="alert" className="min-h-5">
-        {feedback?.type === "error" ? (
-          <p className="rounded-lg bg-red-950 px-3 py-2 text-sm font-medium text-red-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
-      <div aria-live="polite" role="status" className="min-h-5">
-        {feedback?.type === "success" ? (
-          <p className="rounded-lg bg-emerald-950 px-3 py-2 text-sm font-medium text-emerald-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
+      {feedback?.type === "error" ? (
+        <FeedbackBanner tone="error">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="assertive" className="min-h-5" />
+      )}
+      {feedback?.type === "success" ? (
+        <FeedbackBanner tone="ok">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="polite" className="min-h-5" />
+      )}
 
       <form
         ref={formRef}
@@ -694,7 +692,7 @@ export default function GastosManager({
               placeholder="Ex.: Mercado do mês"
             />
             {errors.description ? (
-              <span id="erro-description" className="text-xs font-normal text-red-400">
+              <span id="erro-description" className="text-xs font-normal text-status-danger">
                 {errors.description}
               </span>
             ) : null}
@@ -715,7 +713,7 @@ export default function GastosManager({
               placeholder="12,34"
             />
             {errors.amount ? (
-              <span id="erro-amount" className="text-xs font-normal text-red-400">
+              <span id="erro-amount" className="text-xs font-normal text-status-danger">
                 {errors.amount}
               </span>
             ) : null}
@@ -734,7 +732,7 @@ export default function GastosManager({
               className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
             />
             {errors.date ? (
-              <span id="erro-date" className="text-xs font-normal text-red-400">
+              <span id="erro-date" className="text-xs font-normal text-status-danger">
                 {errors.date}
               </span>
             ) : null}
@@ -826,7 +824,7 @@ export default function GastosManager({
               {monthTotalText(totalCents)}
             </p>
             {filtersActive ? (
-              <p className="font-semibold tabular-nums text-emerald-300">
+              <p className="font-semibold tabular-nums text-status-ok">
                 {filteredTotalText(
                   visibleTotalCents,
                   visibleExpenses.length,
@@ -844,7 +842,7 @@ export default function GastosManager({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="font-medium text-emerald-400 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="font-medium text-status-ok underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
                 {CLEAR_FILTERS_LABEL}
               </button>
@@ -895,9 +893,9 @@ export default function GastosManager({
                 desktopOnly: true,
                 render: (expense) =>
                   expense.paid ? (
-                    <span className="text-emerald-300">Pago</span>
+                    <span className="text-status-ok">Pago</span>
                   ) : (
-                    <span className="text-amber-300">Em aberto</span>
+                    <span className="text-status-warn">Em aberto</span>
                   ),
               },
               {
@@ -937,7 +935,7 @@ export default function GastosManager({
                       onClick={() => handleMarkPaid(expense)}
                       disabled={busy || submitting || markingId !== null}
                       aria-busy={marking}
-                      className="rounded-lg border border-emerald-700 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-950 disabled:opacity-60"
+                      className="rounded-lg border border-status-ok/40 px-2.5 py-1.5 text-xs font-medium text-status-ok transition hover:bg-status-ok/10 disabled:opacity-60"
                     >
                       {marking ? "Marcando..." : "Marcar como pago"}
                     </button>

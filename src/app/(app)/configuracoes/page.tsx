@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import ExportDataCard from "@/components/ExportDataCard";
+import Card from "@/components/ui/Card";
 import SettingsForm from "@/components/SettingsForm";
+import ThemeToggle from "@/components/ThemeToggle";
 import { cycleLengthDays, cycleWindow } from "@/lib/cycle";
 import { defaultSettings, getSettings } from "@/lib/settings";
 import { resolveTimeZone } from "@/lib/time";
@@ -34,6 +36,17 @@ export default async function ConfiguracoesPage() {
           quiser, uma meta de economia por ciclo.
         </p>
       </header>
+
+      <Card>
+        <h2 className="text-lg font-semibold text-foreground">Aparência</h2>
+        <p className="mt-1 text-sm text-foreground-muted">
+          Escolha se o app segue o tema do sistema, claro ou escuro. A
+          preferência fica salva neste dispositivo.
+        </p>
+        <div className="mt-4">
+          <ThemeToggle />
+        </div>
+      </Card>
 
       <SettingsForm
         initialCycleStartDay={settings.cycleStartDay}

@@ -58,8 +58,8 @@ describe("DailyConsumptionChart (renderização)", () => {
     expect(html.match(/class="flex-1 text-center"/g)).toHaveLength(7);
     expect(html).toContain(cell(1, "text-subtle"));
     // Hoje (dia 3) em destaque; vencimento (dia 5) em âmbar.
-    expect(html).toContain(cell(3, "font-semibold text-emerald-400"));
-    expect(html).toContain(cell(5, "text-amber-400"));
+    expect(html).toContain(cell(3, "font-semibold text-status-ok"));
+    expect(html).toContain(cell(5, "text-status-warn"));
     // Dias futuros (após elapsedDay=5) atenuados; dia 6 não é marco, então
     // some no card estreito sem tirar a célula da conta.
     expect(html).toContain(cell(6, "text-subtle opacity-50 hidden @lg:inline"));

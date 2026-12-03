@@ -38,7 +38,7 @@ export default function SavingsGoalCard({
       )}
 
       {progress.achieved ? (
-        <p className="mt-2 text-lg font-semibold text-emerald-300">
+        <p className="mt-2 text-lg font-semibold text-status-ok">
           Meta atingida!
         </p>
       ) : (

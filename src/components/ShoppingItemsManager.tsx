@@ -1,5 +1,7 @@
 "use client";
 
+import FeedbackBanner from "./ui/FeedbackBanner";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { deleteConfirmMessage } from "@/lib/delete-confirm";
@@ -402,20 +404,16 @@ export default function ShoppingItemsManager({
         </p>
       </header>
 
-      <div aria-live="assertive" role="alert" className="min-h-5">
-        {feedback?.type === "error" ? (
-          <p className="rounded-lg bg-red-950 px-3 py-2 text-sm font-medium text-red-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
-      <div aria-live="polite" role="status" className="min-h-5">
-        {feedback?.type === "success" ? (
-          <p className="rounded-lg bg-emerald-950 px-3 py-2 text-sm font-medium text-emerald-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
+      {feedback?.type === "error" ? (
+        <FeedbackBanner tone="error">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="assertive" className="min-h-5" />
+      )}
+      {feedback?.type === "success" ? (
+        <FeedbackBanner tone="ok">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="polite" className="min-h-5" />
+      )}
 
       <form
         onSubmit={handleSubmit}
@@ -442,7 +440,7 @@ export default function ShoppingItemsManager({
             {errors.name ? (
               <span
                 id="erro-shopping-name"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.name}
               </span>
@@ -472,7 +470,7 @@ export default function ShoppingItemsManager({
             {errors.kind ? (
               <span
                 id="erro-shopping-kind"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.kind}
               </span>
@@ -503,7 +501,7 @@ export default function ShoppingItemsManager({
             {errors.quantity ? (
               <span
                 id="erro-shopping-quantity"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.quantity}
               </span>
@@ -546,7 +544,7 @@ export default function ShoppingItemsManager({
             {errors.price ? (
               <span
                 id="erro-shopping-price"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.price}
               </span>
@@ -630,7 +628,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleSearchPrice(item)}
                       disabled={busy}
                       aria-busy={searching}
-                      className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-status-ok/40 px-3 py-1.5 text-sm font-medium text-status-ok transition hover:bg-status-ok/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {searching ? "Pesquisando…" : "Pesquisar preço"}
                     </button>
@@ -658,7 +656,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleDelete(item)}
                       disabled={busy}
                       aria-busy={deleting}
-                      className="rounded-lg border border-red-800 px-3 py-1.5 text-sm font-medium text-red-300 transition hover:bg-red-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-status-danger/40 px-3 py-1.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-danger focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {deleting ? "Excluindo…" : "Excluir"}
                     </button>
@@ -714,7 +712,7 @@ export default function ShoppingItemsManager({
                       {priceError ? (
                         <span
                           id={`erro-shopping-price-${item.id}`}
-                          className="text-xs font-normal text-red-400"
+                          className="text-xs font-normal text-status-danger"
                         >
                           {priceError}
                         </span>

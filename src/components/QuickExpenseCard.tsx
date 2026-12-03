@@ -288,7 +288,7 @@ export default function QuickExpenseCard({
                 ))}
               </select>
               {errors.cardId ? (
-                <span id="erro-quick-card" className="text-sm text-red-400">
+                <span id="erro-quick-card" className="text-sm text-status-danger">
                   {errors.cardId}
                 </span>
               ) : null}
@@ -308,7 +308,7 @@ export default function QuickExpenseCard({
               className={FIELD_CLASSES}
             />
             {errors.date ? (
-              <span id="erro-quick-date" className="text-sm text-red-400">
+              <span id="erro-quick-date" className="text-sm text-status-danger">
                 {errors.date}
               </span>
             ) : null}
@@ -332,7 +332,7 @@ export default function QuickExpenseCard({
             {errors.description ? (
               <span
                 id="erro-quick-description"
-                className="text-sm text-red-400"
+                className="text-sm text-status-danger"
               >
                 {errors.description}
               </span>
@@ -354,7 +354,7 @@ export default function QuickExpenseCard({
               className={FIELD_CLASSES}
             />
             {errors.amount ? (
-              <span id="erro-quick-amount" className="text-sm text-red-400">
+              <span id="erro-quick-amount" className="text-sm text-status-danger">
                 {errors.amount}
               </span>
             ) : null}
@@ -395,7 +395,7 @@ export default function QuickExpenseCard({
             role="status"
             aria-live="polite"
             className={`min-h-5 text-sm ${
-              feedback?.kind === "error" ? "text-red-400" : "text-emerald-300"
+              feedback?.kind === "error" ? "text-status-danger" : "text-status-ok"
             }`}
           >
             {feedback?.kind === "success" ? successMessage : null}

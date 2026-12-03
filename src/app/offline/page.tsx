@@ -43,7 +43,7 @@ export default function OfflinePage() {
 
         <div
           aria-live="polite"
-          className="min-h-5 text-sm font-medium text-amber-300"
+          className="min-h-5 text-sm font-medium text-status-warn"
         >
           {checking
             ? "Verificando conexão…"

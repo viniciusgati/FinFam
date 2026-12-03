@@ -1,5 +1,7 @@
 "use client";
 
+import FeedbackBanner from "./ui/FeedbackBanner";
+
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -273,7 +275,7 @@ export default function ExtraIncomesManager({
       {initialError ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-200"
+          className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
         >
           {initialError}
         </p>
@@ -308,20 +310,16 @@ export default function ExtraIncomesManager({
         </span>
       </div>
 
-      <div aria-live="assertive" role="alert" className="min-h-5">
-        {feedback?.type === "error" ? (
-          <p className="rounded-lg bg-red-950 px-3 py-2 text-sm font-medium text-red-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
-      <div aria-live="polite" role="status" className="min-h-5">
-        {feedback?.type === "success" ? (
-          <p className="rounded-lg bg-emerald-950 px-3 py-2 text-sm font-medium text-emerald-200">
-            {feedback.message}
-          </p>
-        ) : null}
-      </div>
+      {feedback?.type === "error" ? (
+        <FeedbackBanner tone="error">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="assertive" className="min-h-5" />
+      )}
+      {feedback?.type === "success" ? (
+        <FeedbackBanner tone="ok">{feedback.message}</FeedbackBanner>
+      ) : (
+        <p aria-live="polite" className="min-h-5" />
+      )}
 
       <form
         onSubmit={handleSubmit}
@@ -349,7 +347,7 @@ export default function ExtraIncomesManager({
             {errors.description ? (
               <span
                 id="erro-entrada-description"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.description}
               </span>
@@ -375,7 +373,7 @@ export default function ExtraIncomesManager({
             {errors.amount ? (
               <span
                 id="erro-entrada-amount"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.amount}
               </span>
@@ -397,7 +395,7 @@ export default function ExtraIncomesManager({
             {errors.date ? (
               <span
                 id="erro-entrada-date"
-                className="text-xs font-normal text-red-400"
+                className="text-xs font-normal text-status-danger"
               >
                 {errors.date}
               </span>

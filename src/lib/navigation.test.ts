@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_ICONS } from "@/components/NavIcons";
-import { isActivePath, NAV_ITEMS } from "./navigation";
+import { isActivePath, MOBILE_TABS, NAV_ITEMS } from "./navigation";
 
 describe("NAV_ITEMS", () => {
   it("lista exatamente as 9 rotas na ordem esperada", () => {
@@ -77,6 +77,38 @@ describe("NAV_ITEMS", () => {
       expect(Object.keys(NAV_ICONS)).toContain(item.icon);
       expect(NAV_ICONS[item.icon]).toBeDefined();
     }
+  });
+});
+
+describe("MOBILE_TABS (barra inferior do celular)", () => {
+  it("tem exatamente 4 atalhos, começando pela raiz, sem repetição", () => {
+    expect(MOBILE_TABS).toHaveLength(4);
+    expect(MOBILE_TABS[0]?.href).toBe("/");
+    expect(new Set(MOBILE_TABS.map((tab) => tab.href)).size).toBe(
+      MOBILE_TABS.length,
+    );
+  });
+
+  it("todo atalho existe na navegação principal com o mesmo ícone", () => {
+    for (const tab of MOBILE_TABS) {
+      expect(
+        NAV_ITEMS.some(
+          (item) => item.href === tab.href && item.icon === tab.icon,
+        ),
+      ).toBe(true);
+      expect(Object.keys(NAV_ICONS)).toContain(tab.icon);
+    }
+  });
+
+  it("rótulos são curtos o bastante para a barra inferior", () => {
+    for (const tab of MOBILE_TABS) {
+      expect(tab.label.length).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("atalhos resolvem a rota ativa com isActivePath", () => {
+    expect(isActivePath("/gastos", MOBILE_TABS[1]?.href ?? "")).toBe(true);
+    expect(isActivePath("/compras", MOBILE_TABS[3]?.href ?? "")).toBe(false);
   });
 });
 

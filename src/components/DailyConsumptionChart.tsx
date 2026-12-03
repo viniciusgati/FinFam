@@ -105,9 +105,9 @@ export default function DailyConsumptionChart(props: ConsumptionChartInput) {
               const future = props.elapsedDay > 0 && day.day > props.elapsedDay;
               const classes = [
                 highlight
-                  ? "font-semibold text-emerald-400"
+                  ? "font-semibold text-status-ok"
                   : day.obligationCents > 0
-                    ? "text-amber-400"
+                    ? "text-status-warn"
                     : "text-subtle",
               ];
               if (future) classes.push("opacity-50");

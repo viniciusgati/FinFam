@@ -265,7 +265,7 @@ export function RowValue({
   return (
     <span
       className={`font-semibold tabular-nums text-[13px] sm:text-sm ${
-        tone === "positive" ? "text-emerald-300" : "text-foreground"
+        tone === "positive" ? "text-status-ok" : "text-foreground"
       }`}
     >
       {children}

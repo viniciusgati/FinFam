@@ -1112,8 +1112,8 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 disabled={disabled}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-60 ${
                   selectedCard.active
-                    ? "border border-red-800 text-red-300 hover:bg-red-950"
-                    : "border border-emerald-800 text-emerald-300 hover:bg-emerald-950"
+                    ? "border border-status-danger/40 text-status-danger hover:bg-status-danger/10"
+                    : "border border-status-ok/40 text-status-ok hover:bg-status-ok/10"
                 }`}
               >
                 {busyId === selectedCard.id
@@ -1271,7 +1271,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {adjustmentFieldError && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {adjustmentFieldError}
                     </span>
                   )}
@@ -1306,7 +1306,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   compra cancelada).
                 </span>
                 {adjustmentObservacaoError && (
-                  <span className="text-sm text-red-400">
+                  <span className="text-sm text-status-danger">
                     {adjustmentObservacaoError}
                   </span>
                 )}
@@ -1404,7 +1404,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     ))}
                   </select>
                   {purchaseErrors.cardId && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.cardId}
                     </span>
                   )}
@@ -1429,7 +1429,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {purchaseErrors.description && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.description}
                     </span>
                   )}
@@ -1457,7 +1457,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {purchaseErrors.amount && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.amount}
                     </span>
                   )}
@@ -1481,7 +1481,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {purchaseErrors.purchaseDate && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.purchaseDate}
                     </span>
                   )}
@@ -1510,7 +1510,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {purchaseErrors.installmentNumber && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.installmentNumber}
                     </span>
                   )}
@@ -1537,7 +1537,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     }`}
                   />
                   {purchaseErrors.installmentsTotal && (
-                    <span className="text-sm text-red-400">
+                    <span className="text-sm text-status-danger">
                       {purchaseErrors.installmentsTotal}
                     </span>
                   )}
@@ -1719,7 +1719,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 }`}
               />
               {cardErrors.name && (
-                <span className="text-sm text-red-400">{cardErrors.name}</span>
+                <span className="text-sm text-status-danger">{cardErrors.name}</span>
               )}
             </label>
 
@@ -1741,7 +1741,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 }`}
               />
               {cardErrors.limit && (
-                <span className="text-sm text-red-400">{cardErrors.limit}</span>
+                <span className="text-sm text-status-danger">{cardErrors.limit}</span>
               )}
             </label>
           </div>
@@ -1767,7 +1767,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 }`}
               />
               {cardErrors.closingDay && (
-                <span className="text-sm text-red-400">
+                <span className="text-sm text-status-danger">
                   {cardErrors.closingDay}
                 </span>
               )}
@@ -1791,7 +1791,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 }`}
               />
               {cardErrors.dueDay && (
-                <span className="text-sm text-red-400">
+                <span className="text-sm text-status-danger">
                   {cardErrors.dueDay}
                 </span>
               )}

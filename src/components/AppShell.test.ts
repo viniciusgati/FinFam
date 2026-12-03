@@ -22,11 +22,21 @@ function render(): string {
 }
 
 describe("AppShell (markup estático)", () => {
-  it("layout horizontal a partir de md e main com padding total", () => {
+  it("layout horizontal a partir de md, main centrado com limite e respiro da tab bar", () => {
     const html = render();
 
     expect(html).toContain("md:flex-row");
     expect(html).not.toContain("lg:flex-row");
-    expect(html).toContain("p-4 sm:p-6 md:p-8");
+    expect(html).toContain("max-w-6xl");
+    expect(html).toContain("pb-28");
+    expect(html).toContain("md:pb-8");
+  });
+
+  it("logout usa o botão padrão e reserva a linha de feedback (idle sem alerta)", () => {
+    const html = render();
+
+    expect(html).toContain(">Sair<");
+    expect(html).toContain('aria-live="polite"');
+    expect(html).not.toContain('role="alert"');
   });
 });

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { MOBILE_TABS, NAV_ITEMS } from "@/lib/navigation";
 import AppNav from "./AppNav";
 
 vi.mock("next/navigation", () => ({
@@ -21,6 +21,15 @@ function linkSlice(html: string, href: string): string {
   return html.slice(start, end + "</a>".length);
 }
 
+/** Link da rail lateral (≥768px): última ocorrência do href no documento. */
+function railLinkSlice(html: string, href: string): string {
+  const hrefIndex = html.lastIndexOf(`href="${href}"`);
+  expect(hrefIndex).toBeGreaterThanOrEqual(0);
+  const start = html.lastIndexOf("<a", hrefIndex);
+  const end = html.indexOf("</a>", hrefIndex);
+  return html.slice(start, end + "</a>".length);
+}
+
 function buttonSlice(html: string, marker: string): string {
   const markerIndex = html.indexOf(marker);
   expect(markerIndex).toBeGreaterThanOrEqual(0);
@@ -30,14 +39,40 @@ function buttonSlice(html: string, marker: string): string {
 }
 
 describe("AppNav (markup estático)", () => {
-  it("mantém a topbar mobile com hamburger, aria-expanded e aria-controls", () => {
+  it("barra inferior mobile: atalhos com ícone e rótulo curto + botão Mais", () => {
     const html = render();
 
+    expect(html).toContain('aria-label="Atalhos"');
     expect(html).toContain("md:hidden");
     expect(html).toContain("☰");
     expect(html).toContain("Abrir menu");
     expect(html).toContain('aria-controls="app-menu"');
     expect(html).not.toContain('aria-pressed="true"');
+
+    for (const tab of MOBILE_TABS) {
+      const link = linkSlice(html, tab.href);
+      expect(link).toContain(`>${tab.label}</a>`);
+      expect(link).toContain("<svg");
+    }
+  });
+
+  it("aba ativa da barra inferior ganha aria-current e destaque esmeralda", () => {
+    const html = render();
+    const tab = linkSlice(html, "/gastos");
+
+    expect(tab).toContain('aria-current="page"');
+    expect(tab).toContain("dark:text-emerald-300");
+
+    const inactive = linkSlice(html, "/");
+    expect(inactive).not.toContain('aria-current="page"');
+  });
+
+  it("botão Mais: aria-expanded=false fechado; menu completo tem Fechar menu", () => {
+    const html = render();
+    const button = buttonSlice(html, "Abrir menu");
+
+    expect(button).toContain('aria-expanded="false"');
+    expect(html).toContain("Fechar menu");
   });
 
   it("menu expandido (padrão): md:w-64, ícone + rótulo visíveis nos 9 itens", () => {
@@ -47,12 +82,12 @@ describe("AppNav (markup estático)", () => {
     expect(html).toContain("md:sticky");
     expect(html).toContain("md:p-4");
     for (const item of NAV_ITEMS) {
-      const link = linkSlice(html, item.href);
+      const link = railLinkSlice(html, item.href);
       expect(link).toContain(`title="${item.label}"`);
       expect(link).toContain(`>${item.label}</span>`);
       expect(link).not.toContain("md:sr-only");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(10); // 9 itens + colapsar
+    expect((html.match(/<svg/g) ?? []).length).toBe(14); // 9 itens + colapsar + 4 abas
   });
 
   it("menu colapsado: md:w-16, rótulos só em md:sr-only com title, ícone visível", () => {
@@ -61,24 +96,24 @@ describe("AppNav (markup estático)", () => {
     expect(html).toContain("md:w-16");
     expect(html).not.toContain("md:w-64");
     for (const item of NAV_ITEMS) {
-      const link = linkSlice(html, item.href);
+      const link = railLinkSlice(html, item.href);
       expect(link).toContain(`title="${item.label}"`);
       expect(link).toContain(`md:sr-only">${item.label}</span>`);
       expect(link).toContain("<svg");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(10); // 9 itens + expandir
+    expect((html.match(/<svg/g) ?? []).length).toBe(14); // 9 itens + expandir + 4 abas
   });
 
   it("rota ativa mantém borda esmeralda, fundo e aria-current também colapsada", () => {
     const html = render({ initialExpanded: false });
-    const active = linkSlice(html, "/gastos");
+    const active = railLinkSlice(html, "/gastos");
 
     expect(active).toContain('aria-current="page"');
     expect(active).toContain("border-emerald-500");
     expect(active).toContain("bg-emerald-500/15");
     expect(active).toContain('title="Gastos avulsos"');
 
-    const inactive = linkSlice(html, "/");
+    const inactive = railLinkSlice(html, "/");
     expect(inactive).not.toContain('aria-current="page"');
     expect(inactive).toContain('title="Dashboard"');
   });

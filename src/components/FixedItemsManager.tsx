@@ -332,7 +332,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             }}
             notes={(item) =>
               endingSoonLabels[item.id] ? (
-                <p className="text-xs font-medium text-amber-300">
+                <p className="text-xs font-medium text-status-warn">
                   {endingSoonLabels[item.id]}
                 </p>
               ) : undefined
@@ -435,7 +435,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
               }`}
             />
             {fieldErrors.name && (
-              <span className="text-sm text-red-400">{fieldErrors.name}</span>
+              <span className="text-sm text-status-danger">{fieldErrors.name}</span>
             )}
           </label>
 
@@ -458,7 +458,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.amount && (
-                <span className="text-sm text-red-400">{fieldErrors.amount}</span>
+                <span className="text-sm text-status-danger">{fieldErrors.amount}</span>
               )}
             </label>
 
@@ -480,7 +480,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.day && (
-                <span className="text-sm text-red-400">{fieldErrors.day}</span>
+                <span className="text-sm text-status-danger">{fieldErrors.day}</span>
               )}
             </label>
           </div>
@@ -522,7 +522,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.startMonth && (
-                <span className="text-sm text-red-400">
+                <span className="text-sm text-status-danger">
                   {fieldErrors.startMonth}
                 </span>
               )}
@@ -545,7 +545,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.endMonth && (
-                <span className="text-sm text-red-400">{fieldErrors.endMonth}</span>
+                <span className="text-sm text-status-danger">{fieldErrors.endMonth}</span>
               )}
             </label>
           </div>

@@ -186,8 +186,11 @@ describe("ShoppingItemsManager (markup estático)", () => {
       expect(source).toContain(text);
     }
     expect(source).toContain("aria-busy={");
-    expect(source).toContain('role="alert"');
-    expect(source).toContain('role="status"');
+    // Feedback único: erro=alert, sucesso/status no FeedbackBanner.
+    expect(source).toContain('<FeedbackBanner tone="error"');
+    expect(source).toContain('<FeedbackBanner tone="ok"');
+    expect(source).toContain('aria-live="assertive"');
+    expect(source).toContain('aria-live="polite"');
     expect(source).toContain("deleteConfirmMessage(item.name)");
   });
 });
