@@ -48,6 +48,13 @@ export default function AppNav({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
+  // Escolher um item fecha o menu: o clique navega e o menu completo do
+  // celular não pode cobrir a nova página. Vale para qualquer mudança de
+  // rota enquanto ele está aberto (inclui voltar/avançar do navegador).
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   function toggleExpanded() {
     const next = !expanded;
     setExpanded(next);
@@ -162,6 +169,7 @@ export default function AppNav({
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   title={item.label}
                   className={`flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${

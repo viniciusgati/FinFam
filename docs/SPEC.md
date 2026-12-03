@@ -831,8 +831,10 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
 
 - **Celular (<768px)**: barra inferior fixa com os atalhos **Início, Gastos,
   Entradas e Cartões** + botão **"Mais"**, que abre o menu completo em tela
-  cheia (todas as rotas + "Sair"); fecha com Escape ou "Fechar menu". O
-  conteúdo principal reserva espaço para a barra não sobrepor nada.
+  cheia (todas as rotas + "Sair"); fecha ao **escolher um item** (o clique
+  navega e o menu sai da frente), com **Escape** ou no botão **"Fechar
+  menu"**. O conteúdo principal reserva espaço para a barra não sobrepor
+  nada.
 - **Tablet/desktop (≥768px)**: menu lateral recolhível; a preferência
   (recolhido/expandido) é lembrada entre sessões.
 - **Feedback visual**: mensagens de erro/sucesso usam o banner único — erro é

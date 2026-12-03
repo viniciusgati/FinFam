@@ -154,4 +154,17 @@ describe("AppNav (markup estático)", () => {
     expect(source).toContain('document.addEventListener("keydown"');
     expect(source).toContain("setOpen(false)");
   });
+
+  it("escolher um item fecha o menu completo do celular (menu não fechava sozinho)", () => {
+    const source = readFileSync(
+      new URL("./AppNav.tsx", import.meta.url),
+      "utf8",
+    );
+
+    // Cada link do menu fecha o overlay no clique: sem isso a nova página
+    // ficava coberta pelo menu, obrigando a usar o botão "Fechar menu".
+    expect(source).toContain('onClick={() => setOpen(false)}');
+    // Qualquer troca de rota com o menu aberto também fecha (voltar/avançar).
+    expect(source).toContain("setOpen(false);\n  }, [pathname]);");
+  });
 });
