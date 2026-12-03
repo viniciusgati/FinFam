@@ -89,7 +89,7 @@ describe("AppNav (markup estático)", () => {
       expect(link).toContain(`>${item.label}</span>`);
       expect(link).not.toContain("md:sr-only");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(15); // 9 itens + colapsar + 4 abas + Mais
+    expect((html.match(/<svg/g) ?? []).length).toBe(17); // 9 itens + colapsar + 4 abas + Mais + 2 marcas
   });
 
   it("menu colapsado: md:w-16, rótulos só em md:sr-only com title, ícone visível", () => {
@@ -103,7 +103,7 @@ describe("AppNav (markup estático)", () => {
       expect(link).toContain(`md:sr-only">${item.label}</span>`);
       expect(link).toContain("<svg");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(15); // 9 itens + expandir + 4 abas + Mais
+    expect((html.match(/<svg/g) ?? []).length).toBe(17); // 9 itens + expandir + 4 abas + Mais + 2 marcas
   });
 
   it("rota ativa mantém borda esmeralda, fundo e aria-current também colapsada", () => {

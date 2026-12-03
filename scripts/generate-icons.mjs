@@ -16,7 +16,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const iconsDir = path.join(rootDir, "public", "icons");
 const sourcePath = path.join(iconsDir, "icon.svg");
 
-const THEME_COLOR = { r: 22, g: 163, b: 74, alpha: 1 };
+const THEME_COLOR = { r: 79, g: 70, b: 229, alpha: 1 };
 const SAFE_ZONE_RATIO = 0.1;
 
 const svg = await readFile(sourcePath);

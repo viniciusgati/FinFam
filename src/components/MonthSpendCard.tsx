@@ -16,6 +16,72 @@ export interface MonthSpendCardStat {
   detail: string | null;
 }
 
+/**
+ * Percentuais cronológicos (mais antigo → mais novo, último = atual) para o
+ * sparkline de tendência. Só aparece com ao menos 2 pontos; decorativo
+ * (`aria-hidden`) — o feedback comparativo do rodapé carrega o significado.
+ */
+export interface TrendSparklineProps {
+  values: number[];
+}
+
+const SPARK_WIDTH = 120;
+const SPARK_HEIGHT = 32;
+
+function sparklinePoints(values: number[]): string {
+  if (values.length < 2) return "";
+  const max = Math.max(100, ...values);
+  const step = SPARK_WIDTH / (values.length - 1);
+  return values
+    .map((value, index) => {
+      const x = index * step;
+      const y = SPARK_HEIGHT - (Math.min(value, max) / max) * SPARK_HEIGHT;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+function sparklineLastY(values: number[]): number {
+  const max = Math.max(100, ...values);
+  const last = values[values.length - 1] ?? 0;
+  return SPARK_HEIGHT - (Math.min(last, max) / max) * SPARK_HEIGHT;
+}
+
+function TrendSparkline({ values }: TrendSparklineProps) {
+  if (values.length < 2) return null;
+  const points = sparklinePoints(values);
+  return (
+    <div
+      aria-hidden="true"
+      className="flex items-center gap-2 self-center lg:self-start"
+    >
+      <svg
+        viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
+        className="h-8 w-28 opacity-70"
+      >
+        <polyline
+          points={points}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        <circle
+          cx={SPARK_WIDTH}
+          cy={sparklineLastY(values)}
+          r="2.6"
+          fill="currentColor"
+        />
+      </svg>
+      <span className="text-[10px] font-semibold uppercase tracking-widest opacity-70">
+        Tendência
+      </span>
+    </div>
+  );
+}
+
 export interface MonthSpendCardProps {
   backgroundColor: string;
   percent: number;
@@ -45,6 +111,11 @@ export interface MonthSpendCardProps {
    * instrumento do "agora").
    */
   pace?: CyclePaceStatus;
+  /**
+   * Tendência dos percentuais (mais antigo → mais novo, último = atual) para
+   * o sparkline do herói. Ausente/vazio não renderiza nada.
+   */
+  trend?: number[];
   className?: string;
 }
 
@@ -72,6 +143,7 @@ export default function MonthSpendCard({
   ariaValueText,
   statusNote,
   pace,
+  trend,
   className = "",
 }: MonthSpendCardProps) {
   const stats =
@@ -126,7 +198,7 @@ export default function MonthSpendCard({
               aria-valuemax={100}
               aria-valuenow={barPercent}
               aria-valuetext={valueText}
-              className="relative h-3 w-full overflow-hidden rounded-full bg-current/20"
+              className="relative h-3.5 w-full overflow-hidden rounded-full bg-current/20"
             >
               <div
                 className="h-full rounded-full bg-current/70 transition-[width] duration-500 motion-reduce:transition-none"
@@ -136,7 +208,7 @@ export default function MonthSpendCard({
               {pace ? (
                 <div
                   aria-hidden
-                  className="absolute top-0 h-full w-0.5 bg-white"
+                  className="absolute top-0 h-full w-1 rounded-full bg-white"
                   style={{ left: `${pace.elapsedPercent}%` }}
                 />
               ) : null}
@@ -167,6 +239,8 @@ export default function MonthSpendCard({
                 {projectionRiskLabel(projectedPercent)}
               </p>
             )}
+
+            {trend !== undefined && <TrendSparkline values={trend} />}
           </div>
 
           <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-3">

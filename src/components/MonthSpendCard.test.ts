@@ -279,3 +279,38 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     expect(html).not.toContain("Acima do ritmo do ciclo.");
   });
 });
+
+describe("MonthSpendCard (tendência do herói)", () => {
+  it("sem trend não renderiza o sparkline", () => {
+    const html = render();
+
+    expect(html).not.toContain("<polyline");
+    expect(html).not.toContain("Tendência");
+  });
+
+  it("com trend renderiza o sparkline decorativo com o ponto do ciclo atual", () => {
+    const html = render({ trend: [40, 55, 60, 42] });
+
+    expect(html).toContain("<polyline");
+    expect(html).toContain("Tendência");
+    expect(html).toContain("points=");
+    expect(html).toContain("<circle");
+    // Decorativo: o significado fica no feedback comparativo do rodapé.
+    expect(html).toContain('aria-hidden="true"');
+  });
+
+  it("não desenha com menos de 2 pontos (sem divisão por zero)", () => {
+    const html = render({ trend: [42] });
+
+    expect(html).not.toContain("<polyline");
+    expect(html).not.toContain("Tendência");
+  });
+
+  it("aceita estouros acima de 100% normalizando a escala", () => {
+    const html = render({ trend: [60, 90, 120] });
+
+    expect(html).toContain("<polyline");
+    // Escala normaliza pelo máximo (≥100): o último ponto (120) não "fura".
+    expect(html).not.toContain("NaN");
+  });
+});

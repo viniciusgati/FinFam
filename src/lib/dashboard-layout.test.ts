@@ -191,7 +191,7 @@ describe("skeleton de carregamento da rota", () => {
     }
 
     expect(skeleton.match(/<h2/g)).toHaveLength(titles.length);
-    expect(skeleton.match(/animate-pulse/g)?.length).toBeGreaterThanOrEqual(
+    expect(skeleton.match(/shimmer/g)?.length).toBeGreaterThanOrEqual(
       titles.length,
     );
     // A zona Explorar saiu do dashboard (decisão de produto): o skeleton

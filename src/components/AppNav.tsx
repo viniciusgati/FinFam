@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { isActivePath, MOBILE_TABS, NAV_ITEMS } from "@/lib/navigation";
 import { readNavExpanded, writeNavExpanded } from "@/lib/nav-collapse";
+import BrandMark from "@/components/BrandMark";
 import InstallAppButton from "@/components/InstallAppButton";
-import { CollapseIcon, MenuIcon, NAV_ICONS } from "@/components/NavIcons";
+import { CollapseIcon, MenuIcon, NAV_ICONS, NAV_ICONS_FILLED } from "@/components/NavIcons";
 interface AppNavProps {
   footer?: ReactNode;
   /** Sair (botão compacto) exibido apenas no trilho colapsado (≥768px). */
@@ -69,7 +70,10 @@ export default function AppNav({
           inferior (botão "Mais"); o aviso automático do Chrome não reaparece
           após desinstalar, então o app oferece o diálogo explicitamente. */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
-        <span className="text-lg font-bold text-foreground">FinFam</span>
+        <span className="flex items-center gap-2 text-lg font-bold text-foreground">
+          <BrandMark size={24} />
+          FinFam
+        </span>
         <InstallAppButton className="px-2.5 py-1.5" />
       </div>
 
@@ -87,7 +91,7 @@ export default function AppNav({
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-2.5 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                     active
                       ? "text-primary dark:text-primary-hover"
                       : "text-subtle hover:text-foreground"
@@ -95,9 +99,11 @@ export default function AppNav({
                 >
                   <span
                     aria-hidden="true"
-                    className="flex items-center justify-center"
+                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                      active ? "bg-primary/15" : ""
+                    }`}
                   >
-                    {NAV_ICONS[tab.icon]}
+                    {active ? NAV_ICONS_FILLED[tab.icon] : NAV_ICONS[tab.icon]}
                   </span>
                   {tab.label}
                 </Link>
@@ -134,7 +140,10 @@ export default function AppNav({
         }`}
       >
         <header className="flex items-center justify-between gap-4 md:mb-2 md:px-3">
-          <span className="text-lg font-bold text-foreground">FinFam</span>
+          <span className="flex items-center gap-2 text-lg font-bold text-foreground">
+            <BrandMark size={24} />
+            <span className={expanded ? undefined : "md:hidden"}>FinFam</span>
+          </span>
           <button
             type="button"
             onClick={() => setOpen(false)}

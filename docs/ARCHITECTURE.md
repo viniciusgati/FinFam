@@ -222,23 +222,33 @@ descrições, contas fixas e metas nunca entram no prompt.
   visível nos dois temas); estados inválidos de campo usam o token
   `border-status-danger` (nunca vermelhos crus). Ações destrutivas primárias
   usam a variante `danger` do `Button` (texto claro no tema claro e
-  `dark:text-slate-950` no escuro, para contraste no fundo claro do token).
+  `dark:text-stone-950` no escuro, para contraste no fundo claro do token).
 - **Alvos de toque**: botões de ícone das tabelas (`RowIconButton`) têm padding
   maior no celular (`p-2.5`) do que no desktop (`sm:p-2`); chips de filtro e
   botões de linha seguem ~36–44px de altura. O modal (`AppModal`) faz **gestão
   de foco**: foco inicial no painel, Tab preso entre os elementos do diálogo e
   foco devolvido ao elemento que abriu.
-- **Tipografia**: Inter variable via `next/font` (self-hosted, funciona
+- **Tipografia e marca**: Inter variable via `next/font` (self-hosted, funciona
   offline), exposta como `--font-sans` no `<html>` e usada pelo body;
-  números grandes mantêm `tabular-nums`.
+  números grandes mantêm `tabular-nums`. O monograma `BrandMark` (ladrilho
+  com "F" em `var(--color-primary)`/`var(--color-primary-contrast)`, sempre
+  `aria-hidden`) aparece no login, na barra do celular e no trilho lateral;
+  os ícones do PWA rasterizam o mesmo desenho a partir de
+  `public/icons/icon.svg` (`npm run icons`, sharp em devDependencies).
 - **Microinterações**: o `%` do herói usa `CountUp` (cliente; animação rAF com
-  `countUpProgress`, função pura testada; o SSR renderiza o valor final e a
-  animação respeita `prefers-reduced-motion`); a barra de progresso anima a
-  largura via CSS com `motion-reduce:transition-none`.
+  `countUpProgress`, função pura testada; o SSR renderiza o valor final);
+  a barra de progresso anima a largura via CSS; os cards das zonas entram em
+  **cascata** (`[data-zone] > *` + `@keyframes finfam-enter`), os skeletons
+  usam **shimmer** (`.shimmer`) e a troca de tema transiciona superfícies e
+  textos (`body { transition }`). Os gatilhos das Ações (lançar/ajustar)
+  elevam no hover (`-translate-y-0.5` + sombra). Tudo desligado em
+  `prefers-reduced-motion` (`motion-reduce` e media query).
 - **Navegação mobile**: barra inferior fixa com os 4 atalhos de `MOBILE_TABS`
   (`src/lib/navigation.ts`) + botão "Mais" que abre o menu completo em tela
-  cheia (`#app-menu`). `AppShell` centra o conteúdo em `max-w-6xl` e reserva
-  `pb-28` para a barra.
+  cheia (`#app-menu`). A aba ativa ganha **pill** (`bg-primary/15`) e a
+  **versão sólida** do ícone (`NAV_ICONS_FILLED`, `NavIcons.tsx` — detalhes
+  recortados com `fill-rule="evenodd"`). `AppShell` centra o conteúdo em
+  `max-w-6xl` e reserva `pb-28` para a barra.
 
 ## Banco de dados
 

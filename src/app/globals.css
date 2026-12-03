@@ -146,11 +146,94 @@
   );
 }
 
+/* Tema escuro: os cards em destaque (`shadow-sm`) ganham profundidade na cor
+   do acento escolhido — o verde→vermelho do dashboard não muda. */
+.dark section.shadow-sm {
+  box-shadow:
+    0 1px 2px 0 rgb(0 0 0 / 0.35),
+    0 10px 36px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
 /* O anel de foco tem offset na cor do canvas para não abrir um halo claro. */
 *,
 ::before,
 ::after {
   --tw-ring-offset-color: var(--color-canvas);
+}
+
+/*
+ * Motion:
+ * - troca de tema com transição suave nas superfícies principais;
+ * - entrada escalonada dos cards das zonas do dashboard;
+ * - shimmer nos skeletons (no lugar do pulso estático).
+ * Tudo desligado em `prefers-reduced-motion`.
+ */
+body {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+@keyframes finfam-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-zone] > * {
+  animation: finfam-enter 320ms cubic-bezier(0.21, 0.6, 0.35, 1) both;
+}
+[data-zone] > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+[data-zone] > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+[data-zone] > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+[data-zone] > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+[data-zone] > *:nth-child(6) {
+  animation-delay: 300ms;
+}
+
+@keyframes finfam-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-surface-strong) 30%,
+    var(--color-surface-raised) 50%,
+    var(--color-surface-strong) 70%
+  );
+  background-size: 200% 100%;
+  animation: finfam-shimmer 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-zone] > * {
+    animation: none;
+  }
+  .shimmer {
+    animation: none;
+  }
+  body {
+    transition: none;
+  }
 }
 
 html,

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import BrandMark from "@/components/BrandMark";
 import { fieldClass } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
 
@@ -67,7 +68,8 @@ export default function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-xl"
       >
-        <div className="space-y-1 text-center">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <BrandMark size={44} />
           <h1 className="text-2xl font-bold text-foreground">FinFam</h1>
           <p className="text-sm text-subtle">Acesso da família</p>
         </div>

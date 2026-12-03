@@ -134,6 +134,7 @@ export default async function DashboardPage({
   let cyclePaceStatusView: CyclePaceStatus | null = null;
   let dailyStatTiles: MonthSpendCardStat[] = [];
   let monthSpendStats: MonthSpendCardStat[] = [];
+  let heroTrend: number[] | undefined;
 
   try {
     const settings = await getSettings();
@@ -222,6 +223,18 @@ export default async function DashboardPage({
       projectedCents: status.projectedCents,
       remainingDays: allowance?.remainingDays ?? 0,
     });
+
+    // Sparkline de tendência do herói: compara o ciclo com os meses
+    // anteriores apenas na base renda (a mesma do histórico) e fora da
+    // prévia de ciclo futuro — comparação maçã com maçã. Menos de 2 pontos
+    // não desenha nada (o próprio card esconde).
+    heroTrend =
+      !isFutureCycle && consumptionMode === "INCOME"
+        ? [
+            ...data.previousPercents,
+            consumptionView?.percent ?? status.consumedPercent,
+          ]
+        : undefined;
 
     // Ritmo do ciclo (% consumido do card principal × ciclo decorrido): a
     // mesma moldura do %, então a comparação é maçã com maçã. Entra DENTRO do
@@ -420,6 +433,7 @@ export default async function DashboardPage({
         projectedCents={projectedCents}
         pace={cyclePaceStatusView ?? undefined}
         stats={monthSpendStats}
+        trend={heroTrend}
         title={consumptionView?.title}
         ariaValueText={consumptionView?.ariaValueText}
         statusNote={consumptionView?.pausePerDayLabel ?? undefined}

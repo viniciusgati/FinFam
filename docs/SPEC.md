@@ -860,15 +860,25 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   cheia (todas as rotas + "Sair"); fecha ao **escolher um item** (o clique
   navega e o menu sai da frente), com **Escape** ou no botão **"Fechar
   menu"**. O conteúdo principal reserva espaço para a barra não sobrepor
-  nada.
+  nada. A aba ativa ganha **pill** na cor do acento e o **ícone em versão
+  sólida** (preenchida, com detalhes recortados); as demais usam a versão
+  de traço.
 - **Tablet/desktop (≥768px)**: menu lateral recolhível; a preferência
   (recolhido/expandido) é lembrada entre sessões.
 - **Feedback visual**: mensagens de erro/sucesso usam o banner único — erro é
   anunciado imediatamente (`role="alert"`); sucesso/info são anunciados com
   `aria-live="polite"`. O `%` do herói conta de 0 até o valor com animação
-  suave, desativada quando o sistema pede menos movimento
-  (`prefers-reduced-motion`); a barra de progresso anima a largura na
+  suave; os cards das zonas do dashboard entram em cascata (fade + deslize
+  curto), os skeletons usam **shimmer** e a troca de tema transiciona as
+  superfícies — tudo desativado quando o sistema pede menos movimento
+  (`prefers-reduced-motion`). A barra de progresso anima a largura na
   troca de mês.
+- **Tendência no herói** (sparkline): o card principal exibe uma linha com os
+  percentuais dos meses anteriores e o atual (ponto final), na **base renda**
+  apenas — no modo `VARIABLE_BUDGET` (§4.9) e na prévia de ciclo futuro o
+  sparkline não aparece (bases diferentes). Decorativo (`aria-hidden`): o
+  significado fica no feedback comparativo do rodapé. Menos de 2 pontos não
+  desenha nada.
 - **Formulários**: todos os campos de texto/seleção usam a mesma aparência
   (`src/components/ui/field.ts`) — fonte de **16px** no valor digitado (o iOS
   aplica zoom automático ao focar campos menores, o que "pulava" a tela no
@@ -878,8 +888,12 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
 - **Modais do dashboard** (lançamento rápido e ajuste de fatura): ao abrir, o
   foco vai para o diálogo; o Tab circula apenas dentro dele e, ao fechar, o
   foco volta para o botão que abriu (funciona para teclado e leitor de tela).
-- **Tipografia**: fonte Inter (auto-hospedada, funciona offline); valores
-  numéricos grandes usam dígitos tabulares.
+- **Tipografia e marca**: fonte Inter (auto-hospedada, funciona offline);
+  valores numéricos grandes usam dígitos tabulares. O monograma **FinFam**
+  (ladrilho com "F", `BrandMark`) aparece no login, na barra do menu e no
+  trilho lateral; os ícones do PWA (manifest, máscara e apple-touch) usam o
+  mesmo monograma, gerado por `npm run icons` a partir de
+  `public/icons/icon.svg`.
 
 ## 7. Requisitos não funcionais
 

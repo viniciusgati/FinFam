@@ -12,7 +12,7 @@ type QuickCardAdjustmentModalProps = QuickCardAdjustmentCardProps & {
 };
 
 const TRIGGER_CLASSES =
-  "flex w-full items-center justify-center gap-2 rounded-2xl border border-border-strong bg-surface px-6 py-4 text-lg font-semibold text-foreground transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-2xl border border-border-strong bg-surface px-6 py-4 text-lg font-semibold text-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-raised hover:shadow-md active:translate-y-0 active:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Botão + modal do **ajuste rápido do cartão** (uso com dedos): abre o

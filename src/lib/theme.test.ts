@@ -163,6 +163,23 @@ describe("guardas do tema nos fontes", () => {
     expect(violetBlock).not.toContain("--color-status-");
   });
 
+  it("globals.css guarda motion, shimmer e glow do escuro com reduced-motion", () => {
+    const css = readAppFile("../app/globals.css");
+
+    // Entrada escalonada dos cards das zonas + shimmer dos skeletons.
+    expect(css).toContain("@keyframes finfam-enter");
+    expect(css).toContain("[data-zone] > *");
+    expect(css).toContain("@keyframes finfam-shimmer");
+    expect(css).toContain(".shimmer");
+    // Transição suave na troca de tema.
+    expect(css).toMatch(/body\s*\{\s*transition:/);
+    // Profundidade na cor do acento nos cards do tema escuro.
+    expect(css).toContain(".dark section.shadow-sm");
+    expect(css).toContain("color-mix(in srgb, var(--color-primary) 45%");
+    // Tudo desligado quando o sistema pede menos movimento.
+    expect(css).toContain("prefers-reduced-motion");
+  });
+
   it("layout.tsx aplica o script antes do paint e não fixa o tema escuro", () => {
     const layout = readAppFile("../app/layout.tsx");
 

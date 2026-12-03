@@ -29,6 +29,31 @@ function Icon({
   );
 }
 
+/**
+ * Ícone sólido (preenchido) para o estado ativo da barra inferior. Os
+ * detalhes internos (porta, faixa do cartão, linhas do recibo) são
+ * "recortados" com `fill-rule="evenodd"`, deixando transparecer a pill atrás
+ * do ícone — funciona em qualquer tema de acento.
+ */
+function FilledIcon({
+  children,
+  ...rest
+}: Omit<SVGProps<SVGSVGElement>, "width" | "height" | "viewBox">) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
 export const NAV_ICONS: Record<NavIconName, ReactElement> = {
   dashboard: (
     <Icon>
@@ -96,6 +121,57 @@ export const NAV_ICONS: Record<NavIconName, ReactElement> = {
       <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" />
       <path d="M12 17h.01" />
     </Icon>
+  ),
+};
+
+/**
+ * Versões sólidas (preenchidas) dos ícones da barra inferior, usadas na aba
+ * ativa. Os detalhes internos são recortados com `fill-rule="evenodd"` e
+ * deixam a pill de fundo transparecer (funciona em qualquer tema de acento).
+ */
+export const NAV_ICONS_FILLED: Partial<Record<NavIconName, ReactElement>> = {
+  dashboard: (
+    <FilledIcon>
+      <path
+        fillRule="evenodd"
+        d="M12 3.1 21 9.9v10.7h-6.4v-5.4h-5.2v5.4H3V9.9L12 3.1Zm-2.6 8.3h5.2v9.2H9.4v-9.2Z"
+      />
+    </FilledIcon>
+  ),
+  entradas: (
+    <FilledIcon>
+      <path d="M4 13.5h16V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6.5Z" />
+      <path
+        d="M12 3v8"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m8.4 7.2 3.6 3.6 3.6-3.6"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </FilledIcon>
+  ),
+  gastos: (
+    <FilledIcon>
+      <path
+        fillRule="evenodd"
+        d="M6 2.5h12A1.5 1.5 0 0 1 19.5 4v17.9l-2.9-2-2.6 1.8-2.6-1.8-2.9 2V4A1.5 1.5 0 0 1 6 2.5Zm3 4.1h6v1.5H9v-1.5Zm0 3.6h6v1.5H9v-1.5Z"
+      />
+    </FilledIcon>
+  ),
+  cartoes: (
+    <FilledIcon>
+      <path
+        fillRule="evenodd"
+        d="M2.5 6A2.5 2.5 0 0 1 5 3.5h14A2.5 2.5 0 0 1 21.5 6v12a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 18V6Zm0 2h19v2.2h-19V8Z"
+      />
+    </FilledIcon>
   ),
 };
 
