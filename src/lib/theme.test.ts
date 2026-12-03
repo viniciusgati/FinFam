@@ -190,6 +190,33 @@ describe("guardas do tema nos fontes", () => {
     expect(css).toContain("--radius-2xl: 1.25rem");
   });
 
+  it("a entrada dos cards anima só opacidade, nunca transform (regressão do modal)", () => {
+    // Qualquer transform (mesmo identidade residual de fill-mode) vira
+    // containing block de elementos fixed e aprisionava o modal do dashboard
+    // dentro da zona Ações. A entrada só pode mexer em opacidade.
+    const css = readAppFile("../app/globals.css");
+
+    const start = css.indexOf("@keyframes finfam-enter");
+    expect(start).toBeGreaterThanOrEqual(0);
+    const braceStart = css.indexOf("{", start);
+    let depth = 0;
+    let end = -1;
+    for (let index = braceStart; index < css.length; index += 1) {
+      if (css[index] === "{") depth += 1;
+      else if (css[index] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = index;
+          break;
+        }
+      }
+    }
+    const keyframes = css.slice(start, end + 1);
+    expect(keyframes).toContain("opacity: 0");
+    expect(keyframes).toContain("opacity: 1");
+    expect(keyframes).not.toContain("transform");
+  });
+
   it("layout.tsx aplica o script antes do paint e não fixa o tema escuro", () => {
     const layout = readAppFile("../app/layout.tsx");
 

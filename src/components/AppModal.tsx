@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /** Rótulo do botão de fechar (aria-label). */
 const CLOSE_LABEL = "Fechar";
@@ -21,6 +22,11 @@ interface AppModalProps {
  * pensado para uso com dedos: fecha no ✕, no backdrop e no Escape; trava o
  * scroll do fundo enquanto aberto. O conteúdo é o formulário em si — a
  * borda/fundo do formulário é o próprio painel.
+ *
+ * Renderizado via `createPortal` direto no `<body>`: nenhum ancestral com
+ * transform/filter/backdrop (ex.: animações de entrada, sombras, blur)
+ * consegue criar um containing block que aprisione o `fixed inset-0` do
+ * overlay — o modal sempre cobre a viewport inteira.
  *
  * Gestão de foco: ao abrir, o foco vai para o painel; o Tab fica preso entre
  * os elementos do diálogo (focus trap) e, ao fechar, o foco volta para o
@@ -78,7 +84,7 @@ export default function AppModal({
 
   if (!open) return null;
 
-  return (
+  const overlay = (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
       onClick={onClose}
@@ -104,4 +110,6 @@ export default function AppModal({
       </div>
     </div>
   );
+
+  return createPortal(overlay, document.body);
 }
