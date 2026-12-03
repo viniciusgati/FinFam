@@ -8,7 +8,6 @@ function render(overrides: Partial<Parameters<typeof MonthSpendCard>[0]> = {}) {
   const props = {
     backgroundColor: "hsl(150 40% 40%)",
     percent: 42,
-    level: "green" as const,
     invoiceDue: "Vencimento da fatura em 10/04",
     countdownLabel: "8 dias para o fim do ciclo",
     feedback: "Você está gastando abaixo do esperado.",
@@ -24,12 +23,11 @@ function render(overrides: Partial<Parameters<typeof MonthSpendCard>[0]> = {}) {
 }
 
 describe("MonthSpendCard (renderização)", () => {
-  it("mantém todo o conteúdo do hero: percentual, nível, vencimento e contador do ciclo", () => {
+  it("mantém todo o conteúdo do hero: percentual, vencimento e contador do ciclo", () => {
     const html = render();
 
     expect(html).toContain("Renda do ciclo consumida");
     expect(html).toContain("42");
-    expect(html).toContain("Ok");
     expect(html).toContain("Vencimento da fatura em 10/04");
     expect(html).toContain("Ciclo financeiro");
     expect(html).toContain("8 dias para o fim do ciclo");
@@ -94,15 +92,12 @@ describe("MonthSpendCard (renderização)", () => {
     expect(html).toContain("Você está gastando abaixo do esperado.");
   });
 
-  it("renderiza o nível do mês", () => {
-    const html = render({ level: "orange" });
-
-    expect(html).toContain("Alerta");
-  });
-
-  it("não renderiza subtítulo de consumo nem orientação duplicada", () => {
+  it("não renderiza o selo de nível nem subtítulo de consumo duplicado", () => {
     const html = render();
 
+    // O selo ("Ok"/"Alerta"/"Crítico") saiu do header: a situação é comunicada
+    // pela cor de fundo interpolada, não por texto no card.
+    expect(html).not.toContain("rounded-full bg-black/10");
     expect(html).not.toContain("não inclui contas fixas");
     expect(html).not.toContain("Consumo de");
     expect(html).not.toContain("Restam 7 dias no ciclo");
@@ -171,7 +166,6 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     if (!view) throw new Error("esperava view model do modo variável");
     return render({
       percent: view.percent,
-      level: view.level,
       feedback: view.feedback,
       title: view.title,
       stats: view.stats,
@@ -219,7 +213,6 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     );
     expect(html).toContain('aria-valuenow="100"');
     expect(html).not.toContain("width:120%");
-    expect(html).toContain("Crítico");
   });
 
   it("renderiza o aviso de orçamento zero em role=status sem NaN/Infinity", () => {
@@ -235,7 +228,6 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
 
     const html = render({
       percent: view.percent,
-      level: view.level,
       feedback: view.feedback,
       title: view.title,
       stats: view.stats,

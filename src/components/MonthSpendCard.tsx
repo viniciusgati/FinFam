@@ -1,9 +1,7 @@
 import {
-  levelLabel,
   projectionLabel,
   projectionRiskLabel,
   textColorForBackground,
-  type FinanceLevel,
 } from "@/lib/finance";
 import type { CyclePaceStatus } from "@/lib/cycle-pace";
 import { buildMonthSpendStats } from "@/lib/month-spend";
@@ -20,7 +18,6 @@ export interface MonthSpendCardStat {
 export interface MonthSpendCardProps {
   backgroundColor: string;
   percent: number;
-  level: FinanceLevel;
   invoiceDue: string;
   /** Contador já formatado (ex.: `8 dias para o fim do ciclo`). */
   countdownLabel: string;
@@ -61,7 +58,6 @@ export interface MonthSpendCardProps {
 export default function MonthSpendCard({
   backgroundColor,
   percent,
-  level,
   invoiceDue,
   countdownLabel,
   feedback,
@@ -98,19 +94,13 @@ export default function MonthSpendCard({
       }}
     >
       <div className="flex flex-col gap-6 lg:gap-8">
-        <header className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="space-y-1">
-            <p className="text-sm font-medium uppercase tracking-widest opacity-80">
-              FinFam
-            </p>
-            <h1 className="text-xl font-semibold opacity-90 sm:text-2xl">
-              {heading}
-            </h1>
-          </div>
-
-          <p className="rounded-full bg-black/10 px-4 py-1.5 text-base font-semibold">
-            {levelLabel(level)}
+        <header className="flex flex-col items-start gap-1">
+          <p className="text-sm font-medium uppercase tracking-widest opacity-80">
+            FinFam
           </p>
+          <h1 className="text-xl font-semibold opacity-90 sm:text-2xl">
+            {heading}
+          </h1>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-10">

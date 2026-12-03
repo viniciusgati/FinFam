@@ -33,7 +33,6 @@ import {
   monthKey,
   monthLabel,
   type DashboardView,
-  type FinanceLevel,
 } from "@/lib/finance";
 import {
   buildConsumptionModeView,
@@ -125,7 +124,6 @@ export default async function DashboardPage({
   let view: DashboardView = { state: "error" };
   let backgroundColor = "hsl(0 0% 45%)";
   let countdownLabel = cycleEndCountdownLabel(0);
-  let level: FinanceLevel = "neutral";
   let series: DailySeries | null = null;
   let incomeCents = 0;
   let fixedIncomeCents = 0;
@@ -197,7 +195,6 @@ export default async function DashboardPage({
       : reference.isFuture
         ? cycleStartCountdownLabel(daysUntilCycleStart(reference.window, now))
         : cycleEndCountdownLabel(0);
-    level = status.level;
     series = data.series;
     incomeCents = status.incomeCents;
     fixedIncomeCents = data.fixedIncomeCents;
@@ -491,7 +488,6 @@ export default async function DashboardPage({
             : backgroundColor
         }
         percent={consumptionView?.percent ?? view.percent}
-        level={consumptionView?.level ?? level}
         invoiceDue={invoicePaymentLabel ?? ""}
         countdownLabel={countdownLabel}
         feedback={consumptionView?.feedback ?? view.feedback}
