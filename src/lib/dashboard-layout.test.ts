@@ -147,6 +147,32 @@ describe("QuickExpenseCard em colunas estreitas", () => {
   });
 });
 
+describe("riscos por cartão no dashboard", () => {
+  it("a página carrega os marcadores dos cartões e passa ao card principal", () => {
+    const page = readSource("../app/(app)/page.tsx");
+
+    expect(page).toContain("loadCardCycleMarkers");
+    expect(page).toContain("cardCycleMarkers={cardCycleMarkers}");
+  });
+
+  it("os marcadores são instrumento do agora: só no ciclo corrente", () => {
+    const page = readSource("../app/(app)/page.tsx");
+
+    expect(page).toMatch(
+      /if \(view\.state === "ok" && isCurrentCycle\) \{\s*try \{\s*cardCycleMarkers = await loadCardCycleMarkers\(now\);/,
+    );
+  });
+
+  it("o card embute os marcadores na barra e os chips na cor de cada cartão", () => {
+    const card = readSource("../components/MonthSpendCard.tsx");
+
+    expect(card).toContain("cardCycleMarkers");
+    expect(card).toContain('title={CYCLE_MARKER_TITLE}');
+    expect(card).toContain("title={marker.title}");
+    expect(card).toContain("backgroundColor: marker.color");
+  });
+});
+
 describe("layout do histórico (evolução dos meses)", () => {
   it("monta a view a partir de funções puras e consulta a janela de snapshots", () => {
     const page = readSource("../app/(app)/historico/page.tsx");

@@ -45,6 +45,10 @@ import {
   loadCardAdjustmentData,
   type CardAdjustmentData,
 } from "@/lib/card-adjustment-data";
+import {
+  loadCardCycleMarkers,
+} from "@/lib/card-cycle-data";
+import type { CardCycleMarker } from "@/lib/card-cycle";
 import { loadCategorySuggestions } from "@/lib/category-suggestions";
 import {
   buildDashboardLayout,
@@ -132,6 +136,7 @@ export default async function DashboardPage({
   let isNextCycle = false;
   let isNextDisabled = true;
   let cyclePaceStatusView: CyclePaceStatus | null = null;
+  let cardCycleMarkers: CardCycleMarker[] = [];
   let dailyStatTiles: MonthSpendCardStat[] = [];
   let monthSpendStats: MonthSpendCardStat[] = [];
   let heroTrend: number[] | undefined;
@@ -342,6 +347,18 @@ export default async function DashboardPage({
     }
   }
 
+  // Riscos por cartão (ciclo de fechamento a fechamento): um marcador por
+  // cartão na barra do card principal, na cor dele. Instrumento do "agora"
+  // como o ritmo — só no ciclo corrente. Uma falha na leitura não derruba o
+  // dashboard: a barra segue sem os marcadores dos cartões.
+  if (view.state === "ok" && isCurrentCycle) {
+    try {
+      cardCycleMarkers = await loadCardCycleMarkers(now);
+    } catch {
+      cardCycleMarkers = [];
+    }
+  }
+
   const todayIso = isoDateInTimeZone(now, resolveTimeZone());
   // O plano usa a diária já calculada do ciclo, sem novas consultas financeiras.
   const shoppingPlan =
@@ -432,6 +449,7 @@ export default async function DashboardPage({
         consumedCents={consumedCents}
         projectedCents={projectedCents}
         pace={cyclePaceStatusView ?? undefined}
+        cardCycleMarkers={cardCycleMarkers}
         stats={monthSpendStats}
         trend={heroTrend}
         title={consumptionView?.title}

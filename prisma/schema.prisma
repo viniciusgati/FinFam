@@ -84,6 +84,9 @@ model CreditCard {
   limitCents Int?
   closingDay Int
   dueDay     Int
+  /// Cor do cartão na UI dos riscos (hex `#rrggbb`); `null` = cor derivada
+  /// do nome pela paleta fixa (`CARD_COLORS`, ver `src/lib/card-cycle.ts`).
+  color      String?
   active     Boolean        @default(true)
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt

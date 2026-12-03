@@ -71,7 +71,8 @@ gastos avulsos, §4). CRUD em `/entradas` e `/api/variable-incomes`.
 
 ### 3.4 Cartões e faturas
 
-- Cartão: nome, limite, dia de fechamento, dia de vencimento, ativo.
+- Cartão: nome, limite, dia de fechamento, dia de vencimento, **cor** (hex
+  `#rrggbb`; `null` = cor derivada do nome pela paleta fixa), ativo.
 - Compra no cartão: descrição, valor, data da compra, categoria, cartão,
   número da parcela / total de parcelas.
 - **Cálculo do mês de competência da fatura**: o fechamento é **inclusivo** —
@@ -744,14 +745,48 @@ próprio: o veredito e o marcador entram no card principal.
   é um instrumento do "agora"). No modo `VARIABLE_BUDGET` com orçamento zero,
   o percentual do card é `0` (§4.9) e o critério é o mesmo.
 
-### 4.12 Composição atual do dashboard (revisão de produto)
+### 4.12 Risco por cartão (ciclo de fechamento a fechamento)
+
+Cada cartão de crédito tem o **próprio ciclo** — vai de um fechamento ao
+próximo (a compra no dia do fechamento ainda entra no ciclo que fecha naquele
+dia, §3.4) — e o dashboard mostra o **risco do cartão**: a **posição de hoje**
+dentro desse ciclo, como marcador na barra do card principal, **na cor do
+cartão**.
+
+- **Ciclo do cartão** = `[fechamento anterior + 1 dia, fechamento]` (o
+  fechamento é o último dia). Fechamento 31 vira 30/28 no mês em que não
+  existe (mesma limitação do vencimento, §3.4). `dias_do_ciclo`,
+  `dia_decorrido` (contando hoje; fechamento = último dia) e
+  `percentual_decorrido = round(dia_decorrido ÷ dias_do_ciclo × 100)` — o
+  mesmo arredondamento do ritmo do ciclo (§4.11).
+- **Marcador na barra do card principal**: um por cartão **ativo**, na
+  posição do `percentual_decorrido` do próprio ciclo, **na cor do cartão**
+  (com contorno branco para contrastar com o fundo). O **hover** do marcador
+  mostra o **nome do cartão**; o hover do marcador do ritmo (§4.11) mostra
+  _"Posição no ciclo atual."_. Os marcadores são `aria-hidden` — o texto
+  acessível fica nos chips.
+- **Chip por cartão**, logo abaixo da barra, com **fundo na cor do cartão** e
+  texto na cor de maior contraste: _"<Cartão> · <N>% do ciclo do cartão ·
+  fecha hoje / fecha amanhã / fecha em N dias_".
+- **Cor**: campo do cartão (§3.4), escolhido na paleta fixa de 8 cores em
+  `/cartoes`; sem cor cadastrada (ou cor inválida), a cor é **derivada do
+  nome** por hash determinístico sobre a mesma paleta.
+- **Visibilidade**: apenas no ciclo corrente, junto do risco do ciclo (§4.11);
+  ciclos fechado/futuro não os exibem. Falha na leitura dos cartões não
+  derruba o dashboard — a barra segue sem os marcadores.
+- **Escopo v1**: o risco é a **posição no ciclo do cartão** (quando ele
+  começa/termina e quantos dias faltam para fechar). Não depende do limite;
+  % do limite consumido pode ser acrescentado depois.
+
+### 4.13 Composição atual do dashboard (revisão de produto)
 
 Esta seção **supersede** menções anteriores desta SPEC onde houver conflito.
 A Home exibe **três zonas** de decisão, nesta ordem:
 
 1. **Resumo do ciclo**: card principal (%, valores em R$, ritmo do ciclo,
-   tiles da diária), lista de compras (quando há itens ativos, em grade 70/30
-   ao lado do card) e o alerta único de ritmo (§4.7).
+   riscos por cartão (§4.12), tiles da diária), lista de compras (quando há
+   itens ativos, em grade 70/30 ao lado do card) e o alerta único de ritmo
+   (§4.7).
 2. **Ações**: lançamento rápido e ajuste rápido do cartão (botões + modais,
    §4.4/§3.4).
 3. **Compromissos**: destino da renda, consumo por dia, gastos por categoria

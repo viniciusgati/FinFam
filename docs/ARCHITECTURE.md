@@ -81,7 +81,7 @@
 │   ├── lib/                    # regras de negócio puras; módulo novo = *.test.ts ao lado
 │   │   ├── db.ts  env.ts  theme.ts  time.ts        # infra comum (fuso, env, tema)
 │   │   ├── auth.ts  session.ts                     # sessão (server e edge-safe)
-│   │   ├── finance.ts  cycle.ts  dashboard*.ts …   # cálculos de dashboard/ciclo
+│   │   ├── finance.ts  cycle.ts  card-cycle*.ts  dashboard*.ts …  # cálculos de dashboard/ciclo/riscos por cartão
 │   │   ├── period-analysis*.ts  snapshot*.ts …     # diagnóstico de período e histórico
 │   │   ├── count-up.ts         # easing da animação de contagem (puro, testado)
 │   │   ├── ai/                 # DeepSeek: fact sheets anônimos + validação Zod
@@ -149,7 +149,7 @@ diagnóstico do **ciclo corrente** a partir dos dados já carregados
 (`loadCycleDashboardData`) + lançamentos crus da janela de comparação; falha de
 leitura apenas esconde o card. O motor, a rota e o `PeriodDiagnosisCard`
 continuam disponíveis, mas **não são mais renderizados na Home** — a zona
-"Explorar" saiu da composição do dashboard (revisão de produto, SPEC §4.12).
+"Explorar" saiu da composição do dashboard (revisão de produto, SPEC §4.13).
 Os textos exatos ficam em `period-analysis-view.ts` e são testados sem DOM.
 
 A reserva de emergência é confirmada em `reserve_snapshots` (um saldo por mês,

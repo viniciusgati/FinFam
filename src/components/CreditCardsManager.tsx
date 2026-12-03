@@ -34,6 +34,7 @@ import CategoryDatalist, {
   CATEGORY_DATALIST_ID,
 } from "@/components/CategoryDatalist";
 import { dateMaskToIso, isoToDateMask } from "@/lib/mask";
+import { CARD_COLOR_OPTIONS } from "@/lib/card-cycle";
 import {
   isTextInputTarget,
   resolveCardsShortcut,
@@ -45,6 +46,8 @@ export interface CreditCardData {
   limitCents: number | null;
   closingDay: number;
   dueDay: number;
+  /** Cor do cartão na UI (`#rrggbb`); `null` = cor derivada do nome. */
+  color: string | null;
   active: boolean;
 }
 
@@ -172,6 +175,8 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
   const [cardLimit, setCardLimit] = useState("");
   const [closingDay, setClosingDay] = useState("1");
   const [dueDay, setDueDay] = useState("1");
+  /** Cor escolhida no formulário; `""` = automática (derivada do nome). */
+  const [cardColor, setCardColor] = useState("");
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
   const [cardError, setCardError] = useState<string | null>(null);
@@ -382,6 +387,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     setCardLimit("");
     setClosingDay("1");
     setDueDay("1");
+    setCardColor("");
     setEditingCardId(null);
     setCardErrors({});
     setCardError(null);
@@ -517,6 +523,8 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
       limitCents: limit,
       closingDay: Number(closingDay),
       dueDay: Number(dueDay),
+      // "" = automática: a cor passa a ser derivada do nome (color=null).
+      color: cardColor === "" ? null : cardColor,
     };
 
     const editing = editingCardId;
@@ -601,6 +609,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
     );
     setClosingDay(String(card.closingDay));
     setDueDay(String(card.dueDay));
+    setCardColor(card.color ?? "");
     setCardErrors({});
     setCardError(null);
     setOpenForm("card");
@@ -1772,6 +1781,44 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               )}
             </label>
           </div>
+
+          {/* Cor do cartão: marca os riscos por cartão no dashboard (ciclo de
+              fechamento). "Automática" deriva a cor do nome do cartão. */}
+          <fieldset className="block space-y-2" disabled={disabled}>
+            <legend className="text-sm font-medium text-foreground-muted">
+              Cor do cartão
+            </legend>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCardColor("")}
+                aria-pressed={cardColor === ""}
+                className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                  cardColor === ""
+                    ? "border-status-ok/40 bg-status-ok/10 text-status-ok"
+                    : "border-border-strong text-foreground-muted hover:bg-surface-raised"
+                }`}
+              >
+                Automática
+              </button>
+              {CARD_COLOR_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  title={`Cor ${option.label}`}
+                  aria-label={`Cor ${option.label}`}
+                  aria-pressed={cardColor === option.value}
+                  onClick={() => setCardColor(option.value)}
+                  className={`h-8 w-8 rounded-full border-2 transition ${
+                    cardColor === option.value
+                      ? "border-foreground"
+                      : "border-transparent"
+                  }`}
+                  style={{ backgroundColor: option.value }}
+                />
+              ))}
+            </div>
+          </fieldset>
 
           <div className="flex items-center gap-3">
             <Button

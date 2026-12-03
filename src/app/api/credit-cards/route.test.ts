@@ -92,6 +92,86 @@ describe("POST /api/credit-cards", () => {
     expect(await response.json()).toHaveProperty("error");
     expect(creditCardMock.create).not.toHaveBeenCalled();
   });
+
+  it("cria cartão com cor hex normalizada em minúsculas", async () => {
+    const created = {
+      id: "1",
+      name: "Nubank",
+      limitCents: null,
+      closingDay: 20,
+      dueDay: 5,
+      color: "#7c3aed",
+      active: true,
+    };
+    creditCardMock.create.mockResolvedValue(created);
+
+    const response = await POST(
+      jsonRequest("POST", {
+        name: "Nubank",
+        closingDay: 20,
+        dueDay: 5,
+        color: "#7C3AED",
+      }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(creditCardMock.create).toHaveBeenCalledWith({
+      data: {
+        name: "Nubank",
+        closingDay: 20,
+        dueDay: 5,
+        color: "#7c3aed",
+        active: true,
+      },
+    });
+  });
+
+  it("cria cartão com color=null (cor automática)", async () => {
+    const created = {
+      id: "1",
+      name: "Nubank",
+      closingDay: 20,
+      dueDay: 5,
+      color: null,
+      active: true,
+    };
+    creditCardMock.create.mockResolvedValue(created);
+
+    const response = await POST(
+      jsonRequest("POST", {
+        name: "Nubank",
+        closingDay: 20,
+        dueDay: 5,
+        color: null,
+      }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(creditCardMock.create).toHaveBeenCalledWith({
+      data: {
+        name: "Nubank",
+        closingDay: 20,
+        dueDay: 5,
+        color: null,
+        active: true,
+      },
+    });
+  });
+
+  it("rejeita cor fora do padrão #rrggbb sem persistir", async () => {
+    const response = await POST(
+      jsonRequest("POST", {
+        name: "Nubank",
+        closingDay: 20,
+        dueDay: 5,
+        color: "azul",
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toHaveProperty("error");
+    expect(creditCardMock.create).not.toHaveBeenCalled();
+  });
 });
 
 describe("PATCH /api/credit-cards/:id", () => {
@@ -108,6 +188,22 @@ describe("PATCH /api/credit-cards/:id", () => {
     expect(creditCardMock.update).toHaveBeenCalledWith({
       where: { id: "1" },
       data: { active: false },
+    });
+  });
+
+  it("atualiza a cor do cartão e retorna 200", async () => {
+    creditCardMock.findUnique.mockResolvedValue({ id: "1", active: true });
+    creditCardMock.update.mockResolvedValue({ id: "1", color: "#16a34a" });
+
+    const response = await PATCH(
+      jsonRequest("PATCH", { color: "#16A34A" }),
+      context("1"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(creditCardMock.update).toHaveBeenCalledWith({
+      where: { id: "1" },
+      data: { color: "#16a34a" },
     });
   });
 

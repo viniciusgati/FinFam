@@ -3,6 +3,7 @@ import {
   projectionRiskLabel,
   textColorForBackground,
 } from "@/lib/finance";
+import { CYCLE_MARKER_TITLE, type CardCycleMarker } from "@/lib/card-cycle";
 import type { CyclePaceStatus } from "@/lib/cycle-pace";
 import { buildMonthSpendStats } from "@/lib/month-spend";
 import CountUp from "./CountUp";
@@ -112,6 +113,13 @@ export interface MonthSpendCardProps {
    */
   pace?: CyclePaceStatus;
   /**
+   * Risco por cartão (ciclo de fechamento a fechamento): um marcador por
+   * cartão na barra, na cor dele, com o hover mostrando o nome; o rótulo
+   * completo vira chip na cor do cartão, logo abaixo da barra. Vazio/ausente
+   * não renderiza nada.
+   */
+  cardCycleMarkers?: CardCycleMarker[];
+  /**
    * Tendência dos percentuais (mais antigo → mais novo, último = atual) para
    * o sparkline do herói. Ausente/vazio não renderiza nada.
    */
@@ -143,6 +151,7 @@ export default function MonthSpendCard({
   ariaValueText,
   statusNote,
   pace,
+  cardCycleMarkers,
   trend,
   className = "",
 }: MonthSpendCardProps) {
@@ -204,14 +213,31 @@ export default function MonthSpendCard({
                 className="h-full rounded-full bg-current/70 transition-[width] duration-500 motion-reduce:transition-none"
                 style={{ width: `${barPercent}%` }}
               />
-              {/* Marcador do ciclo decorrido: a "linha do ritmo" do ciclo. */}
+              {/* Marcador do ciclo decorrido: a "linha do ritmo" do ciclo.
+                  O hover explica o marcador ("Posição no ciclo atual."). */}
               {pace ? (
                 <div
                   aria-hidden
-                  className="absolute top-0 h-full w-1 rounded-full bg-white"
+                  className="absolute top-0 z-10 h-full w-1 rounded-full bg-white"
                   style={{ left: `${pace.elapsedPercent}%` }}
+                  title={CYCLE_MARKER_TITLE}
                 />
               ) : null}
+              {/* Risco por cartão: um marcador por cartão, na cor dele, na
+                  posição do próprio ciclo de fechamento. O nome no hover;
+                  o rótulo completo fica no chip abaixo da barra. */}
+              {(cardCycleMarkers ?? []).map((marker) => (
+                <div
+                  key={marker.id}
+                  aria-hidden
+                  className="absolute top-0 h-full w-1 rounded-full ring-1 ring-white/80"
+                  style={{
+                    left: `${marker.elapsedPercent}%`,
+                    backgroundColor: marker.color,
+                  }}
+                  title={marker.title}
+                />
+              ))}
             </div>
 
             {pace ? (
@@ -223,6 +249,23 @@ export default function MonthSpendCard({
                 {pace.label}
               </p>
             ) : null}
+
+            {cardCycleMarkers !== undefined && cardCycleMarkers.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {cardCycleMarkers.map((marker) => (
+                  <span
+                    key={marker.id}
+                    className="rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      backgroundColor: marker.color,
+                      color: textColorForBackground(marker.color),
+                    }}
+                  >
+                    {marker.chipLabel}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {projectedPercent !== undefined && (
               <p className="text-sm font-medium opacity-80">

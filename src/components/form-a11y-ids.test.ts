@@ -112,6 +112,7 @@ describe("formulários principais expõem id/name (regressão #373: campos sem i
             limitCents: null,
             closingDay: 20,
             dueDay: 5,
+            color: null,
             active: true,
           },
         ],

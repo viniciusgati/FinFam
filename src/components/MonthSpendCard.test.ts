@@ -280,6 +280,64 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
   });
 });
 
+describe("MonthSpendCard (riscos por cartão)", () => {
+  const MARKERS = [
+    {
+      id: "c1",
+      name: "Nubank",
+      color: "#dc2626",
+      title: "Nubank",
+      elapsedPercent: 93,
+      chipLabel: "Nubank · 93% do ciclo do cartão · fecha em 2 dias",
+    },
+    {
+      id: "c2",
+      name: "Inter",
+      color: "#ca8a04",
+      title: "Inter",
+      elapsedPercent: 43,
+      chipLabel: "Inter · 43% do ciclo do cartão · fecha em 17 dias",
+    },
+  ];
+
+  it("um marcador por cartão na barra, na cor dele, na posição do ciclo do cartão", () => {
+    const html = render({ cardCycleMarkers: MARKERS });
+
+    expect(html).toContain("left:93%");
+    expect(html).toContain("left:43%");
+    expect(html).toContain("background-color:#dc2626");
+    expect(html).toContain("background-color:#ca8a04");
+  });
+
+  it("o hover do marcador do cartão mostra o nome; o do ciclo, a posição", () => {
+    const html = render({
+      cardCycleMarkers: MARKERS,
+      pace: { elapsedPercent: 60, inside: false, label: "Acima do ritmo do ciclo." },
+    });
+
+    expect(html).toContain('title="Nubank"');
+    expect(html).toContain('title="Inter"');
+    expect(html).toContain('title="Posição no ciclo atual."');
+  });
+
+  it("chip por cartão na cor dele, com rótulo exato e contraste automático", () => {
+    const html = render({ cardCycleMarkers: MARKERS });
+
+    expect(html).toContain("Nubank · 93% do ciclo do cartão · fecha em 2 dias");
+    expect(html).toContain("Inter · 43% do ciclo do cartão · fecha em 17 dias");
+    // O texto do chip usa a cor de texto de maior contraste sobre a cor do cartão.
+    expect(html).toContain("color:#ffffff");
+    expect(html).toContain("color:#000000");
+  });
+
+  it("sem marcadores não há chip nem tick colorido", () => {
+    const html = render();
+
+    expect(html).not.toContain("do ciclo do cartão");
+    expect(html).not.toContain("left:");
+  });
+});
+
 describe("MonthSpendCard (tendência do herói)", () => {
   it("sem trend não renderiza o sparkline", () => {
     const html = render();

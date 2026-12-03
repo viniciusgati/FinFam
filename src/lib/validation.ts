@@ -9,6 +9,7 @@
  */
 import { z } from "zod";
 
+import { CARD_COLOR_PATTERN } from "./card-cycle";
 import { CONSUMPTION_MODES } from "./consumption-mode";
 import { MAX_INSTALLMENTS_TOTAL } from "./invoices";
 
@@ -86,11 +87,20 @@ export const fixedExpenseUpdateSchema = fixedExpenseFields
   .partial()
   .superRefine(refinePeriod);
 
+const CARD_COLOR_MESSAGE = "Cor do cartão inválida";
+
+const cardColorSchema = z
+  .string()
+  .regex(CARD_COLOR_PATTERN, CARD_COLOR_MESSAGE)
+  .transform((value) => value.toLowerCase())
+  .nullish();
+
 const creditCardFields = z.object({
   name: nameSchema,
   limitCents: amountCentsSchema.nullish(),
   closingDay: daySchema,
   dueDay: daySchema,
+  color: cardColorSchema,
   active: z.boolean(),
 });
 

@@ -58,16 +58,54 @@ describe("creditCardCreateSchema", () => {
       creditCardCreateSchema.safeParse({ ...validCard, dueDay: 32 }).success,
     ).toBe(false);
   });
+
+  it("aceita cor hex (#rrggbb) normalizada em minúsculas, nula e ausente", () => {
+    const parsed = creditCardCreateSchema.safeParse({
+      ...validCard,
+      color: "#7C3AED",
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.color).toBe("#7c3aed");
+
+    expect(
+      creditCardCreateSchema.safeParse({ ...validCard, color: null }).success,
+    ).toBe(true);
+    expect(
+      creditCardCreateSchema.safeParse(validCard).data?.color,
+    ).toBeUndefined();
+  });
+
+  it("rejeita cor fora do padrão #rrggbb", () => {
+    expect(
+      creditCardCreateSchema.safeParse({ ...validCard, color: "red" }).success,
+    ).toBe(false);
+    expect(
+      creditCardCreateSchema.safeParse({ ...validCard, color: "#fff" }).success,
+    ).toBe(false);
+    expect(
+      creditCardCreateSchema.safeParse({ ...validCard, color: "#12345" })
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe("creditCardUpdateSchema", () => {
   it("aceita edição parcial", () => {
     expect(creditCardUpdateSchema.safeParse({ active: false }).success).toBe(true);
     expect(creditCardUpdateSchema.safeParse({ closingDay: 15 }).success).toBe(true);
+    expect(creditCardUpdateSchema.safeParse({ color: "#16A34A" }).success).toBe(
+      true,
+    );
   });
 
   it("rejeita dia inválido em edição parcial", () => {
     expect(creditCardUpdateSchema.safeParse({ closingDay: 40 }).success).toBe(false);
+  });
+
+  it("rejeita cor inválida em edição parcial", () => {
+    expect(creditCardUpdateSchema.safeParse({ color: "#47556" }).success).toBe(
+      false,
+    );
   });
 });
 

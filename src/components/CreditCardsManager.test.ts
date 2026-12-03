@@ -1,5 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import CreditCardsManager, {
   type CardPurchaseData,
@@ -18,6 +20,7 @@ const CARD: CreditCardData = {
   limitCents: 200000,
   closingDay: 20,
   dueDay: 5,
+  color: null,
   active: true,
 };
 
@@ -37,6 +40,13 @@ const PURCHASE: CardPurchaseData = {
     dueDay: 5,
   },
 };
+
+function readSource(relativePath: string): string {
+  return readFileSync(
+    fileURLToPath(new URL(relativePath, import.meta.url)),
+    "utf8",
+  );
+}
 
 function render(
   cards: CreditCardData[] = [CARD],
@@ -83,6 +93,7 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
     limitCents: null,
     closingDay: 10,
     dueDay: 15,
+    color: null,
     active: true,
   };
 
@@ -184,6 +195,29 @@ describe("CreditCardsManager — extrato por cartão por fatura", () => {
   });
 });
 
+describe("CreditCardsManager — cor do cartão (wiring dos riscos por cartão)", () => {
+  // O formulário só renderiza aberto (`openForm === "card"`), que o render
+  // estático não atinge: o wiring fica por fonte, como em item-table-wiring.
+  const source = readSource("./CreditCardsManager.tsx");
+
+  it("o formulário oferece a paleta fixa e a opção Automática", () => {
+    expect(source).toContain('from "@/lib/card-cycle"');
+    expect(source).toContain("CARD_COLOR_OPTIONS.map(");
+    expect(source).toContain("Automática");
+    // Cada swatch é um botão de paleta com rótulo acessível.
+    expect(source).toContain('aria-label={`Cor ${option.label}`}');
+  });
+
+  it("o payload envia a cor escolhida; Automática envia null", () => {
+    expect(source).toContain("color: cardColor === \"\" ? null : cardColor,");
+  });
+
+  it("editar cartão pré-carrega a cor cadastrada; reset volta para Automática", () => {
+    expect(source).toContain("setCardColor(card.color ?? \"\")");
+    expect(source).toContain("setCardColor(\"\");");
+  });
+});
+
 describe("CreditCardsManager (fuso da competência)", () => {
   it("compra gravada à meia-noite UTC cai na fatura do dia certo (regressão: 02/12 em cartão que fecha dia 1)", () => {
     // O print do bug: compra de 02/12, cartão Fran (fechamento 1, vencimento
@@ -199,6 +233,7 @@ describe("CreditCardsManager (fuso da competência)", () => {
             limitCents: null,
             closingDay: 1,
             dueDay: 13,
+            color: null,
             active: true,
           },
         ],
