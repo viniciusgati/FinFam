@@ -118,7 +118,7 @@ describe("ItemTable", () => {
 
     expect(html).toContain("opacity-60");
     expect(html).toContain("animate-pulse");
-    expect(html).toContain("rounded-full bg-emerald-400");
+    expect(html).toContain("rounded-full bg-status-ok");
     expect(html).toContain('aria-busy="true"');
   });
 
@@ -143,7 +143,7 @@ describe("ItemTable", () => {
     });
 
     expect(html).toContain("bg-status-ok/10");
-    expect(html).not.toContain("bg-emerald-400");
+    expect(html).not.toContain("rounded-full bg-status-ok");
   });
 
   it("semáforo da linha: verde para positive e âmbar para attention", () => {
@@ -151,8 +151,8 @@ describe("ItemTable", () => {
       rowSignal: (item) => (item.id === "a1" ? "positive" : "attention"),
     });
 
-    expect(html.match(/rounded-full bg-emerald-400/g)?.length).toBe(1);
-    expect(html.match(/rounded-full bg-amber-400/g)?.length).toBe(1);
+    expect(html.match(/rounded-full bg-status-ok/g)?.length).toBe(1);
+    expect(html.match(/rounded-full bg-status-warn/g)?.length).toBe(1);
   });
 
   it("o semáforo pulsa enquanto a linha está busy", () => {
@@ -161,13 +161,13 @@ describe("ItemTable", () => {
       rowSignal: () => "positive",
     });
 
-    expect(html).toContain("bg-emerald-400 animate-pulse");
+    expect(html).toContain("bg-status-ok animate-pulse");
   });
 
   it("sem rowSignal, o pulso de busy aparece em verde", () => {
     const html = renderTable({ rowState: () => "busy" });
 
-    expect(html).toContain("animate-pulse rounded-full bg-emerald-400");
+    expect(html).toContain("animate-pulse rounded-full bg-status-ok");
   });
 
   it("rowTint amarelado marca a linha inteira de item inativo", () => {

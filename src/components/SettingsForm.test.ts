@@ -73,8 +73,8 @@ describe("SettingsForm", () => {
 
     expect(source).toContain("Salvando…");
     expect(source).toContain("Configuração salva com sucesso");
-    expect(source).toContain('role="status"');
-    expect(source).toContain('role="alert"');
+    expect(source).toContain('<FeedbackBanner tone="ok"');
+    expect(source).toContain('<FeedbackBanner tone="error"');
     expect(source).toContain("Não foi possível salvar. Tente novamente.");
     expect(source).toContain("disabled={saving || readOnly}");
   });

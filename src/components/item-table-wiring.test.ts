@@ -108,7 +108,7 @@ describe("tabelas de itens nas telas de listagem", () => {
     expect(html).toContain("vence dia 5");
     expect(html).toContain("1.500,00");
     expect(html).not.toContain("R$ 1.500,00");
-    expect(html).toContain("rounded-full bg-emerald-400");
+    expect(html).toContain("rounded-full bg-status-ok");
     expect(html).toContain('aria-label="Editar item: Aluguel"');
     expect(html).toContain('aria-label="Desativar item: Aluguel"');
   });
@@ -138,7 +138,7 @@ describe("tabelas de itens nas telas de listagem", () => {
 
     expect(html).toContain("bg-status-warn/10");
     expect(html).toContain("inativa");
-    expect(html).toContain("rounded-full bg-amber-400");
+    expect(html).toContain("rounded-full bg-status-warn");
     expect(html).toContain('aria-label="Reativar item: Streaming"');
   });
 
@@ -190,7 +190,7 @@ describe("tabelas de itens nas telas de listagem", () => {
     expect(html).toContain("120,00");
     expect(html).toContain("Marcar como pago");
     expect(html).toContain("Cartão — não conta no orçamento");
-    expect(html).toContain("rounded-full bg-amber-400");
+    expect(html).toContain("rounded-full bg-status-warn");
     expect(html).toContain('aria-label="Editar gasto: Mercado"');
     expect(html).toContain('aria-label="Excluir gasto: Mercado"');
   });
@@ -208,7 +208,7 @@ describe("tabelas de itens nas telas de listagem", () => {
     );
 
     expect(html).not.toContain("Marcar como pago");
-    expect(html).toContain("rounded-full bg-emerald-400");
+    expect(html).toContain("rounded-full bg-status-ok");
   });
 
   it("editar pela linha não rola a tela; pelo lápis sim (regressão mobile)", () => {

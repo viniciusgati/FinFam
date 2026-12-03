@@ -93,7 +93,7 @@ describe("QuickExpenseCard (modo entrada e wiring)", () => {
       "Registre uma entrada em segundos, sem sair do dashboard.",
     );
     expect(source).toContain("!isIncome ? (");
-    expect(source).toContain("bg-sky-600");
+    expect(source).toContain("bg-primary text-primary-contrast");
     expect(source).toContain("bg-primary");
   });
 
@@ -171,11 +171,11 @@ describe("QuickExpenseCard (fluxo de envio)", () => {
     expect(source).toContain("quickExpenseSuccessMessage(target)");
   });
 
-  it("exibe o 400 do cartão em role=status sem limpar os campos", () => {
+  it("exibe o 400 do cartão como erro sem limpar os campos", () => {
     const source = readSource("./QuickExpenseCard.tsx");
 
     expect(source).toContain("quickExpenseApiError(body)");
-    expect(source).toContain('role="status"');
+    expect(source).toContain('<FeedbackBanner tone="error"');
     expect(source).toContain("setFeedback({ kind: \"error\", message })");
     expect(source).toContain("mapQuickExpenseFieldErrors(body?.fieldErrors)");
     expect(source).toContain("NETWORK_ERROR_MESSAGE");

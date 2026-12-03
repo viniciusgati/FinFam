@@ -2,7 +2,7 @@
 
 import FeedbackBanner from "./ui/FeedbackBanner";
 import Button from "./ui/Button";
-import { fieldClass } from "./ui/field";
+import { fieldClass, fieldErrorClass } from "./ui/field";
 
 import { useRouter } from "next/navigation";
 import {
@@ -275,12 +275,7 @@ export default function ExtraIncomesManager({
       </header>
 
       {initialError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-        >
-          {initialError}
-        </p>
+        <FeedbackBanner tone="error">{initialError}</FeedbackBanner>
       ) : null}
 
       <div className="flex flex-wrap items-end gap-3">
@@ -349,7 +344,7 @@ export default function ExtraIncomesManager({
             {errors.description ? (
               <span
                 id="erro-entrada-description"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.description}
               </span>
@@ -375,7 +370,7 @@ export default function ExtraIncomesManager({
             {errors.amount ? (
               <span
                 id="erro-entrada-amount"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.amount}
               </span>
@@ -397,7 +392,7 @@ export default function ExtraIncomesManager({
             {errors.date ? (
               <span
                 id="erro-entrada-date"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.date}
               </span>

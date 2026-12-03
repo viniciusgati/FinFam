@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import { useRouter } from "next/navigation";
 import {
   parseReserveAmountInput,
@@ -101,22 +102,11 @@ export default function ReserveSnapshotForm({
       )}
 
       {feedback === "error" && (
-        <p
-          role="alert"
-          className="mt-1 text-xs text-status-danger"
-        >
-          {error ?? RESERVE_FORM_ERROR}
-        </p>
+        <FeedbackBanner tone="error">{error ?? RESERVE_FORM_ERROR}</FeedbackBanner>
       )}
 
       {feedback === "success" && (
-        <p
-          role="status"
-          aria-live="polite"
-          className="mt-1 text-xs font-medium text-status-ok"
-        >
-          {RESERVE_FORM_SUCCESS}
-        </p>
+        <FeedbackBanner tone="ok">{RESERVE_FORM_SUCCESS}</FeedbackBanner>
       )}
     </div>
   );

@@ -176,7 +176,14 @@ descrições, contas fixas e metas nunca entram no prompt.
   (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
   `text-status-*` (funciona nos dois temas); todos os painéis de
   erro/sucesso/alerta usam `border-status-*/30 + bg-status-*/10` — não há mais
-  painéis escuros fixos (`bg-*-950`) no app.
+  painéis escuros fixos (`bg-*-950`) no app. Os semáforos das tabelas
+  (`ItemTable`), as barras de progresso (`SavingsGoalCard`, `HistoryView`) e
+  as barras/marcadores do gráfico de consumo (`DailyConsumptionChart`) leem os
+  mesmos tokens (`bg-status-*`/`var(--color-status-*)`); a única cor crua
+  restante é o destaque de "hoje" do gráfico (`#059669`, constante deliberada
+  que precisa contrastar com as demais barras nos dois temas) e a paleta
+  categórica do `CategoryBreakdownCard` (matizes distintas por categoria, sem
+  semântica de status).
 - **Token de acento primário**: `--color-primary` (e hover/active/soft/contrast)
   declarado no `@theme` e sobrescrito no `.dark` (índigo). Ações, foco, seleção e
   links usam `bg-primary`/`text-primary`/`ring-primary`/`border-primary`,
@@ -186,14 +193,21 @@ descrições, contas fixas e metas nunca entram no prompt.
   `Badge` (tons de status), `Button` (primary/secondary/ghost/danger,
   `type` sempre informado), `LinkButton` (âncora CTA com a mesma aparência e
   tamanhos do `Button` — elimina âncoras com classes soltas),
-  `FeedbackBanner` (erro = `role="alert"` + `aria-live="assertive"`;
-  ok/info = `role="status"` + `aria-live="polite"`) e `field.ts` (classes
-  compartilhadas dos campos: `fieldClass` com fonte **16px** — evita o zoom
-  automático do iOS ao focar —, alvo de toque `py-2.5`, foco por anel e
-  `fieldErrorClass` para as mensagens de erro). Componentes novos preferem
-  os primitivos a classes soltas; já os usam `AppShell`, `SettingsForm`,
-  `InstallAppButton`, os submits de `GastosManager`/`FixedItemsManager`/
-  `ExtraIncomesManager` e o `FeedbackBanner` nos mesmos managers + `AppShell`.
+  `FeedbackBanner` (o **painel único de feedback** de erro/sucesso/info do
+  app: erro = `role="alert"` + `aria-live="assertive"`; ok/info =
+  `role="status"` + `aria-live="polite"`; borda/fundo nos tokens de status
+  `border-status-*/30 + bg-status-*/10` — mesma aparência em qualquer tela e
+  nos dois temas) e `field.ts` (classes compartilhadas dos campos: `fieldClass`
+  com fonte **16px** — evita o zoom automático do iOS ao focar —, alvo de
+  toque `py-2.5`, foco por anel e `fieldErrorClass` para as mensagens de
+  erro). Componentes novos preferem os primitivos a classes soltas; já os
+  usam `AppShell`, `SettingsForm`, `InstallAppButton`, todos os CRUDs
+  (`GastosManager`, `FixedItemsManager`, `ExtraIncomesManager`,
+  `ShoppingItemsManager`, `CreditCardsManager`), os formulários rápidos
+  (`QuickExpenseCard`, `QuickCardAdjustmentCard`, `ReserveSnapshotForm`,
+  `InvoiceImportPanel`) e o `PurchaseSimulator` — formulários usam
+  `fieldClass`/`fieldErrorClass` e feedback usa `FeedbackBanner`, sem classes
+  soltas repetidas.
 - **Foco**: um único tom de anel em todo o app (`focus-visible:ring-primary`,
   visível nos dois temas); estados inválidos de campo usam o token
   `border-status-danger` (nunca vermelhos crus). Ações destrutivas primárias

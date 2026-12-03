@@ -95,7 +95,7 @@ describe("PurchaseSimulator (fonte do veredito e feedbacks)", () => {
     expect(source).toContain("Simular");
     expect(source).toContain("Informe um valor maior que zero");
     expect(source).toContain("Não foi possível simular agora. Tente novamente.");
-    expect(source).toContain('role="alert"');
+    expect(source).toContain('<FeedbackBanner tone="error"');
     expect(source).toContain(
       "disabled={invalid || installmentsInvalid || status === \"loading\"}",
     );

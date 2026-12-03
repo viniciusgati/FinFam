@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { fieldClass, fieldErrorClass } from "@/components/ui/field";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import InvoiceImportPanel from "@/components/InvoiceImportPanel";
 import ItemTable, {
   PencilIcon,
@@ -913,23 +915,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
 
   return (
     <div className="space-y-6">
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
-        >
-          {success}
-        </div>
-      )}
+      {success && <FeedbackBanner tone="ok">{success}</FeedbackBanner>}
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-        >
-          {error}
-        </p>
-      )}
+      {error && <FeedbackBanner tone="error">{error}</FeedbackBanner>}
 
       {loadError && (
         <div
@@ -1000,7 +988,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               variant="primary"
               onClick={openNewCardForm}
               disabled={disabled}
-              className="mt-4 rounded-full px-5 py-2"
+              className="mt-4"
             >
               Cadastrar cartão
             </Button>
@@ -1241,7 +1229,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   <span className="text-sm font-medium text-foreground-muted">
                     Total atual da fatura
                   </span>
-                  <div className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground">
+                  <div className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2.5 text-foreground">
                     {formatCents(currentTotalCents)}
                   </div>
                 </label>
@@ -1265,14 +1253,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setAdjustmentMessage(null);
                     }}
                     disabled={loading || savingAdjustment}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       adjustmentFieldError
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {adjustmentFieldError && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {adjustmentFieldError}
                     </span>
                   )}
@@ -1295,10 +1283,10 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   }}
                   aria-invalid={adjustmentObservacaoError ? true : undefined}
                   disabled={loading || savingAdjustment}
-                  className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                  className={`${fieldClass} ${
                     adjustmentObservacaoError
-                      ? "border-status-danger"
-                      : "border-border-strong"
+                      ? "border-status-danger!"
+                      : ""
                   }`}
                 />
                 <span className="block text-xs text-foreground-muted">
@@ -1307,7 +1295,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   compra cancelada).
                 </span>
                 {adjustmentObservacaoError && (
-                  <span className="text-sm text-status-danger">
+                  <span className={fieldErrorClass}>
                     {adjustmentObservacaoError}
                   </span>
                 )}
@@ -1325,21 +1313,11 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               </div>
 
               {adjustmentMessage && (
-                <p
-                  role="status"
-                  className="rounded-lg border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
-                >
-                  {adjustmentMessage.text}
-                </p>
+                <FeedbackBanner tone="ok">{adjustmentMessage.text}</FeedbackBanner>
               )}
 
               {adjustmentError && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-                >
-                  {adjustmentError}
-                </p>
+                <FeedbackBanner tone="error">{adjustmentError}</FeedbackBanner>
               )}
             </form>
           </div>
@@ -1366,12 +1344,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             </h4>
 
             {purchaseError && (
-              <p
-                role="alert"
-                className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-              >
+              <FeedbackBanner tone="error" className="mb-4">
                 {purchaseError}
-              </p>
+              </FeedbackBanner>
             )}
 
             <form
@@ -1391,10 +1366,10 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={purchaseCardId}
                     onChange={(event) => setPurchaseCardId(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.cardId
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   >
                     <option value="">Selecione um cartão</option>
@@ -1406,7 +1381,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     ))}
                   </select>
                   {purchaseErrors.cardId && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.cardId}
                     </span>
                   )}
@@ -1424,14 +1399,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.description
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {purchaseErrors.description && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.description}
                     </span>
                   )}
@@ -1452,14 +1427,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.amount
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {purchaseErrors.amount && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.amount}
                     </span>
                   )}
@@ -1476,14 +1451,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     value={purchaseDate}
                     onChange={setPurchaseDate}
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.purchaseDate
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {purchaseErrors.purchaseDate && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.purchaseDate}
                     </span>
                   )}
@@ -1505,14 +1480,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setInstallmentNumber(event.target.value)
                     }
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.installmentNumber
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {purchaseErrors.installmentNumber && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.installmentNumber}
                     </span>
                   )}
@@ -1532,14 +1507,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       setInstallmentsTotal(event.target.value)
                     }
                     disabled={disabled}
-                    className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                    className={`${fieldClass} ${
                       purchaseErrors.installmentsTotal
-                        ? "border-status-danger"
-                        : "border-border-strong"
+                        ? "border-status-danger!"
+                        : ""
                     }`}
                   />
                   {purchaseErrors.installmentsTotal && (
-                    <span className="text-sm text-status-danger">
+                    <span className={fieldErrorClass}>
                       {purchaseErrors.installmentsTotal}
                     </span>
                   )}
@@ -1557,7 +1532,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                     list={CATEGORY_DATALIST_ID}
                     onChange={(event) => setCategory(event.target.value)}
                     disabled={disabled}
-                    className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong"
+                    className={fieldClass}
                   />
                   <CategoryDatalist suggestions={categorySuggestions} />
                 </label>
@@ -1576,14 +1551,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                       ? "Salvar alterações"
                       : "Lançar compra"}
                 </Button>
-                <button
+                <Button
                   type="button"
                   onClick={() => closeForm("purchase")}
                   disabled={disabled}
-                  className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+                  className="px-4"
                 >
                   {editingPurchaseId ? "Cancelar" : "Fechar"}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -1601,7 +1576,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   variant="primary"
                   onClick={openNewPurchaseForm}
                   disabled={disabled}
-                  className="mt-4 rounded-full px-5 py-2"
+                  className="mt-4"
                 >
                   Lançar compra
                 </Button>
@@ -1690,12 +1665,9 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
         </h3>
 
         {cardError && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-          >
+          <FeedbackBanner tone="error" className="mb-4">
             {cardError}
-          </p>
+          </FeedbackBanner>
         )}
 
         <form
@@ -1717,12 +1689,12 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={cardName}
                 onChange={(event) => setCardName(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
-                  cardErrors.name ? "border-status-danger" : "border-border-strong"
+                className={`${fieldClass} ${
+                  cardErrors.name ? "border-status-danger!" : ""
                 }`}
               />
               {cardErrors.name && (
-                <span className="text-sm text-status-danger">{cardErrors.name}</span>
+                <span className={fieldErrorClass}>{cardErrors.name}</span>
               )}
             </label>
 
@@ -1739,12 +1711,12 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={cardLimit}
                 onChange={(event) => setCardLimit(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
-                  cardErrors.limit ? "border-status-danger" : "border-border-strong"
+                className={`${fieldClass} ${
+                  cardErrors.limit ? "border-status-danger!" : ""
                 }`}
               />
               {cardErrors.limit && (
-                <span className="text-sm text-status-danger">{cardErrors.limit}</span>
+                <span className={fieldErrorClass}>{cardErrors.limit}</span>
               )}
             </label>
           </div>
@@ -1763,14 +1735,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={closingDay}
                 onChange={(event) => setClosingDay(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
+                className={`${fieldClass} ${
                   cardErrors.closingDay
-                    ? "border-status-danger"
-                    : "border-border-strong"
+                    ? "border-status-danger!"
+                    : ""
                 }`}
               />
               {cardErrors.closingDay && (
-                <span className="text-sm text-status-danger">
+                <span className={fieldErrorClass}>
                   {cardErrors.closingDay}
                 </span>
               )}
@@ -1789,12 +1761,12 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 value={dueDay}
                 onChange={(event) => setDueDay(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary disabled:bg-surface-strong ${
-                  cardErrors.dueDay ? "border-status-danger" : "border-border-strong"
+                className={`${fieldClass} ${
+                  cardErrors.dueDay ? "border-status-danger!" : ""
                 }`}
               />
               {cardErrors.dueDay && (
-                <span className="text-sm text-status-danger">
+                <span className={fieldErrorClass}>
                   {cardErrors.dueDay}
                 </span>
               )}
@@ -1814,14 +1786,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                   ? "Salvar alterações"
                   : "Cadastrar cartão"}
             </Button>
-            <button
+            <Button
               type="button"
               onClick={() => closeForm("card")}
               disabled={disabled}
-              className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+              className="px-4"
             >
               {editingCardId ? "Cancelar" : "Fechar"}
-            </button>
+            </Button>
           </div>
         </form>
       </section>

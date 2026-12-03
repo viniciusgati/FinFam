@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { fieldClass, fieldErrorClass } from "@/components/ui/field";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import { parseAmountToCents } from "@/lib/money";
 import {
   simulatePurchase,
@@ -175,8 +177,8 @@ export default function PurchaseSimulator({
             onChange={(event) => setValue(event.target.value)}
             aria-label="Valor da compra em reais"
             aria-invalid={showValidation}
-            className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary ${
-              showValidation ? "border-status-danger" : "border-border-strong"
+            className={`${fieldClass} ${
+              showValidation ? "border-status-danger!" : ""
             }`}
           />
         </label>
@@ -194,8 +196,8 @@ export default function PurchaseSimulator({
             onChange={(event) => setInstallments(event.target.value)}
             aria-label="Número de parcelas"
             aria-invalid={showInstallmentsValidation}
-            className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-primary ${
-              showInstallmentsValidation ? "border-status-danger" : "border-border-strong"
+            className={`${fieldClass} ${
+              showInstallmentsValidation ? "border-status-danger!" : ""
             }`}
           />
         </label>
@@ -211,11 +213,11 @@ export default function PurchaseSimulator({
       </form>
 
       {showValidation && (
-        <p className="text-sm text-status-danger">Informe um valor maior que zero</p>
+        <p className={fieldErrorClass}>Informe um valor maior que zero</p>
       )}
 
       {showInstallmentsValidation && (
-        <p className="text-sm text-status-danger">{INVALID_INSTALLMENTS_MESSAGE}</p>
+        <p className={fieldErrorClass}>{INVALID_INSTALLMENTS_MESSAGE}</p>
       )}
 
       {status === "loading" && (
@@ -229,9 +231,9 @@ export default function PurchaseSimulator({
       )}
 
       {status === "done" && failed && (
-        <p role="alert" className="text-sm text-status-danger">
+        <FeedbackBanner tone="error">
           Não foi possível simular agora. Tente novamente.
-        </p>
+        </FeedbackBanner>
       )}
 
       {result && (

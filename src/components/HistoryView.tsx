@@ -163,7 +163,7 @@ export default function HistoryView({ view }: HistoryViewProps) {
                   {bar.amountLabel}
                 </span>
                 <div
-                  className="w-full rounded-t-md bg-emerald-500"
+                  className="w-full rounded-t-md bg-status-ok"
                   style={{ height: `${bar.heightPercent}%` }}
                 />
                 <span className="text-xs text-foreground-muted">

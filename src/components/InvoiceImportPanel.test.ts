@@ -246,7 +246,7 @@ describe("InvoiceImportBody — resumo e sucesso", () => {
 
     expect(html).toContain("Cartão não encontrado");
     expect(html).toMatch(
-      /<p[^>]*role="alert"[^>]*aria-live="assertive"[^>]*>Cartão não encontrado<\/p>/,
+      /<p[^>]*role="alert"[^>]*aria-live="assertive"[^>]*>.*?Cartão não encontrado.*?<\/p>/,
     );
     expect(html.indexOf('role="alert"')).toBeGreaterThan(
       html.lastIndexOf("</button>"),

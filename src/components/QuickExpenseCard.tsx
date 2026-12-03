@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import LinkButton from "@/components/ui/LinkButton";
-import { fieldClass } from "@/components/ui/field";
+import { fieldClass, fieldErrorClass } from "@/components/ui/field";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import { useRouter } from "next/navigation";
 import {
   buildQuickCardPurchasePayload,
@@ -228,8 +229,8 @@ export default function QuickExpenseCard({
             onClick={() => selectEntryType("income")}
             className={`${TYPE_BUTTON_CLASSES} ${
               entryType === "income"
-                ? "bg-sky-600 text-white focus-visible:ring-sky-600"
-                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-sky-600"
+                ? "bg-primary text-primary-contrast focus-visible:ring-primary"
+                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-primary"
             }`}
           >
             Entrada
@@ -284,7 +285,7 @@ export default function QuickExpenseCard({
                 ))}
               </select>
               {errors.cardId ? (
-                <span id="erro-quick-card" className="text-sm text-status-danger">
+                <span id="erro-quick-card" className={fieldErrorClass}>
                   {errors.cardId}
                 </span>
               ) : null}
@@ -304,7 +305,7 @@ export default function QuickExpenseCard({
               className={fieldClass}
             />
             {errors.date ? (
-              <span id="erro-quick-date" className="text-sm text-status-danger">
+              <span id="erro-quick-date" className={fieldErrorClass}>
                 {errors.date}
               </span>
             ) : null}
@@ -328,7 +329,7 @@ export default function QuickExpenseCard({
             {errors.description ? (
               <span
                 id="erro-quick-description"
-                className="text-sm text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.description}
               </span>
@@ -350,7 +351,7 @@ export default function QuickExpenseCard({
               className={fieldClass}
             />
             {errors.amount ? (
-              <span id="erro-quick-amount" className="text-sm text-status-danger">
+              <span id="erro-quick-amount" className={fieldErrorClass}>
                 {errors.amount}
               </span>
             ) : null}
@@ -388,16 +389,13 @@ export default function QuickExpenseCard({
             {submitting ? "Salvando..." : "Salvar"}
           </Button>
 
-          <div
-            role="status"
-            aria-live="polite"
-            className={`min-h-5 text-sm ${
-              feedback?.kind === "error" ? "text-status-danger" : "text-status-ok"
-            }`}
-          >
-            {feedback?.kind === "success" ? successMessage : null}
-            {feedback?.kind === "error" ? feedback.message : null}
-          </div>
+          {feedback?.kind === "error" ? (
+            <FeedbackBanner tone="error">{feedback.message}</FeedbackBanner>
+          ) : feedback?.kind === "success" ? (
+            <FeedbackBanner tone="ok">{successMessage}</FeedbackBanner>
+          ) : (
+            <p aria-live="polite" className="min-h-5" />
+          )}
         </div>
         </form>
       )}

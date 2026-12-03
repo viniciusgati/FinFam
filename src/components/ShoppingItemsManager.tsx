@@ -2,7 +2,7 @@
 
 import FeedbackBanner from "./ui/FeedbackBanner";
 import Button from "./ui/Button";
-import { fieldClass } from "./ui/field";
+import { fieldClass, fieldErrorClass } from "./ui/field";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -442,7 +442,7 @@ export default function ShoppingItemsManager({
             {errors.name ? (
               <span
                 id="erro-shopping-name"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.name}
               </span>
@@ -472,7 +472,7 @@ export default function ShoppingItemsManager({
             {errors.kind ? (
               <span
                 id="erro-shopping-kind"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.kind}
               </span>
@@ -503,7 +503,7 @@ export default function ShoppingItemsManager({
             {errors.quantity ? (
               <span
                 id="erro-shopping-quantity"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.quantity}
               </span>
@@ -546,7 +546,7 @@ export default function ShoppingItemsManager({
             {errors.price ? (
               <span
                 id="erro-shopping-price"
-                className="text-xs font-normal text-status-danger"
+                className={fieldErrorClass}
               >
                 {errors.price}
               </span>
@@ -715,7 +715,7 @@ export default function ShoppingItemsManager({
                       {priceError ? (
                         <span
                           id={`erro-shopping-price-${item.id}`}
-                          className="text-xs font-normal text-status-danger"
+                          className={fieldErrorClass}
                         >
                           {priceError}
                         </span>

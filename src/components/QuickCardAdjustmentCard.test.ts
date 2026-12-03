@@ -140,7 +140,7 @@ describe("QuickCardAdjustmentCard (fonte do envio e feedbacks)", () => {
     expect(source).toContain("CARD_AMOUNT_ERROR");
     expect(source).toContain("aria-invalid={selectionInvalid}");
     expect(source).toContain("aria-invalid={amountInvalid}");
-    expect(source).toContain('role="status"');
+    expect(source).toContain("<FeedbackBanner");
     expect(source).toContain('aria-live="polite"');
   });
 

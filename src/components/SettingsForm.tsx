@@ -7,6 +7,7 @@ import {
 } from "@/lib/savings-goal";
 import Button from "./ui/Button";
 import { fieldClass } from "./ui/field";
+import FeedbackBanner from "./ui/FeedbackBanner";
 import RetryButton from "./RetryButton";
 import TermHelpLink from "./TermHelpLink";
 
@@ -137,21 +138,15 @@ export default function SettingsForm({
       )}
 
       {success && (
-        <div
-          role="status"
-          className="mb-4 rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
-        >
+        <FeedbackBanner tone="ok" className="mb-4">
           Configuração salva com sucesso
-        </div>
+        </FeedbackBanner>
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-        >
+        <FeedbackBanner tone="error" className="mb-4">
           {error}
-        </p>
+        </FeedbackBanner>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -99,7 +99,7 @@ describe("ConsumptionModeToggle (envio e feedback)", () => {
     expect(source).toContain("setMode(nextMode)");
     expect(source).toContain("setSuccess(true)");
     expect(source).toContain("router.refresh()");
-    expect(source).toContain('role="status"');
+    expect(source).toContain('<FeedbackBanner tone="ok"');
     expect(CONSUMPTION_MODE_SAVED_MESSAGE).toBe("Modo de consumo atualizado");
   });
 
@@ -118,7 +118,7 @@ describe("ConsumptionModeToggle (envio e feedback)", () => {
     expect((source.match(/setMode\(nextMode\)/g) ?? []).length).toBe(1);
     expect((source.match(/setError\(CONSUMPTION_MODE_SAVE_ERROR\)/g) ?? []).length)
       .toBe(2);
-    expect(source).toContain('role="alert"');
+    expect(source).toContain('<FeedbackBanner tone="error"');
     expect(source).toContain("setSavingMode(null)");
     expect(CONSUMPTION_MODE_SAVE_ERROR).toBe(
       "Não foi possível salvar o modo de consumo. Tente novamente.",

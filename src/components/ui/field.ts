@@ -7,7 +7,7 @@
  *   com fonte menor que 16px — no PWA da família isso "pula" a tela a cada
  *   toque. Com 16px o foco fica estável.
  * - `py-2.5`: alvo de toque de ~44px de altura no celular (uso com dedos).
- * - Foco por anel (`focus-visible:ring`) no tom esmeralda padrão do app.
+ * - Foco por anel (`focus-visible:ring`) no tom primário padrão do app.
  * - `disabled:opacity-60` já embutido: estados de salvamento ficam uniformes.
  */
 export const fieldClass =

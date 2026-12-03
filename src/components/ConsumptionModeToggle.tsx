@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import FeedbackBanner from "./ui/FeedbackBanner";
 import type { ConsumptionMode } from "@/lib/consumption-mode";
 
 export const CONSUMPTION_MODE_SAVED_MESSAGE = "Modo de consumo atualizado";
@@ -42,7 +43,7 @@ const BUTTON_CLASSES =
  * A troca é persistida via `PUT /api/settings`; o modo selecionado só muda
  * depois da resposta de sucesso (sem alteração otimista). Enquanto salva, os
  * dois botões ficam desabilitados e o escolhido mostra "Salvando…". Sucesso e
- * erro aparecem acima do grupo, em `role="status"`/`role="alert"`.
+ * erro aparecem acima do grupo, no `FeedbackBanner` único do app.
  */
 export default function ConsumptionModeToggle({
   initialMode,
@@ -86,21 +87,11 @@ export default function ConsumptionModeToggle({
   return (
     <div className="flex flex-col gap-2">
       {success && (
-        <p
-          role="status"
-          className="rounded-lg border border-status-ok/30 bg-status-ok/10 px-3 py-2 text-sm font-medium text-status-ok"
-        >
-          {CONSUMPTION_MODE_SAVED_MESSAGE}
-        </p>
+        <FeedbackBanner tone="ok">{CONSUMPTION_MODE_SAVED_MESSAGE}</FeedbackBanner>
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-status-danger/30 bg-status-danger/10 px-3 py-2 text-sm font-medium text-status-danger"
-        >
-          {error}
-        </p>
+        <FeedbackBanner tone="error">{error}</FeedbackBanner>
       )}
 
       <div

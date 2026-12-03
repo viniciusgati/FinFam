@@ -56,7 +56,7 @@ export default function SavingsGoalCard({
         className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-strong"
       >
         <div
-          className="h-full rounded-full bg-emerald-500"
+          className="h-full rounded-full bg-status-ok"
           style={{ width: `${progress.percent}%` }}
         />
       </div>

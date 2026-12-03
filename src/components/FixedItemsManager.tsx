@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
 import Button from "@/components/ui/Button";
-import { fieldClass } from "@/components/ui/field";
+import { fieldClass, fieldErrorClass } from "@/components/ui/field";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import MaskedInput from "@/components/MaskedInput";
 import ItemTable, {
   PencilIcon,
@@ -271,24 +272,13 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
 
   return (
     <div className="space-y-8">
-      {success && (
-        <div
-          role="status"
-          className="rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
-        >
-          {success}
-        </div>
-      )}
+      {success && <FeedbackBanner tone="ok">{success}</FeedbackBanner>}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-foreground">{title}</h1>
           {items.length > 0 && (
-            <Button
-              variant="primary"
-              onClick={focusForm}
-              className="rounded-full px-4 py-1.5"
-            >
+            <Button variant="primary" onClick={focusForm}>
               {ctaLabel}
             </Button>
           )}
@@ -300,7 +290,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
             <Button
               variant="primary"
               onClick={focusForm}
-              className="mt-4 rounded-full px-5 py-2"
+              className="mt-4"
             >
               {ctaLabel}
             </Button>
@@ -413,12 +403,9 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
         </h2>
 
         {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-          >
+          <FeedbackBanner tone="error" className="mb-4">
             {error}
-          </p>
+          </FeedbackBanner>
         )}
 
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -437,7 +424,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
               }`}
             />
             {fieldErrors.name && (
-              <span className="text-sm text-status-danger">{fieldErrors.name}</span>
+              <span className={fieldErrorClass}>{fieldErrors.name}</span>
             )}
           </label>
 
@@ -460,7 +447,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.amount && (
-                <span className="text-sm text-status-danger">{fieldErrors.amount}</span>
+                <span className={fieldErrorClass}>{fieldErrors.amount}</span>
               )}
             </label>
 
@@ -482,7 +469,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.day && (
-                <span className="text-sm text-status-danger">{fieldErrors.day}</span>
+                <span className={fieldErrorClass}>{fieldErrors.day}</span>
               )}
             </label>
           </div>
@@ -524,7 +511,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.startMonth && (
-                <span className="text-sm text-status-danger">
+                <span className={fieldErrorClass}>
                   {fieldErrors.startMonth}
                 </span>
               )}
@@ -547,7 +534,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 }`}
               />
               {fieldErrors.endMonth && (
-                <span className="text-sm text-status-danger">{fieldErrors.endMonth}</span>
+                <span className={fieldErrorClass}>{fieldErrors.endMonth}</span>
               )}
             </label>
           </div>

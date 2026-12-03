@@ -56,7 +56,7 @@ export default function AppShell({ user, children }: AppShellProps) {
             {logoutState === "error" ? (
               <FeedbackBanner
                 tone="error"
-                className="min-h-5 px-1"
+                className="min-h-5"
               >
                 Não foi possível sair. Tente novamente.
               </FeedbackBanner>

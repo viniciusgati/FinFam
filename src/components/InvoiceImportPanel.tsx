@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import Button from "@/components/ui/Button";
+import FeedbackBanner from "./ui/FeedbackBanner";
 import { useRouter } from "next/navigation";
 import { IMPORT_FAILURE_MESSAGE } from "@/lib/invoice-import";
 import { formatCents } from "@/lib/money";
@@ -349,22 +350,15 @@ export function InvoiceImportBody({
       )}
 
       {status !== null && (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-status-ok/30 bg-status-ok/10 px-4 py-3 text-sm font-medium text-status-ok"
-        >
+        <FeedbackBanner tone="ok" className="mt-4">
           {status}
-        </p>
+        </FeedbackBanner>
       )}
 
       {error !== null && (
-        <p
-          role="alert"
-          aria-live="assertive"
-          className="mt-4 rounded-lg border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger"
-        >
+        <FeedbackBanner tone="error" className="mt-4">
           {error}
-        </p>
+        </FeedbackBanner>
       )}
     </section>
   );

@@ -12,6 +12,15 @@ const CHART_HEIGHT = HEIGHT - PADDING_TOP;
 const MARKER_HEIGHT = 1.6;
 
 /**
+ * Barras do consumo usam o token de status do tema (`--color-status-ok`);
+ * "hoje" mantém um tom fixo mais escuro (`#059669`) de propósito: a barra
+ * destacada precisa se diferenciar das demais nos dois temas, e um único
+ * valor constante é a forma mais simples de garantir isso.
+ */
+const BAR_FILL = "var(--color-status-ok)";
+const TODAY_BAR_FILL = "#059669";
+
+/**
  * Gráfico "Consumo por dia": barras do consumo **variável** (avulsos + compras
  * do mês no cartão, pela data da compra) e marcadores de vencimento (fixas/
  * fatura) no rodapé, fora da escala. Abaixo do plot, eixo de dias: uma célula
@@ -72,7 +81,7 @@ export default function DailyConsumptionChart(props: ConsumptionChartInput) {
                     width={barWidth}
                     height={barHeight}
                     rx={0.6}
-                    fill={highlight ? "#059669" : "#34d399"}
+                    style={{ fill: highlight ? TODAY_BAR_FILL : BAR_FILL }}
                     opacity={future ? 0.35 : 1}
                   />
                   {day.obligationCents > 0 && (
@@ -82,7 +91,7 @@ export default function DailyConsumptionChart(props: ConsumptionChartInput) {
                       width={barWidth}
                       height={MARKER_HEIGHT}
                       rx={0.3}
-                      fill="#f59e0b"
+                      style={{ fill: "var(--color-status-warn)" }}
                     />
                   )}
                 </g>
@@ -125,14 +134,14 @@ export default function DailyConsumptionChart(props: ConsumptionChartInput) {
               <li className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-sm bg-emerald-400"
+                  className="h-2.5 w-2.5 rounded-sm bg-status-ok"
                 />
                 Consumo do dia
               </li>
               <li className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-sm bg-amber-500"
+                  className="h-2.5 w-2.5 rounded-sm bg-status-warn"
                 />
                 Vencimento (fixas/fatura)
               </li>

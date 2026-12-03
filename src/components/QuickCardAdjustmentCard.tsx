@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import LinkButton from "@/components/ui/LinkButton";
 import { fieldClass } from "@/components/ui/field";
+import FeedbackBanner from "@/components/ui/FeedbackBanner";
 import {
   buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
@@ -290,17 +291,17 @@ export default function QuickCardAdjustmentCard({
             {saving ? "Salvando…" : "Salvar"}
           </Button>
 
-          <div
-            role="status"
-            aria-live="polite"
-            className={`min-h-5 text-sm ${
-              feedback?.tone === "error" || error !== null
-                ? "text-status-danger"
-                : "text-status-ok"
-            }`}
-          >
-            {message}
-          </div>
+          {message !== null ? (
+            <FeedbackBanner
+              tone={
+                feedback?.tone === "error" || error !== null ? "error" : "ok"
+              }
+            >
+              {message}
+            </FeedbackBanner>
+          ) : (
+            <p aria-live="polite" className="min-h-5" />
+          )}
         </div>
       </form>
     </section>

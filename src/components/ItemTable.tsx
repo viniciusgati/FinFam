@@ -154,14 +154,14 @@ export default function ItemTable<T>({
                         aria-hidden="true"
                         className={`inline-block h-2 w-2 shrink-0 rounded-full ${
                           signal === "attention"
-                            ? "bg-amber-400"
-                            : "bg-emerald-400"
+                            ? "bg-status-warn"
+                            : "bg-status-ok"
                         }${state === "busy" ? " animate-pulse" : ""}`}
                       />
                     ) : state === "busy" ? (
                       <span
                         aria-hidden="true"
-                        className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400"
+                        className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-status-ok"
                       />
                     ) : null}
                     <div className="min-w-0 flex-1 text-base font-medium leading-snug text-foreground line-clamp-2 sm:truncate sm:text-sm sm:leading-normal">
