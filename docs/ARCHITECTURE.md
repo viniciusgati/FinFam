@@ -144,12 +144,13 @@ resultado pronto e apenas narra/prioriza. A reserva confirmada
 nulos/vazios até a migration, e `buildPeriodAnalysis` nunca lança para dados
 vazios. O cenário do seed está coberto em `period-analysis.test.ts`.
 
-No dashboard, `loadPeriodAnalysis` (`period-analysis-data.ts`) monta o
+`loadPeriodAnalysis` (`period-analysis-data.ts`) monta o
 diagnóstico do **ciclo corrente** a partir dos dados já carregados
 (`loadCycleDashboardData`) + lançamentos crus da janela de comparação; falha de
-leitura apenas esconde o card. `PeriodDiagnosisCard` é renderizado na zona
-"Explorar", antes da ajuda à família. Os textos exatos ficam em
-`period-analysis-view.ts` e são testados sem DOM.
+leitura apenas esconde o card. O motor, a rota e o `PeriodDiagnosisCard`
+continuam disponíveis, mas **não são mais renderizados na Home** — a zona
+"Explorar" saiu da composição do dashboard (revisão de produto, SPEC §4.12).
+Os textos exatos ficam em `period-analysis-view.ts` e são testados sem DOM.
 
 A reserva de emergência é confirmada em `reserve_snapshots` (um saldo por mês,
 `POST /api/reserve`) e entra no diagnóstico como cobertura/gap/reconciliação. O
@@ -165,13 +166,16 @@ descrições, contas fixas e metas nunca entram no prompt.
 ## Sistema de design (UI)
 
 - **Temas**: base **clara** com tokens do Tailwind v4; tema escuro via classe
-  `dark` no `<html>`, aplicada antes do primeiro paint por
-  `THEME_BOOTSTRAP_SCRIPT` (`src/lib/theme.ts`, funções puras + script). O
-  seletor **Sistema/Claro/Escuro** é o `ThemeToggle` (persistido em
-  `localStorage`, `THEME_STORAGE_KEY`), exibido em `/configuracoes`; com
-  "Sistema", acompanha o media query do SO. O sufixo `dark:` do Tailwind
-  funciona por classe (`@custom-variant dark`). `color-scheme` e o
-  `themeColor` do viewport são declarados para os dois temas.
+  `dark` no `<html>` e **cor de destaque** via atributo `data-theme`, ambos
+  aplicados antes do primeiro paint por `THEME_BOOTSTRAP_SCRIPT`
+  (`src/lib/theme.ts`, funções puras + script). O seletor
+  **Sistema/Claro/Escuro** é o `ThemeToggle` e o seletor da cor de destaque é
+  o `AccentToggle` (Índigo/Violeta/Rosa/Petróleo, `ACCENT_OPTIONS`); ambos
+  persistidos em `localStorage` (`THEME_STORAGE_KEY`/`ACCENT_STORAGE_KEY`) e
+  exibidos em `/configuracoes`; com "Sistema", acompanha o media query do SO.
+  O sufixo `dark:` do Tailwind funciona por classe (`@custom-variant dark`).
+  `color-scheme` e o `themeColor` do viewport são declarados para os dois
+  temas.
 - **Tokens de status**: `ok/atenção/crítico/info` declarados no `@theme`
   (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
   `text-status-*` (funciona nos dois temas); todos os painéis de
@@ -185,10 +189,16 @@ descrições, contas fixas e metas nunca entram no prompt.
   categórica do `CategoryBreakdownCard` (matizes distintas por categoria, sem
   semântica de status).
 - **Token de acento primário**: `--color-primary` (e hover/active/soft/contrast)
-  declarado no `@theme` e sobrescrito no `.dark` (índigo). Ações, foco, seleção e
-  links usam `bg-primary`/`text-primary`/`ring-primary`/`border-primary`,
-  separando o acento (ação) do verde de status (sucesso/ok). Paleta de
-  superfícies/bordas/textos modernizada (neutros frios com tint azul).
+  declarado no `@theme` (padrão Índigo) e sobrescrito por bloco
+  `[data-theme="…"]` (Violeta/Rosa/Petróleo) e por `.dark`/`.dark[data-theme]`
+  (variantes claras para contraste, com `--color-primary-contrast` escuro nos
+  acentos claros do tema escuro). Ações, foco, seleção e links usam
+  `bg-primary`/`text-primary`/`ring-primary`/`border-primary`, separando o
+  acento (ação) do verde de status (sucesso/ok) — os temas de acento **nunca**
+  tocam os tokens de status, então o verde→vermelho do dashboard tem o mesmo
+  significado em todos. Paleta de superfícies/bordas/textos em **neutros
+  quentes** (stone) nos dois temas; o brilho ambiente do `.dark body` usa
+  `color-mix` com `var(--color-primary)`, acompanhando o acento escolhido.
 - **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
   `Badge` (tons de status), `Button` (primary/secondary/ghost/danger,
   `type` sempre informado), `LinkButton` (âncora CTA com a mesma aparência e

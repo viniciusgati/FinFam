@@ -12,7 +12,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   // Ação destrutiva com os tokens de status do tema: no escuro o fundo claro
   // (#f87171) pede texto escuro para manter o contraste.
   danger:
-    "bg-status-danger text-white hover:opacity-90 dark:text-slate-950",
+    "bg-status-danger text-white hover:opacity-90 dark:text-stone-950",
 };
 
 const SIZES: Record<ButtonSize, string> = {

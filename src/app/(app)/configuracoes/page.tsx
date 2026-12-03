@@ -3,6 +3,7 @@ import ExportDataCard from "@/components/ExportDataCard";
 import Card from "@/components/ui/Card";
 import SettingsForm from "@/components/SettingsForm";
 import ThemeToggle from "@/components/ThemeToggle";
+import AccentToggle from "@/components/AccentToggle";
 import { cycleLengthDays, cycleWindow } from "@/lib/cycle";
 import { defaultSettings, getSettings } from "@/lib/settings";
 import { resolveTimeZone } from "@/lib/time";
@@ -45,6 +46,16 @@ export default async function ConfiguracoesPage() {
         </p>
         <div className="mt-4">
           <ThemeToggle />
+        </div>
+        <h3 className="mt-6 text-sm font-medium text-foreground">
+          Cor de destaque
+        </h3>
+        <p className="mt-1 text-sm text-foreground-muted">
+          Muda a cor de ações, foco, links e seleção. As cores de situação
+          (verde, âmbar, vermelho) continuam as mesmas em todos os temas.
+        </p>
+        <div className="mt-4">
+          <AccentToggle />
         </div>
       </Card>
 

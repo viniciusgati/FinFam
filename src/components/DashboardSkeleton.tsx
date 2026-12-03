@@ -51,14 +51,6 @@ export default function DashboardSkeleton() {
           <div className="h-6 w-1/3 animate-pulse rounded bg-surface-strong" />
         </section>
       </section>
-
-      <section aria-busy="true" className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium uppercase tracking-widest text-subtle">
-          Explorar
-        </h2>
-        <div className="h-40 w-full animate-pulse rounded-2xl bg-surface-strong" />
-        <div className="h-40 w-full animate-pulse rounded-2xl bg-surface-strong" />
-      </section>
     </div>
   );
 }

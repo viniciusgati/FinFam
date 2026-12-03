@@ -2,18 +2,22 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  ACCENT_OPTIONS,
+  ACCENT_STORAGE_KEY,
   THEME_BOOTSTRAP_SCRIPT,
   THEME_OPTIONS,
   THEME_STORAGE_KEY,
   resolveDarkEnabled,
+  sanitizeThemeAccent,
   sanitizeThemePreference,
   themeHtmlClass,
 } from "./theme";
 
 /**
  * Guarda o sistema de tema do FinFam: base clara com tokens do Tailwind v4,
- * tema escuro via classe `dark` no `<html>`, aplicada antes do primeiro
- * paint pelo script de bootstrap em `layout.tsx`.
+ * tema escuro via classe `dark` no `<html>`, cor de destaque via atributo
+ * `data-theme` — ambos aplicados antes do primeiro paint pelo script de
+ * bootstrap em `layout.tsx`.
  */
 
 function readAppFile(relativePath: string): string {
@@ -59,6 +63,33 @@ describe("preferência de tema (puro)", () => {
       "dark",
     ]);
   });
+
+  it("acentos: quatro temas com rótulo pt-BR e swatch da cor primária clara", () => {
+    expect(ACCENT_OPTIONS.map((option) => option.value)).toEqual([
+      "indigo",
+      "violet",
+      "rose",
+      "teal",
+    ]);
+    expect(ACCENT_OPTIONS.map((option) => option.label)).toEqual([
+      "Índigo",
+      "Violeta",
+      "Rosa",
+      "Petróleo",
+    ]);
+    for (const option of ACCENT_OPTIONS) {
+      expect(option.swatch).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  it("sanitizeThemeAccent aceita só os ids válidos; o resto vira indigo", () => {
+    expect(sanitizeThemeAccent(null)).toBe("indigo");
+    expect(sanitizeThemeAccent("")).toBe("indigo");
+    expect(sanitizeThemeAccent("azul")).toBe("indigo");
+    expect(sanitizeThemeAccent("violet")).toBe("violet");
+    expect(sanitizeThemeAccent("rose")).toBe("rose");
+    expect(sanitizeThemeAccent("teal")).toBe("teal");
+  });
 });
 
 describe("script de bootstrap", () => {
@@ -75,6 +106,17 @@ describe("script de bootstrap", () => {
   it("preferência light explícita não abre media query de escuro antes", () => {
     // `p !== "light"` garante que light nunca resolve escuro.
     expect(THEME_BOOTSTRAP_SCRIPT).toContain('p!=="light"');
+  });
+
+  it("aplica o acento persistido via data-theme antes do paint", () => {
+    expect(THEME_BOOTSTRAP_SCRIPT).toContain(ACCENT_STORAGE_KEY);
+    expect(THEME_BOOTSTRAP_SCRIPT).toContain(
+      'document.documentElement.setAttribute("data-theme",v)',
+    );
+    // Ids inválidos caem no padrão indigo.
+    expect(THEME_BOOTSTRAP_SCRIPT).toContain(
+      'a==="violet"||a==="rose"||a==="teal"?a:"indigo"',
+    );
   });
 });
 
@@ -105,6 +147,22 @@ describe("guardas do tema nos fontes", () => {
     }
   });
 
+  it("globals.css declara os quatro temas de acento via data-theme (claro e escuro)", () => {
+    const css = readAppFile("../app/globals.css");
+
+    for (const accent of ["violet", "rose", "teal"]) {
+      expect(css).toContain(`[data-theme="${accent}"]`);
+      expect(css).toContain(`.dark[data-theme="${accent}"]`);
+    }
+    // Status semânticos ficam fora dos blocos de acento: trocar a cor de
+    // destaque nunca muda o verde→vermelho do dashboard.
+    const violetBlock = css.slice(
+      css.indexOf('[data-theme="violet"]'),
+      css.indexOf('[data-theme="rose"]'),
+    );
+    expect(violetBlock).not.toContain("--color-status-");
+  });
+
   it("layout.tsx aplica o script antes do paint e não fixa o tema escuro", () => {
     const layout = readAppFile("../app/layout.tsx");
 
@@ -117,8 +175,8 @@ describe("guardas do tema nos fontes", () => {
   it("layout.tsx declara themeColor para os dois temas", () => {
     const layout = readAppFile("../app/layout.tsx");
 
-    expect(layout).toContain('"#f5f7fb"');
-    expect(layout).toContain('"#0b1120"');
+    expect(layout).toContain('"#f6f4f0"');
+    expect(layout).toContain('"#141210"');
     expect(layout).toContain('colorScheme: "light dark"');
   });
 });

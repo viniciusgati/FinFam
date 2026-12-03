@@ -179,9 +179,9 @@ describe("skeleton de carregamento da rota", () => {
     expect(skeleton).toContain("Carregando…");
   });
 
-  it("exibe as quatro zonas de decisão na ordem canônica", () => {
+  it("exibe as três zonas de decisão na ordem canônica", () => {
     const skeleton = readSource("../components/DashboardSkeleton.tsx");
-    const titles = ["Resumo do ciclo", "Ações", "Compromissos", "Explorar"];
+    const titles = ["Resumo do ciclo", "Ações", "Compromissos"];
 
     let previous = -1;
     for (const title of titles) {
@@ -194,6 +194,9 @@ describe("skeleton de carregamento da rota", () => {
     expect(skeleton.match(/animate-pulse/g)?.length).toBeGreaterThanOrEqual(
       titles.length,
     );
+    // A zona Explorar saiu do dashboard (decisão de produto): o skeleton
+    // acompanha a composição real da página.
+    expect(skeleton).not.toContain("Explorar");
   });
 
   it("o loading.tsx da rota usa o mesmo skeleton", () => {
@@ -597,13 +600,9 @@ describe("página do dashboard em zonas de decisão", () => {
     "DailyConsumptionChart",
     "CategoryBreakdownCard",
     "SavingsGoalCard",
-    "FutureCommitmentsCard",
-    "PurchaseSimulator",
-    "OpenExpensesCard",
-    "MonthReviewPanel",
   ];
 
-  it("renderiza cada um dos 14 blocos exatamente uma vez na fonte", () => {
+  it("renderiza cada um dos 9 blocos exatamente uma vez na fonte", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     for (const component of DASHBOARD_COMPONENTS) {
@@ -611,6 +610,26 @@ describe("página do dashboard em zonas de decisão", () => {
         1,
       );
     }
+  });
+
+  it("mantém fora do dashboard os blocos removidos por decisão de produto", () => {
+    const page = readSource(DASHBOARD_PAGE);
+
+    // Compromissos futuros, Posso comprar?, A pagar e a zona Explorar
+    // (diagnóstico do período + revisão do mês) saíram da composição da
+    // Home; componentes e rotas continuam no código para reuso futuro.
+    for (const removed of [
+      "<FutureCommitmentsCard",
+      "<PurchaseSimulator",
+      "<OpenExpensesCard",
+      "<MonthReviewPanel",
+      "<PeriodDiagnosisCard",
+      'case "explore":',
+    ]) {
+      expect(page).not.toContain(removed);
+    }
+    expect(page).not.toContain("loadPeriodAnalysis");
+    expect(page).not.toContain("loadOpenCycleExpenses");
   });
 
   it("carrega a lista ativa e isola falhas no bloco shopping-list", () => {
@@ -628,20 +647,6 @@ describe("página do dashboard em zonas de decisão", () => {
     // Sem itens ativos o bloco não entra no layout e nada é renderizado;
     // com itens, a lista fica ao lado do card principal (grade md 2 colunas).
     expect(page).toContain("{shoppingPlan !== null ? (");
-  });
-
-  it("inclui o bloco A pagar na zona de Compromissos", () => {
-    const page = readSource(DASHBOARD_PAGE);
-
-    const commitmentsIndex = page.indexOf('case "commitments":');
-    const openIndex = page.indexOf("<OpenExpensesCard");
-    const exploreIndex = page.indexOf('case "explore":');
-
-    expect(commitmentsIndex).toBeGreaterThanOrEqual(0);
-    expect(openIndex).toBeGreaterThan(commitmentsIndex);
-    expect(openIndex).toBeLessThan(exploreIndex);
-    expect(page).toContain('{ id: "open-expenses", state: "ok" }');
-    expect(page).toContain("loadOpenCycleExpenses");
   });
 
   it("mantém savings-goal fora das zonas quando não há meta/progresso", () => {
@@ -683,28 +688,21 @@ describe("página do dashboard em zonas de decisão", () => {
 });
 
 describe("ajuste rápido do cartão no dashboard", () => {
-  it("mantém o ajuste na zona Ações como botão + modal, junto do simulador", () => {
+  it("mantém o ajuste na zona Ações como botão + modal", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     expect(page).toContain("<QuickCardAdjustmentModal");
     expect(page).toContain('id: "card-adjustment"');
-    expect(page).toContain('id: "purchase-simulator"');
 
     // #374 preservada: o ajuste rápido fica só em Ações.
     const actionsIndex = page.indexOf('case "actions":');
     const commitmentsIndex = page.indexOf('case "commitments":');
     const adjustmentIndex = page.indexOf("<QuickCardAdjustmentModal");
-    const simulatorIndex = page.indexOf("<PurchaseSimulator");
     expect(adjustmentIndex).toBeGreaterThan(actionsIndex);
     expect(adjustmentIndex).toBeLessThan(commitmentsIndex);
-    // O simulador volta à superfície em Compromissos, abaixo de Parcelas futuras.
-    expect(simulatorIndex).toBeGreaterThan(commitmentsIndex);
-    expect(simulatorIndex).toBeGreaterThan(page.indexOf("<FutureCommitmentsCard"));
-    expect(simulatorIndex).toBeLessThan(page.indexOf("<OpenExpensesCard"));
 
     const { zones } = buildDashboardLayout([
       { id: "card-adjustment", state: "ok" },
-      { id: "purchase-simulator", state: "ok" },
     ]);
     expect(zones).toEqual([
       {
@@ -713,42 +711,7 @@ describe("ajuste rápido do cartão no dashboard", () => {
         priority: 2,
         blocks: [{ id: "card-adjustment", state: "ok" }],
       },
-      {
-        id: "commitments",
-        title: "Compromissos",
-        priority: 3,
-        blocks: [{ id: "purchase-simulator", state: "ok" }],
-      },
     ]);
-  });
-
-  it("renderiza o simulador só no ciclo corrente com a diária disponível", () => {
-    const page = readSource(DASHBOARD_PAGE);
-
-    const commitmentsIndex = page.indexOf('case "commitments":');
-    const simulatorIndex = page.indexOf("<PurchaseSimulator");
-    expect(simulatorIndex).toBeGreaterThan(commitmentsIndex);
-
-    // Condição de exibição: ciclo corrente + diária + série.
-    const start = page.lastIndexOf("{isCurrentCycle", simulatorIndex);
-    const condition = page.slice(start, simulatorIndex);
-    expect(condition).toContain("isCurrentCycle");
-    expect(condition).toContain("allowance !== null");
-    expect(condition).toContain("series !== null");
-
-    // Props ligadas ao orçamento, ritmo recente e meta.
-    const block = page.slice(simulatorIndex, page.indexOf("/>", simulatorIndex));
-    for (const prop of [
-      "freeBudgetCents={allowance.freeBudgetCents}",
-      "dailyCents={allowance.dailyCents}",
-      "remainingDays={allowance.remainingDays}",
-      "usualDailySpendCents={usualDailySpend}",
-      "savingsGoalCents={savingsGoalCents}",
-      "savingsGoalSavedCents={",
-    ]) {
-      expect(block).toContain(prop);
-    }
-    expect(block).toContain("savingsGoal?.savedCents ?? 0");
   });
 
   it("carrega os cartões no ciclo corrente e no próximo", () => {
@@ -758,20 +721,5 @@ describe("ajuste rápido do cartão no dashboard", () => {
       /if \(isCurrentCycle \|\| isNextCycle\) \{\s*cardAdjustmentData = await loadCardAdjustmentData\(/,
     );
     expect(page).toContain("invoiceMonthKeyForCycle(referenceMonthKey, cycleStartDay)");
-  });
-
-  it("renderiza o diagnóstico do período na zona Explorar", () => {
-    const page = readSource(DASHBOARD_PAGE);
-
-    const exploreIndex = page.indexOf('case "explore":');
-    const diagnosisIndex = page.indexOf("<PeriodDiagnosisCard");
-    const reviewIndex = page.indexOf("<MonthReviewPanel");
-
-    expect(exploreIndex).toBeGreaterThanOrEqual(0);
-    expect(diagnosisIndex).toBeGreaterThan(exploreIndex);
-    expect(reviewIndex).toBeGreaterThan(diagnosisIndex);
-    expect(page).toContain("loadPeriodAnalysis");
-    expect(page).toContain("periodAnalysisView");
-    expect(page).toContain("periodAnalysis !== null");
   });
 });

@@ -1,10 +1,8 @@
 import {
   loadCycleDashboardData,
-  loadOpenCycleExpenses,
   loadSavingsGoalHistory,
   resolveCycleReference,
 } from "@/lib/dashboard";
-import type { OpenExpensesSummary } from "@/lib/open-expenses";
 import {
   cycleEndCountdownLabel,
   cycleLengthDays,
@@ -13,7 +11,6 @@ import {
   dailyAllowanceScenarios,
   daysUntilCycleStart,
   remainingCycleDays,
-  usualDailySpendCents,
   type CycleWindow,
   type DailyAllowance,
 } from "@/lib/cycle";
@@ -30,7 +27,6 @@ import {
   emptyStateCopy,
   levelColor,
   monthKey,
-  monthLabel,
   type DashboardView,
 } from "@/lib/finance";
 import {
@@ -59,22 +55,12 @@ import CyclePreviewNotice from "@/components/CyclePreviewNotice";
 import LinkButton from "@/components/ui/LinkButton";
 import ConsumptionModeToggle from "@/components/ConsumptionModeToggle";
 import DashboardZones from "@/components/DashboardZones";
-import {
-  buildMonthReviewData,
-  localMonthReview,
-  monthReviewSnapshotFrom,
-} from "@/lib/ai/month-review";
 import { buildSpendAdvice, type SpendAdvice } from "@/lib/spend-advice";
-import { loadPeriodAnalysis } from "@/lib/period-analysis-data";
-import { periodAnalysisView } from "@/lib/period-analysis-view";
-import type { PeriodAnalysis } from "@/lib/period-analysis";
 import RetryButton from "@/components/RetryButton";
 import MonthNavigation from "@/components/MonthNavigation";
 import DailyConsumptionChart from "@/components/DailyConsumptionChart";
 import IncomeAllocationCard from "@/components/IncomeAllocationCard";
-import MonthReviewPanel from "@/components/MonthReviewPanel";
 import QuickCardAdjustmentModal from "@/components/QuickCardAdjustmentModal";
-import PurchaseSimulator from "@/components/PurchaseSimulator";
 import QuickExpenseModal from "@/components/QuickExpenseModal";
 import MonthSpendCard from "@/components/MonthSpendCard";
 import ShoppingListCard from "@/components/ShoppingListCard";
@@ -82,16 +68,8 @@ import { buildShoppingPlan, type ShoppingItem } from "@/lib/shopping-list";
 import { loadActiveShoppingItems } from "@/lib/shopping-items";
 import SpendAdviceCard from "@/components/SpendAdviceCard";
 import CategoryBreakdownCard from "@/components/CategoryBreakdownCard";
-import FutureCommitmentsCard from "@/components/FutureCommitmentsCard";
-import OpenExpensesCard from "@/components/OpenExpensesCard";
 import SavingsGoalCard from "@/components/SavingsGoalCard";
-import PeriodDiagnosisCard from "@/components/PeriodDiagnosisCard";
 import type { CategoryBreakdown } from "@/lib/category-breakdown";
-import type { FutureCommitmentMonth } from "@/lib/future-commitments";
-import type {
-  UpcomingBill,
-  UpcomingEndingSoon,
-} from "@/lib/upcoming";
 import { resolveTimeZone, zonedDateParts } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -134,21 +112,14 @@ export default async function DashboardPage({
   let variableExpensesCents = 0;
   let cardExpensesCents = 0;
   let invoicePaymentLabel: string | null = null;
-  let localMonthSummary = "Ainda não há dados suficientes para avaliar o mês.";
   let allowance: DailyAllowance | null = null;
   let allowanceWithoutGoal: DailyAllowance | null = null;
   let cycleIncomeCents = 0;
   let spendAdvice: SpendAdvice | null = null;
   let categoryBreakdown: CategoryBreakdown | null = null;
   let cardAdjustmentData: CardAdjustmentData | null = null;
-  let futureCommitments: FutureCommitmentMonth[] = [];
-  let upcomingBills: UpcomingBill[] = [];
-  let endingSoon: UpcomingEndingSoon[] = [];
-  let hasFutureCommitments = false;
-  let openExpenses: OpenExpensesSummary = { totalCents: 0, count: 0 };
   let shoppingItems: ShoppingItem[] = [];
   let shoppingLoadFailed = false;
-  let periodAnalysis: PeriodAnalysis | null = null;
   let cycleStartDay = defaultSettings().cycleStartDay;
   let savingsGoalCents = defaultSettings().savingsGoalCents ?? 0;
   let consumptionMode: ConsumptionMode = defaultSettings().consumptionMode;
@@ -184,7 +155,6 @@ export default async function DashboardPage({
     );
 
     const data = await loadCycleDashboardData(reference, now);
-    openExpenses = await loadOpenCycleExpenses(now);
 
     const status = computeFinanceStatus(data);
     backgroundColor = status.color;
@@ -208,19 +178,6 @@ export default async function DashboardPage({
       data.invoicePaymentCents ?? 0,
     );
     categoryBreakdown = data.categoryBreakdown;
-    futureCommitments = data.futureCommitments ?? [];
-    upcomingBills = data.upcoming?.bills ?? [];
-    endingSoon = data.upcoming?.endingSoon ?? [];
-    hasFutureCommitments =
-      futureCommitments.some((month) => month.totalCents > 0) ||
-      upcomingBills.length > 0 ||
-      endingSoon.length > 0;
-    localMonthSummary = localMonthReview(
-      buildMonthReviewData(
-        monthReviewSnapshotFrom(data),
-        data.previousMonthsCents,
-      ),
-    );
     // Ciclo futuro também mostra os números — como previsão (o aviso acima
     // explica); o estado "future" do view model fica só no histórico.
     view = dashboardView({
@@ -232,20 +189,6 @@ export default async function DashboardPage({
       projectedPercent: status.projectedPercent,
       previousPercents: data.previousPercents,
     });
-
-    // Diagnóstico do período: leitura complementar, só no ciclo corrente. Falha
-    // aqui esconde o card, mas não derruba o dashboard.
-    if (view.state === "ok" && isCurrentCycle && data.hasMovements) {
-      try {
-        periodAnalysis = await loadPeriodAnalysis({
-          data,
-          reference,
-          now,
-        });
-      } catch {
-        periodAnalysis = null;
-      }
-    }
 
     // O card de diária segue o ciclo real; só faz sentido no ciclo corrente ou
     // na previsão do próximo (com a janela inteira por decorrer). O cartão
@@ -429,19 +372,8 @@ export default async function DashboardPage({
     }
   }
 
-  // Ritmo recente de consumo do ciclo — base do simulador "Posso comprar?":
-  // avulsos + compras do cartão do ciclo, ÷ dias decorridos.
-  const usualDailySpend =
-    allowance !== null && series !== null
-      ? usualDailySpendCents({
-          variableSpentCents: variableExpensesCents + cardExpensesCents,
-          cardExpensesCents: 0,
-          elapsedDays: series.elapsedDay,
-        })
-      : null;
-
   // Os blocos disponíveis viram zonas de decisão (Resumo → Ações →
-  // Compromissos → Explorar). Cada condicional de exibição vira o estado do
+  // Compromissos). Cada condicional de exibição vira o estado do
   // bloco: o que não pode ser exibido entra como `error` e fica fora das zonas.
   const blocks: DashboardBlock[] = [
     { id: "month-spend", state: "ok" },
@@ -466,16 +398,6 @@ export default async function DashboardPage({
       state: categoryBreakdown !== null ? "ok" : "error",
     },
     { id: "savings-goal", state: savingsGoal !== null ? "ok" : "error" },
-    {
-      id: "future-commitments",
-      state: hasFutureCommitments ? "ok" : "empty",
-    },
-    {
-      id: "purchase-simulator",
-      state: isCurrentCycle && allowance !== null ? "ok" : "error",
-    },
-    { id: "open-expenses", state: "ok" },
-    { id: "month-review", state: "ok" },
   ];
   const { zones } = buildDashboardLayout(blocks);
 
@@ -662,52 +584,6 @@ export default async function DashboardPage({
                           history={savingsGoalHistoryResult}
                         />
                       )}
-
-                      <FutureCommitmentsCard
-                        months={futureCommitments}
-                        bills={upcomingBills}
-                        endingSoon={endingSoon}
-                      />
-
-                      {isCurrentCycle &&
-                        allowance !== null &&
-                        series !== null && (
-                          <PurchaseSimulator
-                            key={referenceMonthKey}
-                            freeBudgetCents={allowance.freeBudgetCents}
-                            dailyCents={allowance.dailyCents}
-                            remainingDays={allowance.remainingDays}
-                            usualDailySpendCents={usualDailySpend}
-                            savingsGoalCents={savingsGoalCents}
-                            savingsGoalSavedCents={
-                              savingsGoal?.savedCents ?? 0
-                            }
-                          />
-                        )}
-
-                      <OpenExpensesCard
-                        summary={openExpenses}
-                        emptyLabel={monthLabel(referenceMonthKey)}
-                      />
-                    </>
-                  );
-                case "explore":
-                  return (
-                    <>
-                      {periodAnalysis !== null && (
-                        <PeriodDiagnosisCard
-                          key={referenceMonthKey}
-                          view={periodAnalysisView(periodAnalysis)}
-                          monthKey={referenceMonthKey}
-                        />
-                      )}
-
-                      <MonthReviewPanel
-                        key={referenceMonthKey}
-                        monthKey={referenceMonthKey}
-                        eligible={isClosedCycle}
-                        localSummary={localMonthSummary}
-                      />
                     </>
                   );
                 default:

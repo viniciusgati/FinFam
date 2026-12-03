@@ -744,6 +744,32 @@ próprio: o veredito e o marcador entram no card principal.
   é um instrumento do "agora"). No modo `VARIABLE_BUDGET` com orçamento zero,
   o percentual do card é `0` (§4.9) e o critério é o mesmo.
 
+### 4.12 Composição atual do dashboard (revisão de produto)
+
+Esta seção **supersede** menções anteriores desta SPEC onde houver conflito.
+A Home exibe **três zonas** de decisão, nesta ordem:
+
+1. **Resumo do ciclo**: card principal (%, valores em R$, ritmo do ciclo,
+   tiles da diária), lista de compras (quando há itens ativos, em grade 70/30
+   ao lado do card) e o alerta único de ritmo (§4.7).
+2. **Ações**: lançamento rápido e ajuste rápido do cartão (botões + modais,
+   §4.4/§3.4).
+3. **Compromissos**: destino da renda, consumo por dia, gastos por categoria
+   e meta de economia.
+
+**Saíram da Home** (reduzir a extensão da página e o número de decisões
+competindo pela atenção; componentes, libs, testes e rotas continuam no
+código para reuso futuro):
+
+- "Compromissos futuros" (`FutureCommitmentsCard`);
+- "Posso comprar?" (`PurchaseSimulator`, §4.4);
+- "A pagar" (`OpenExpensesCard`);
+- a zona **"Explorar"** inteira: diagnóstico do período
+  (`PeriodDiagnosisCard`) e revisão do mês por IA (`MonthReviewPanel`, §4.4).
+
+O seletor de mês, a prévia de ciclo futuro e todos os demais comportamentos
+descritos nas seções anteriores seguem valendo.
+
 ## 5. Regras de negócio relevantes
 
 No **dashboard** (com `cycleStartDay ≠ 1`), "mês" significa a **janela do
@@ -870,6 +896,15 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   persistida no dispositivo (`localStorage`) e aplicada antes do primeiro
   paint (sem flash de tema errado). Com "Sistema", o app acompanha a troca de
   tema do sistema operacional.
+- **Cor de destaque (temas de acento)**: além do modo, a família escolhe a
+  cor de destaque entre **Índigo (padrão), Violeta, Rosa e Petróleo** em
+  `/configuracoes`. O acento muda ações, foco, links, seleção e o brilho
+  ambiente do tema escuro — **nunca** as cores semânticas de status
+  (verde/âmbar/vermelho/azul), que permanecem idênticas em todos os temas
+  para o degradê verde→vermelho do dashboard não mudar de significado. A
+  preferência é persistida no dispositivo (`localStorage`, chave
+  `finfam-accent`) e aplicada antes do primeiro paint via atributo
+  `data-theme` no `<html>`.
 - **Valores monetários em R$ no dashboard** (história #224 supersede o "apenas
   %" anterior); o percentual continua sendo o protagonista.
 - **Privacidade**: por padrão sem envio para terceiros; tudo no PostgreSQL

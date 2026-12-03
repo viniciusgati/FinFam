@@ -46,7 +46,7 @@ export default function OpenExpensesCard({
 
       <Link
         href={href}
-        className="mt-3 inline-block text-sm font-semibold text-primary dark:text-indigo-300 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="mt-3 inline-block text-sm font-semibold text-primary dark:text-primary-hover transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         Ver gastos em aberto
       </Link>

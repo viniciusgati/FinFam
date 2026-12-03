@@ -89,7 +89,7 @@ export default function AppNav({
                   aria-current={active ? "page" : undefined}
                   className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                     active
-                      ? "text-primary dark:text-indigo-300"
+                      ? "text-primary dark:text-primary-hover"
                       : "text-subtle hover:text-foreground"
                   }`}
                 >
@@ -176,7 +176,7 @@ export default function AppNav({
                     expanded ? "" : "md:px-0"
                   } ${
                     active
-                      ? "border-primary bg-primary/15 font-bold text-primary dark:text-indigo-200"
+                      ? "border-primary bg-primary/15 font-bold text-primary dark:text-primary-hover"
                       : "border-transparent text-foreground-muted hover:bg-surface-raised hover:text-foreground"
                   } ${expanded ? "" : "md:justify-center md:px-2"}`}
                 >

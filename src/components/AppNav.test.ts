@@ -63,7 +63,7 @@ describe("AppNav (markup estático)", () => {
     const tab = linkSlice(html, "/gastos");
 
     expect(tab).toContain('aria-current="page"');
-    expect(tab).toContain("dark:text-indigo-300");
+    expect(tab).toContain("dark:text-primary-hover");
 
     const inactive = linkSlice(html, "/");
     expect(inactive).not.toContain('aria-current="page"');

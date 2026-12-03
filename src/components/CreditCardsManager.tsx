@@ -929,7 +929,7 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             type="button"
             onClick={reload}
             disabled={loading}
-            className="rounded-lg bg-status-danger px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 dark:text-slate-950"
+            className="rounded-lg bg-status-danger px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 dark:text-stone-950"
           >
             Tentar novamente
           </button>
