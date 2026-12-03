@@ -889,11 +889,11 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   foco vai para o diálogo; o Tab circula apenas dentro dele e, ao fechar, o
   foco volta para o botão que abriu (funciona para teclado e leitor de tela).
 - **Tipografia e marca**: fonte Inter (auto-hospedada, funciona offline);
-  valores numéricos grandes usam dígitos tabulares. O monograma **FinFam**
-  (ladrilho com "F", `BrandMark`) aparece no login, na barra do menu e no
-  trilho lateral; os ícones do PWA (manifest, máscara e apple-touch) usam o
-  mesmo monograma, gerado por `npm run icons` a partir de
-  `public/icons/icon.svg`.
+  valores numéricos grandes usam dígitos tabulares. A marca **FinFam** — a
+  **moeda da família** (círculo na cor do acento com o recorte de pai/mãe +
+  filho, `BrandMark`) — aparece no login, na barra do menu e no trilho
+  lateral; os ícones do PWA (manifest, máscara e apple-touch) usam o mesmo
+  desenho, gerado por `npm run icons` a partir de `public/icons/icon.svg`.
 
 ## 7. Requisitos não funcionais
 

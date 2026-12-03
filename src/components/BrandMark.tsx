@@ -6,11 +6,13 @@ export interface BrandMarkProps extends Omit<SVGProps<SVGSVGElement>, "children"
 }
 
 /**
- * Monograma do FinFam: ladrilho arredondado com um "F" geométrico. O fundo
- * usa `var(--color-primary)` e o traço `var(--color-primary-contrast)` —
- * acompanha o tema de acento escolhido (e o contraste escuro no tema
- * noturno). Decorativo: sempre renderizado com `aria-hidden`; o nome
- * "FinFam" fica no texto ao lado (login, topbar e menu).
+ * Marca do FinFam: a **moeda da família** — um círculo de moeda na cor do
+ * acento (`var(--color-primary)`) com o recorte de pai/mãe + filho no
+ * centro. O recorte usa `fill-rule="evenodd"` e deixa o fundo transparecer
+ * (a família aparece na cor do que estiver atrás), então a marca funciona
+ * em qualquer tema de acento e nos dois modos. Decorativa: sempre
+ * renderizada com `aria-hidden`; o nome "FinFam" fica no texto ao lado
+ * (login, topbar e menu).
  */
 export default function BrandMark({
   size = 24,
@@ -22,37 +24,16 @@ export default function BrandMark({
       width={size}
       height={size}
       viewBox="0 0 32 32"
-      fill="none"
       aria-hidden="true"
       focusable="false"
       className={className}
       {...rest}
     >
-      <rect
-        x="1.25"
-        y="1.25"
-        width="29.5"
-        height="29.5"
-        rx="9.5"
+      {/* Moeda + recorte da família (pai/mãe + filho). */}
+      <path
+        fillRule="evenodd"
+        d="M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM14.15 11.4a2.55 2.55 0 1 1-5.1 0 2.55 2.55 0 0 1 5.1 0ZM7 22.6a4.6 4.6 0 0 1 9.2 0ZM22.55 13.2a1.95 1.95 0 1 1-3.9 0 1.95 1.95 0 0 1 3.9 0ZM17.2 23.4a3.4 3.4 0 0 1 6.8 0Z"
         fill="var(--color-primary)"
-      />
-      <path
-        d="M12.5 10v12"
-        stroke="var(--color-primary-contrast)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12.5 10h8.2"
-        stroke="var(--color-primary-contrast)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12.5 16h6.2"
-        stroke="var(--color-primary-contrast)"
-        strokeWidth="2.6"
-        strokeLinecap="round"
       />
     </svg>
   );

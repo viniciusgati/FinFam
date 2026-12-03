@@ -237,11 +237,13 @@ descrições, contas fixas e metas nunca entram no prompt.
   foco devolvido ao elemento que abriu.
 - **Tipografia e marca**: Inter variable via `next/font` (self-hosted, funciona
   offline), exposta como `--font-sans` no `<html>` e usada pelo body;
-  números grandes mantêm `tabular-nums`. O monograma `BrandMark` (ladrilho
-  com "F" em `var(--color-primary)`/`var(--color-primary-contrast)`, sempre
-  `aria-hidden`) aparece no login, na barra do celular e no trilho lateral;
-  os ícones do PWA rasterizam o mesmo desenho a partir de
-  `public/icons/icon.svg` (`npm run icons`, sharp em devDependencies).
+  números grandes mantêm `tabular-nums`. A marca `BrandMark` — a **moeda da
+  família** (círculo na cor do acento com o recorte de pai/mãe + filho em
+  `fill-rule="evenodd"`, que deixa o fundo transparecer; sempre
+  `aria-hidden`) — aparece no login, na barra do celular e no trilho
+  lateral; os ícones do PWA rasterizam o mesmo desenho (ladrilho índigo +
+  moeda branca + família em índigo) a partir de `public/icons/icon.svg`
+  (`npm run icons`, sharp em devDependencies).
 - **Microinterações**: o `%` do herói usa `CountUp` (cliente; animação rAF com
   `countUpProgress`, função pura testada; o SSR renderiza o valor final);
   a barra de progresso anima a largura via CSS; os cards das zonas entram em
