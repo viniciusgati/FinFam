@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Button from "@/components/ui/Button";
 
 interface MonthReviewPanelProps {
   monthKey: string;
@@ -65,14 +66,13 @@ export default function MonthReviewPanel({
         <h2 className="text-lg font-semibold text-foreground">
           Avaliação do mês fechado
         </h2>
-        <button
-          type="button"
+        <Button
           onClick={handleReview}
           disabled={!eligible || status === "loading"}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="disabled:cursor-not-allowed disabled:opacity-40"
         >
           {status === "loading" ? "Avaliando…" : "Avaliar mês fechado"}
-        </button>
+        </Button>
       </div>
 
       {!eligible && (

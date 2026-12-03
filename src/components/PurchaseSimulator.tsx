@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import { parseAmountToCents } from "@/lib/money";
 import {
   simulatePurchase,
@@ -199,13 +200,14 @@ export default function PurchaseSimulator({
           />
         </label>
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={invalid || installmentsInvalid || status === "loading"}
-          className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="px-5 py-2 text-base disabled:cursor-not-allowed disabled:opacity-40"
         >
           {status === "loading" ? "Consultando…" : "Simular"}
-        </button>
+        </Button>
       </form>
 
       {showValidation && (

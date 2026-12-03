@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 import {
   parseReserveAmountInput,
@@ -85,13 +86,14 @@ export default function ReserveSnapshotForm({
             }`}
           />
         </label>
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={submitting || cents === null}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="px-4 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitting ? "Salvando…" : RESERVE_FORM_BUTTON}
-        </button>
+        </Button>
       </form>
 
       {showInvalid && (

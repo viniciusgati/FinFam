@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 
 type LoginError = { message: string; kind: "credential" | "config" };
@@ -131,13 +132,14 @@ export default function LoginPage() {
             </p>
           ))}
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={loading}
-          className="w-full rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
+          className="w-full px-4 py-2 text-base"
         >
           {loading ? "Entrando..." : "Entrar"}
-        </button>
+        </Button>
       </form>
     </main>
   );

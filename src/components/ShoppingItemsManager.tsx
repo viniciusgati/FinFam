@@ -1,6 +1,7 @@
 "use client";
 
 import FeedbackBanner from "./ui/FeedbackBanner";
+import Button from "./ui/Button";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -552,14 +553,15 @@ export default function ShoppingItemsManager({
           </label>
         </div>
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={submitting}
           aria-busy={submitting}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+          className="px-4"
         >
           {submitting ? "Adicionando…" : "Adicionar item"}
-        </button>
+        </Button>
       </form>
 
       <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
@@ -692,22 +694,22 @@ export default function ShoppingItemsManager({
                         />
                       </label>
                       <div className="flex flex-wrap items-center gap-2">
-                        <button
+                        <Button
                           type="submit"
+                          variant="primary"
                           disabled={savingPrice}
                           aria-busy={savingPrice}
-                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                          className="px-3 py-1.5"
                         >
                           {savingPrice ? "Salvando…" : "Salvar preço"}
-                        </button>
-                        <button
-                          type="button"
+                        </Button>
+                        <Button
                           onClick={closePriceEditor}
                           disabled={savingPrice}
-                          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                          className="px-3 py-1.5 hover:bg-surface"
                         >
                           Cancelar
-                        </button>
+                        </Button>
                       </div>
                       {priceError ? (
                         <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Button from "@/components/ui/Button";
 import {
   fetchPeriodAiSummary,
   PERIOD_AI_BUTTON_LABEL,
@@ -54,16 +55,16 @@ export default function PeriodAiSummary({
         <h3 className="text-xs font-medium uppercase tracking-wide text-subtle">
           Leitura da IA
         </h3>
-        <button
-          type="button"
+        <Button
           onClick={handleGenerate}
           disabled={status === "loading"}
-          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+          size="sm"
+          className="px-3 font-medium disabled:cursor-not-allowed disabled:opacity-40"
         >
           {status === "loading"
             ? PERIOD_AI_LOADING_LABEL
             : PERIOD_AI_BUTTON_LABEL}
-        </button>
+        </Button>
       </div>
 
       {status === "loading" && (

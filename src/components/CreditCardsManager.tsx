@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import InvoiceImportPanel from "@/components/InvoiceImportPanel";
 import ItemTable, {
   PencilIcon,
@@ -995,14 +996,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
             <p className="mt-1 text-sm text-subtle">
               Cadastre um cartão para lançar compras e ver a fatura
             </p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={openNewCardForm}
               disabled={disabled}
-              className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="mt-4 rounded-full px-5 py-2"
             >
               Cadastrar cartão
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -1184,16 +1185,16 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
           )}
 
           <div className="mt-6 flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={openNewPurchaseForm}
               aria-expanded={openForm === "purchase"}
               aria-controls="card-purchase-panel"
               disabled={disabled}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="px-4"
             >
               Lançar compra
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => toggleForm("adjustment")}
@@ -1313,13 +1314,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               </label>
 
               <div className="flex items-center gap-3">
-                <button
+                <Button
                   type="submit"
+                  variant="primary"
                   disabled={loading || savingAdjustment}
-                  className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  className="px-5 py-2 text-base"
                 >
                   {savingAdjustment ? "Salvando…" : "Salvar total"}
-                </button>
+                </Button>
               </div>
 
               {adjustmentMessage && (
@@ -1562,17 +1564,18 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
               </div>
 
               <div className="flex items-center gap-3">
-                <button
+                <Button
                   type="submit"
+                  variant="primary"
                   disabled={disabled}
-                  className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  className="px-5 py-2 text-base"
                 >
                   {savingPurchase
                     ? "Salvando…"
                     : editingPurchaseId
                       ? "Salvar alterações"
                       : "Lançar compra"}
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => closeForm("purchase")}
@@ -1594,14 +1597,14 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
                 <p className="font-medium text-foreground-muted">
                   Nenhuma compra lançada neste cartão
                 </p>
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
                   onClick={openNewPurchaseForm}
                   disabled={disabled}
-                  className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                  className="mt-4 rounded-full px-5 py-2"
                 >
                   Lançar compra
-                </button>
+                </Button>
               </div>
             ) : (
               <ItemTable
@@ -1799,17 +1802,18 @@ export default function CreditCardsManager(props: CreditCardsManagerProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="submit"
+              variant="primary"
               disabled={disabled}
-              className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="px-5 py-2 text-base"
             >
               {savingCard
                 ? "Salvando…"
                 : editingCardId
                   ? "Salvar alterações"
                   : "Cadastrar cartão"}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => closeForm("card")}

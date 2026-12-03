@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -382,14 +383,15 @@ export default function QuickExpenseCard({
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <button
+          <Button
             type="submit"
+            variant="primary"
             disabled={submitting}
             aria-busy={submitting}
-            className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="px-5 py-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Salvando..." : "Salvar"}
-          </button>
+          </Button>
 
           <div
             role="status"

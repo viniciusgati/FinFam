@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { IMPORT_FAILURE_MESSAGE } from "@/lib/invoice-import";
 import { formatCents } from "@/lib/money";
@@ -307,14 +308,14 @@ export function InvoiceImportBody({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={onPreview}
           disabled={actionsDisabled}
-          className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+          className="px-5 py-2 text-base"
         >
           {busy === "preview" ? "Pré-visualizando…" : "Pré-visualizar"}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onConfirm}

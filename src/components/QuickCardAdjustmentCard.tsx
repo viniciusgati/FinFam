@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
 import {
   buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
@@ -282,14 +283,15 @@ export default function QuickCardAdjustmentCard({
         </label>
 
         <div className="flex flex-col gap-2">
-          <button
+          <Button
             type="submit"
+            variant="primary"
             disabled={saving}
             aria-busy={saving}
-            className="self-start rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="self-start px-5 py-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Salvando…" : "Salvar"}
-          </button>
+          </Button>
 
           <div
             role="status"
