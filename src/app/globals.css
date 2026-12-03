@@ -20,6 +20,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /*
+   * Escala de raio (cantos) do app, suavizada ~25% em relação ao padrão do
+   * Tailwind: cards `rounded-2xl` = 20px, tabelas/banners `rounded-xl` =
+   * 14px, controles (botões/campos) `rounded-lg` = 10px. Único lugar para
+   * afinar o "quão redondo" o app é — os utilitários `rounded-*` leem estes
+   * tokens.
+   */
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+
   /* Superfícies (base clara) */
   --color-canvas: #f6f4f0;
   --color-surface: #ffffff;

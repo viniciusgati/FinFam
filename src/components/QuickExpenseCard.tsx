@@ -39,7 +39,7 @@ type Feedback =
 const PIX_OPTION = "pix";
 
 const TYPE_BUTTON_CLASSES =
-  "rounded-md px-3 py-1 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+  "rounded-lg px-3 py-1 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 export interface QuickExpenseCardProps {
   categorySuggestions?: string[];

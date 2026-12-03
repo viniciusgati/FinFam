@@ -176,6 +176,13 @@ descrições, contas fixas e metas nunca entram no prompt.
   O sufixo `dark:` do Tailwind funciona por classe (`@custom-variant dark`).
   `color-scheme` e o `themeColor` do viewport são declarados para os dois
   temas.
+- **Escala de raio (cantos)**: centralizada em tokens do `@theme`
+  (`--radius-lg` 10px, `--radius-xl` 14px, `--radius-2xl` 20px) — os
+  utilitários `rounded-lg`/`rounded-xl`/`rounded-2xl` leem esses tokens,
+  então afinar o "quão redondo" o app é é uma mudança de um único lugar em
+  `globals.css`. Elementos minúsculos (swatches de legenda, topo das barras
+  do histórico) e os chips/badges em `rounded-full` ficam fora da escala de
+  propósito.
 - **Tokens de status**: `ok/atenção/crítico/info` declarados no `@theme`
   (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
   `text-status-*` (funciona nos dois temas); todos os painéis de

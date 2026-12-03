@@ -180,6 +180,16 @@ describe("guardas do tema nos fontes", () => {
     expect(css).toContain("prefers-reduced-motion");
   });
 
+  it("globals.css centraliza a escala de raio (cantos) em tokens do tema", () => {
+    const css = readAppFile("../app/globals.css");
+
+    // Os utilitários rounded-lg/xl/2xl leem estes tokens: ajustar o "quão
+    // redondo" o app é significa tocar um único lugar.
+    expect(css).toContain("--radius-lg: 0.625rem");
+    expect(css).toContain("--radius-xl: 0.875rem");
+    expect(css).toContain("--radius-2xl: 1.25rem");
+  });
+
   it("layout.tsx aplica o script antes do paint e não fixa o tema escuro", () => {
     const layout = readAppFile("../app/layout.tsx");
 
