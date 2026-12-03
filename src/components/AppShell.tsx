@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import AppNav from "./AppNav";
+import InstallAppButton from "./InstallAppButton";
 
 type LogoutState = "idle" | "loading" | "error";
 
@@ -35,6 +36,11 @@ export default function AppShell({ user, children }: AppShellProps) {
       <AppNav
         footer={
           <div className="space-y-2">
+            {/* Desktop: mesmo botão de instalação do PWA (no celular fica na
+                barra do menu). Escondido no menu do celular para não duplicar. */}
+            <div className="hidden w-full md:block">
+              <InstallAppButton className="w-full" />
+            </div>
             <p className="px-3 text-xs text-subtle">Conectado como {user}</p>
             <button
               type="button"

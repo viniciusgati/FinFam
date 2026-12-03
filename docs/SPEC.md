@@ -311,6 +311,10 @@ A cor final é interpolada continuamente (matiz de 120° → 0°) em função do
 coeficiente, produzindo o degradê verde→vermelho. A implementação de referência
 está em `src/lib/finance.ts`.
 
+O nível existe para escolher a **cor**: o card principal não exibe selo textual
+do nível ("Ok", "Atenção", "Crítico"…) — a situação é lida pela cor de fundo e
+pelo feedback do rodapé.
+
 **Projeção de fechamento da série diária.** A série diária (`buildDailySeries`
 para o mês calendário e `buildCycleDailySeries` para o ciclo — §4.1) separa cada
 dia em duas parcelas: `obligationDailyCents` (saídas fixas da janela e, no mês
@@ -825,7 +829,13 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
 
 ## 7. Requisitos não funcionais
 
-- **PWA**: instalável, com manifest e service worker.
+- **PWA**: instalável, com manifest e service worker. O botão **"Instalar
+  app"** (barra do menu no celular; rodapé do menu no desktop) captura
+  `beforeinstallprompt` e dispara o diálogo nativo — necessário porque o aviso
+  automático do Chrome é suprimido após algumas exibições/dispensas e não
+  reaparece após desinstalar. Sem o sinal (ex.: iOS Safari) o botão não
+  renderiza e o caminho é o menu do navegador; instalado (standalone), o botão
+  some.
 - **Responsivo**: prioridade para tablet (paisagem) e desktop.
 - **Valores monetários em R$ no dashboard** (história #224 supersede o "apenas
   %" anterior); o percentual continua sendo o protagonista.

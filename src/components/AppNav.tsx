@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { isActivePath, NAV_ITEMS } from "@/lib/navigation";
 import { readNavExpanded, writeNavExpanded } from "@/lib/nav-collapse";
+import InstallAppButton from "@/components/InstallAppButton";
 import { CollapseIcon, NAV_ICONS } from "@/components/NavIcons";
 
 interface AppNavProps {
@@ -51,16 +52,21 @@ export default function AppNav({
     <>
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
         <span className="text-lg font-bold text-foreground">FinFam</span>
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls="app-menu"
-          className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-        >
-          <span aria-hidden="true">{open ? "✕" : "☰"}</span>
-          <span className="sr-only">{open ? "Fechar menu" : "Abrir menu"}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Instalação do PWA: o aviso automático do Chrome não reaparece
+              após desinstalar, então o app oferece o diálogo explicitamente. */}
+          <InstallAppButton className="px-2.5 py-1.5" />
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="app-menu"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
+            <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+            <span className="sr-only">{open ? "Fechar menu" : "Abrir menu"}</span>
+          </button>
+        </div>
       </div>
 
       <nav
