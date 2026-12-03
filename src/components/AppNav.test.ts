@@ -44,7 +44,9 @@ describe("AppNav (markup estático)", () => {
 
     expect(html).toContain('aria-label="Atalhos"');
     expect(html).toContain("md:hidden");
-    expect(html).toContain("☰");
+    // O "Mais" usa o mesmo padrão SVG do resto da navegação (sem glifo de
+    // texto ☰, que destoava dos ícones desenhados).
+    expect(html).not.toContain("☰");
     expect(html).toContain("Abrir menu");
     expect(html).toContain('aria-controls="app-menu"');
     expect(html).not.toContain('aria-pressed="true"');
@@ -87,7 +89,7 @@ describe("AppNav (markup estático)", () => {
       expect(link).toContain(`>${item.label}</span>`);
       expect(link).not.toContain("md:sr-only");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(14); // 9 itens + colapsar + 4 abas
+    expect((html.match(/<svg/g) ?? []).length).toBe(15); // 9 itens + colapsar + 4 abas + Mais
   });
 
   it("menu colapsado: md:w-16, rótulos só em md:sr-only com title, ícone visível", () => {
@@ -101,7 +103,7 @@ describe("AppNav (markup estático)", () => {
       expect(link).toContain(`md:sr-only">${item.label}</span>`);
       expect(link).toContain("<svg");
     }
-    expect((html.match(/<svg/g) ?? []).length).toBe(14); // 9 itens + expandir + 4 abas
+    expect((html.match(/<svg/g) ?? []).length).toBe(15); // 9 itens + expandir + 4 abas + Mais
   });
 
   it("rota ativa mantém borda esmeralda, fundo e aria-current também colapsada", () => {

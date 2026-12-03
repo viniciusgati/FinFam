@@ -46,6 +46,10 @@ import {
   type ExpenseFilters,
 } from "@/lib/expense-filters";
 import MaskedInput from "@/components/MaskedInput";
+import {
+  fieldClass,
+  fieldErrorClass,
+} from "@/components/ui/field";
 import ItemTable, {
   PencilIcon,
   RowIconButton,
@@ -531,7 +535,7 @@ export default function GastosManager({
             onChange={(event) => handleMonthChange(event.target.value)}
             disabled={isPending}
             aria-busy={isPending}
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+            className={`${fieldClass} disabled:opacity-60`}
           >
             {monthOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -560,7 +564,7 @@ export default function GastosManager({
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Ex.: mercado"
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className={fieldClass}
           />
         </label>
 
@@ -576,7 +580,7 @@ export default function GastosManager({
                 category: event.target.value || null,
               }))
             }
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className={fieldClass}
           >
             <option value="">Todas</option>
             {categoryOptions.map((option) => (
@@ -599,7 +603,7 @@ export default function GastosManager({
                 payment: event.target.value || null,
               }))
             }
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className={fieldClass}
           >
             <option value="">Todas</option>
             {PAYMENT_METHODS.map((method) => (
@@ -622,7 +626,7 @@ export default function GastosManager({
                 status: event.target.value || null,
               }))
             }
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className={fieldClass}
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -641,7 +645,7 @@ export default function GastosManager({
               type="button"
               onClick={() => handleRemoveFilter(chip.key)}
               aria-label={`Remover filtro ${chip.label}`}
-              className="flex items-center gap-1 rounded-full border border-border-strong bg-surface-raised px-3 py-1 text-sm font-medium text-foreground transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className="flex items-center gap-1 rounded-full border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
             >
               {chip.label}
               <span aria-hidden="true">×</span>
@@ -650,7 +654,7 @@ export default function GastosManager({
           <button
             type="button"
             onClick={handleClearFilters}
-            className="rounded-lg border border-border-strong px-3 py-1 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
           >
             {CLEAR_FILTERS_LABEL}
           </button>
@@ -689,11 +693,11 @@ export default function GastosManager({
               onChange={(event) => updateField("description", event.target.value)}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? "erro-description" : undefined}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
               placeholder="Ex.: Mercado do mês"
             />
             {errors.description ? (
-              <span id="erro-description" className="text-xs font-normal text-status-danger">
+              <span id="erro-description" className={fieldErrorClass}>
                 {errors.description}
               </span>
             ) : null}
@@ -710,11 +714,11 @@ export default function GastosManager({
               onChange={(event) => updateField("amount", event.target.value)}
               aria-invalid={Boolean(errors.amount)}
               aria-describedby={errors.amount ? "erro-amount" : undefined}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
               placeholder="12,34"
             />
             {errors.amount ? (
-              <span id="erro-amount" className="text-xs font-normal text-status-danger">
+              <span id="erro-amount" className={fieldErrorClass}>
                 {errors.amount}
               </span>
             ) : null}
@@ -730,10 +734,10 @@ export default function GastosManager({
               onChange={(value) => updateField("date", value)}
               aria-invalid={Boolean(errors.date)}
               aria-describedby={errors.date ? "erro-date" : undefined}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
             {errors.date ? (
-              <span id="erro-date" className="text-xs font-normal text-status-danger">
+              <span id="erro-date" className={fieldErrorClass}>
                 {errors.date}
               </span>
             ) : null}
@@ -748,7 +752,7 @@ export default function GastosManager({
               value={form.category}
               list={CATEGORY_DATALIST_ID}
               onChange={(event) => updateField("category", event.target.value)}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
               placeholder="Ex.: Alimentação"
             />
           </label>
@@ -762,7 +766,7 @@ export default function GastosManager({
               onChange={(event) =>
                 updateField("paymentMethod", event.target.value as PaymentMethod)
               }
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             >
               {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => (
                 <option key={method} value={method}>
@@ -779,7 +783,7 @@ export default function GastosManager({
               type="checkbox"
               checked={form.paid}
               onChange={(event) => updateField("paid", event.target.checked)}
-              className="h-4 w-4 rounded border-border-strong text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className="h-4 w-4 rounded border-border-strong text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
             />
             Pago
           </label>
@@ -843,7 +847,7 @@ export default function GastosManager({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="font-medium text-status-ok underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="font-medium text-status-ok underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
               >
                 {CLEAR_FILTERS_LABEL}
               </button>
@@ -936,7 +940,7 @@ export default function GastosManager({
                       onClick={() => handleMarkPaid(expense)}
                       disabled={busy || submitting || markingId !== null}
                       aria-busy={marking}
-                      className="rounded-lg border border-status-ok/40 px-2.5 py-1.5 text-xs font-medium text-status-ok transition hover:bg-status-ok/10 disabled:opacity-60"
+                      className="rounded-lg border border-status-ok/40 px-3 py-2 text-xs font-medium text-status-ok transition hover:bg-status-ok/10 disabled:opacity-60"
                     >
                       {marking ? "Marcando..." : "Marcar como pago"}
                     </button>

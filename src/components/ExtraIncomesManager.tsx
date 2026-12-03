@@ -2,6 +2,7 @@
 
 import FeedbackBanner from "./ui/FeedbackBanner";
 import Button from "./ui/Button";
+import { fieldClass } from "./ui/field";
 
 import { useRouter } from "next/navigation";
 import {
@@ -292,7 +293,7 @@ export default function ExtraIncomesManager({
             onChange={(event) => handleMonthChange(event.target.value)}
             disabled={isPending}
             aria-busy={isPending}
-            className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+            className={`${fieldClass} disabled:opacity-60`}
           >
             {monthOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -342,7 +343,7 @@ export default function ExtraIncomesManager({
               aria-describedby={
                 errors.description ? "erro-entrada-description" : undefined
               }
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
               placeholder="Ex.: Vendi a bicicleta"
             />
             {errors.description ? (
@@ -368,7 +369,7 @@ export default function ExtraIncomesManager({
               aria-describedby={
                 errors.amount ? "erro-entrada-amount" : undefined
               }
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
               placeholder="12,34"
             />
             {errors.amount ? (
@@ -391,7 +392,7 @@ export default function ExtraIncomesManager({
               onChange={(value) => updateField("date", value)}
               aria-invalid={Boolean(errors.date)}
               aria-describedby={errors.date ? "erro-entrada-date" : undefined}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
             {errors.date ? (
               <span

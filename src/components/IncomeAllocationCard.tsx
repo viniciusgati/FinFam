@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LinkButton from "@/components/ui/LinkButton";
 import {
   buildIncomeAllocationView,
   type IncomeAllocationInput,
@@ -21,19 +21,16 @@ export default function IncomeAllocationCard(input: IncomeAllocationInput) {
       aria-label={view.title}
       className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
     >
-      <h2 className="text-sm font-semibold text-foreground-muted">
+      <h2 className="text-sm font-medium uppercase tracking-widest text-subtle">
         {view.title}
       </h2>
 
       {view.isEmpty ? (
         <div className="mt-4 flex flex-col items-start gap-3">
           <p className="text-sm text-subtle">{view.emptyMessage}</p>
-          <Link
-            href={view.emptyCtaHref}
-            className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
+          <LinkButton href={view.emptyCtaHref}>
             {view.emptyCtaLabel}
-          </Link>
+          </LinkButton>
         </div>
       ) : (
         <>

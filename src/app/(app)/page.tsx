@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   loadCycleDashboardData,
   loadOpenCycleExpenses,
@@ -57,6 +56,7 @@ import {
 } from "@/lib/dashboard-layout";
 import type { DailySeries } from "@/lib/dashboard-series";
 import CyclePreviewNotice from "@/components/CyclePreviewNotice";
+import LinkButton from "@/components/ui/LinkButton";
 import ConsumptionModeToggle from "@/components/ConsumptionModeToggle";
 import DashboardZones from "@/components/DashboardZones";
 import {
@@ -551,12 +551,9 @@ export default async function DashboardPage({
               {emptyStateCopy(view.reason).body}
             </p>
 
-            <Link
-              href={emptyStateCopy(view.reason).ctaHref}
-              className="rounded-lg bg-emerald-600 px-6 py-3 text-lg font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-            >
+            <LinkButton href={emptyStateCopy(view.reason).ctaHref} size="lg">
               {emptyStateCopy(view.reason).ctaLabel}
-            </Link>
+            </LinkButton>
           </section>
         )}
 

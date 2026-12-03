@@ -96,9 +96,6 @@ export default function MonthSpendCard({
     >
       <div className="flex flex-col gap-6 lg:gap-8">
         <header className="flex flex-col items-start gap-1">
-          <p className="text-sm font-medium uppercase tracking-widest opacity-80">
-            FinFam
-          </p>
           <h1 className="text-xl font-semibold opacity-90 sm:text-2xl">
             {heading}
           </h1>

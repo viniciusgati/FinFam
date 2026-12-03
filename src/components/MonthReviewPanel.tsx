@@ -63,7 +63,7 @@ export default function MonthReviewPanel({
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-surface p-6 text-left shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-foreground">
+        <h2 className="text-sm font-medium uppercase tracking-widest text-subtle">
           Avaliação do mês fechado
         </h2>
         <Button

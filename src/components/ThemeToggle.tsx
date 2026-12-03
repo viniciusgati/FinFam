@@ -73,7 +73,7 @@ export default function ThemeToggle() {
             value={option.value}
             checked={preference === option.value}
             onChange={handleChange}
-            className="h-4 w-4 accent-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="h-4 w-4 accent-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           />
           {option.label}
         </label>

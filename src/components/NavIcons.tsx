@@ -99,6 +99,19 @@ export const NAV_ICONS: Record<NavIconName, ReactElement> = {
   ),
 };
 
+/** Ícone do botão "Mais" da barra inferior do celular (menu completo). */
+export function MenuIcon(
+  props: Omit<SVGProps<SVGSVGElement>, "width" | "height" | "viewBox">,
+) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+    </Icon>
+  );
+}
+
 /** Ícone do controle de recolher/expandir o menu (chevron), mesmo padrão. */
 export function CollapseIcon(
   props: Omit<SVGProps<SVGSVGElement>, "width" | "height" | "viewBox">,

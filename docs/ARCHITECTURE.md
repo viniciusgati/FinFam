@@ -178,12 +178,27 @@ descrições, contas fixas e metas nunca entram no prompt.
   erro/sucesso/alerta usam `border-status-*/30 + bg-status-*/10` — não há mais
   painéis escuros fixos (`bg-*-950`) no app.
 - **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
-  `Badge` (tons de status), `Button` (primary/secondary/ghost, `type` sempre
-  informado) e `FeedbackBanner` (erro = `role="alert"` + `aria-live="assertive"`;
-  ok/info = `role="status"` + `aria-live="polite"`). Componentes novos preferem
+  `Badge` (tons de status), `Button` (primary/secondary/ghost/danger,
+  `type` sempre informado), `LinkButton` (âncora CTA com a mesma aparência e
+  tamanhos do `Button` — elimina âncoras com classes soltas),
+  `FeedbackBanner` (erro = `role="alert"` + `aria-live="assertive"`;
+  ok/info = `role="status"` + `aria-live="polite"`) e `field.ts` (classes
+  compartilhadas dos campos: `fieldClass` com fonte **16px** — evita o zoom
+  automático do iOS ao focar —, alvo de toque `py-2.5`, foco por anel e
+  `fieldErrorClass` para as mensagens de erro). Componentes novos preferem
   os primitivos a classes soltas; já os usam `AppShell`, `SettingsForm`,
   `InstallAppButton`, os submits de `GastosManager`/`FixedItemsManager`/
   `ExtraIncomesManager` e o `FeedbackBanner` nos mesmos managers + `AppShell`.
+- **Foco**: um único tom de anel em todo o app (`focus-visible:ring-emerald-500`,
+  visível nos dois temas); estados inválidos de campo usam o token
+  `border-status-danger` (nunca vermelhos crus). Ações destrutivas primárias
+  usam a variante `danger` do `Button` (texto claro no tema claro e
+  `dark:text-slate-950` no escuro, para contraste no fundo claro do token).
+- **Alvos de toque**: botões de ícone das tabelas (`RowIconButton`) têm padding
+  maior no celular (`p-2.5`) do que no desktop (`sm:p-2`); chips de filtro e
+  botões de linha seguem ~36–44px de altura. O modal (`AppModal`) faz **gestão
+  de foco**: foco inicial no painel, Tab preso entre os elementos do diálogo e
+  foco devolvido ao elemento que abriu.
 - **Tipografia**: Inter variable via `next/font` (self-hosted, funciona
   offline), exposta como `--font-sans` no `<html>` e usada pelo body;
   números grandes mantêm `tabular-nums`.

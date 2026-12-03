@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { isActivePath, MOBILE_TABS, NAV_ITEMS } from "@/lib/navigation";
 import { readNavExpanded, writeNavExpanded } from "@/lib/nav-collapse";
 import InstallAppButton from "@/components/InstallAppButton";
-import { CollapseIcon, NAV_ICONS } from "@/components/NavIcons";
+import { CollapseIcon, MenuIcon, NAV_ICONS } from "@/components/NavIcons";
 interface AppNavProps {
   footer?: ReactNode;
   /** Sair (botão compacto) exibido apenas no trilho colapsado (≥768px). */
@@ -80,7 +80,7 @@ export default function AppNav({
                 <Link
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
+                  className={`flex flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
                     active
                       ? "text-emerald-700 dark:text-emerald-300"
                       : "text-subtle hover:text-foreground"
@@ -103,9 +103,11 @@ export default function AppNav({
               onClick={() => setOpen(true)}
               aria-expanded={open}
               aria-controls="app-menu"
-              className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium text-subtle transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+              className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-3 text-[11px] font-medium text-subtle transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
             >
-              <span aria-hidden="true">☰</span>
+              <span aria-hidden="true" className="flex items-center justify-center">
+                <MenuIcon className="h-5 w-5" />
+              </span>
               <span className="sr-only">Abrir menu</span>
               Mais
             </button>
@@ -129,7 +131,7 @@ export default function AppNav({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 md:hidden"
+            className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:hidden"
           >
             Fechar menu
           </button>
@@ -141,7 +143,7 @@ export default function AppNav({
           aria-expanded={expanded}
           aria-controls="app-menu"
           title={collapseLabel}
-          className={`mb-2 hidden items-center gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 md:flex ${
+          className={`mb-2 hidden items-center gap-2 rounded-lg border border-border-strong px-3 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 md:flex ${
             expanded ? "" : "md:justify-center md:px-0"
           }`}
         >
@@ -162,7 +164,7 @@ export default function AppNav({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   title={item.label}
-                  className={`flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  className={`flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                     expanded ? "" : "md:px-0"
                   } ${
                     active

@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /** Rótulo do botão de fechar (aria-label). */
 const CLOSE_LABEL = "Fechar";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface AppModalProps {
   open: boolean;
@@ -18,6 +21,11 @@ interface AppModalProps {
  * pensado para uso com dedos: fecha no ✕, no backdrop e no Escape; trava o
  * scroll do fundo enquanto aberto. O conteúdo é o formulário em si — a
  * borda/fundo do formulário é o próprio painel.
+ *
+ * Gestão de foco: ao abrir, o foco vai para o painel; o Tab fica preso entre
+ * os elementos do diálogo (focus trap) e, ao fechar, o foco volta para o
+ * elemento que abriu — quem navega por teclado/leitor de tela não perde o
+ * contexto na página por trás.
  */
 export default function AppModal({
   open,
@@ -25,17 +33,46 @@ export default function AppModal({
   label,
   children,
 }: AppModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
     const previousOverflow = document.body.style.overflow;
+    const previousActive =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     document.body.style.overflow = "hidden";
+    // Foco inicial no painel: o próximo Tab entra no formulário.
+    panel?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === panel)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousActive?.focus();
     };
   }, [open, onClose]);
 
@@ -47,10 +84,12 @@ export default function AppModal({
       onClick={onClose}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto"
+        tabIndex={-1}
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <button

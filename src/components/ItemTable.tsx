@@ -243,7 +243,7 @@ export function RowIconButton({
       aria-label={label}
       aria-busy={busy || undefined}
       title={label}
-      className={`rounded-lg p-1.5 text-foreground-muted transition disabled:opacity-60 sm:p-2 ${toneClass}`}
+      className={`rounded-lg p-2.5 text-foreground-muted transition disabled:opacity-60 sm:p-2 ${toneClass}`}
     >
       {children}
     </button>

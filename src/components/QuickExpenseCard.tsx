@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
-import Link from "next/link";
+import LinkButton from "@/components/ui/LinkButton";
+import { fieldClass } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
 import {
   buildQuickCardPurchasePayload,
@@ -35,9 +36,6 @@ type Feedback =
   | null;
 
 const PIX_OPTION = "pix";
-
-const FIELD_CLASSES =
-  "rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2";
 
 const TYPE_BUTTON_CLASSES =
   "rounded-md px-3 py-1 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
@@ -218,8 +216,8 @@ export default function QuickExpenseCard({
             onClick={() => selectEntryType("expense")}
             className={`${TYPE_BUTTON_CLASSES} ${
               entryType === "expense"
-                ? "bg-emerald-600 text-white focus-visible:ring-emerald-600"
-                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-emerald-600"
+                ? "bg-emerald-600 text-white focus-visible:ring-emerald-500"
+                : "text-foreground-muted hover:bg-surface-raised focus-visible:ring-emerald-500"
             }`}
           >
             Despesa
@@ -257,12 +255,9 @@ export default function QuickExpenseCard({
           <p className="text-sm text-foreground-muted">
             Nenhum cartão ativo. Cadastre um cartão para lançar compras.
           </p>
-          <Link
-            href="/cartoes"
-            className="mt-3 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
+          <LinkButton href="/cartoes" className="mt-3">
             Cadastrar cartão
-          </Link>
+          </LinkButton>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
@@ -277,7 +272,7 @@ export default function QuickExpenseCard({
                 onChange={(event) => setPayment(event.target.value)}
                 aria-invalid={Boolean(errors.cardId)}
                 aria-describedby={errors.cardId ? "erro-quick-card" : undefined}
-                className={FIELD_CLASSES}
+                className={fieldClass}
               >
                 {!cardOnly ? (
                   <option value={PIX_OPTION}>Dinheiro/PIX (já pago)</option>
@@ -306,7 +301,7 @@ export default function QuickExpenseCard({
               onChange={(event) => setDate(event.target.value)}
               aria-invalid={Boolean(errors.date)}
               aria-describedby={errors.date ? "erro-quick-date" : undefined}
-              className={FIELD_CLASSES}
+              className={fieldClass}
             />
             {errors.date ? (
               <span id="erro-quick-date" className="text-sm text-status-danger">
@@ -328,7 +323,7 @@ export default function QuickExpenseCard({
               aria-describedby={
                 errors.description ? "erro-quick-description" : undefined
               }
-              className={FIELD_CLASSES}
+              className={fieldClass}
             />
             {errors.description ? (
               <span
@@ -352,7 +347,7 @@ export default function QuickExpenseCard({
               placeholder="12,34"
               aria-invalid={Boolean(errors.amount)}
               aria-describedby={errors.amount ? "erro-quick-amount" : undefined}
-              className={FIELD_CLASSES}
+              className={fieldClass}
             />
             {errors.amount ? (
               <span id="erro-quick-amount" className="text-sm text-status-danger">
@@ -372,7 +367,7 @@ export default function QuickExpenseCard({
                 list={CATEGORY_DATALIST_ID}
                 onChange={(event) => setCategory(event.target.value)}
                 placeholder="Ex.: Mercado"
-                className={FIELD_CLASSES}
+                className={fieldClass}
               />
             </label>
           ) : null}

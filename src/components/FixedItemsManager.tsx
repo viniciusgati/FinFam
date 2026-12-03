@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
 import Button from "@/components/ui/Button";
+import { fieldClass } from "@/components/ui/field";
 import MaskedInput from "@/components/MaskedInput";
 import ItemTable, {
   PencilIcon,
@@ -431,8 +432,8 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
               value={name}
               onChange={(event) => setName(event.target.value)}
               disabled={disabled}
-              className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                fieldErrors.name ? "border-red-500" : "border-border-strong"
+              className={`${fieldClass} ${
+                fieldErrors.name ? "border-status-danger!" : ""
               }`}
             />
             {fieldErrors.name && (
@@ -454,8 +455,8 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  fieldErrors.amount ? "border-red-500" : "border-border-strong"
+                className={`${fieldClass} ${
+                  fieldErrors.amount ? "border-status-danger!" : ""
                 }`}
               />
               {fieldErrors.amount && (
@@ -476,8 +477,8 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 value={day}
                 onChange={(event) => setDay(event.target.value)}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  fieldErrors.day ? "border-red-500" : "border-border-strong"
+                className={`${fieldClass} ${
+                  fieldErrors.day ? "border-status-danger!" : ""
                 }`}
               />
               {fieldErrors.day && (
@@ -499,7 +500,7 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 list={CATEGORY_DATALIST_ID}
                 onChange={(event) => setCategory(event.target.value)}
                 disabled={disabled}
-                className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong"
+                className={fieldClass}
               />
               <CategoryDatalist suggestions={categorySuggestions} />
             </label>
@@ -518,8 +519,8 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 value={startMonth}
                 onChange={setStartMonth}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  fieldErrors.startMonth ? "border-red-500" : "border-border-strong"
+                className={`${fieldClass} ${
+                  fieldErrors.startMonth ? "border-status-danger!" : ""
                 }`}
               />
               {fieldErrors.startMonth && (
@@ -541,8 +542,8 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
                 value={endMonth}
                 onChange={setEndMonth}
                 disabled={disabled}
-                className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong ${
-                  fieldErrors.endMonth ? "border-red-500" : "border-border-strong"
+                className={`${fieldClass} ${
+                  fieldErrors.endMonth ? "border-status-danger!" : ""
                 }`}
               />
               {fieldErrors.endMonth && (

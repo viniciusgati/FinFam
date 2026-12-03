@@ -14,7 +14,7 @@ export default function SpendAdviceCard({ advice }: SpendAdviceCardProps) {
     <p
       role={advice.role}
       aria-live={advice.ariaLive}
-      className={`rounded-2xl px-5 py-4 text-base font-medium ${advice.colorClass}`}
+      className={`rounded-2xl border border-current/20 px-5 py-4 text-base font-medium ${advice.colorClass}`}
     >
       {advice.message}
     </p>

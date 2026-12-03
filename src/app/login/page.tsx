@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { fieldClass } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
 
 type LoginError = { message: string; kind: "credential" | "config" };
@@ -83,7 +84,7 @@ export default function LoginPage() {
             onChange={(event) => setUser(event.target.value)}
             autoComplete="username"
             required
-            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+            className={fieldClass}
           />
         </label>
 
@@ -97,7 +98,7 @@ export default function LoginPage() {
             onChange={(event) => setPass(event.target.value)}
             autoComplete="current-password"
             required
-            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+            className={fieldClass}
           />
         </label>
 

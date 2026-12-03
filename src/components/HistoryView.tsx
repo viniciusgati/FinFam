@@ -1,6 +1,6 @@
-import Link from "next/link";
 import FutureMonthNotice from "@/components/FutureMonthNotice";
 import RetryButton from "@/components/RetryButton";
+import LinkButton from "@/components/ui/LinkButton";
 import { HISTORY_TITLE, type CategoryTrend, type HistoryViewState } from "@/lib/history";
 import { formatCents } from "@/lib/money";
 
@@ -51,12 +51,9 @@ export default function HistoryView({ view }: HistoryViewProps) {
           <h1 className="text-2xl font-bold text-foreground">{view.message}</h1>
         </header>
 
-        <Link
-          href={view.ctaHref}
-          className="rounded-lg bg-emerald-600 px-6 py-3 text-lg font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-        >
+        <LinkButton href={view.ctaHref} size="lg">
           {view.ctaLabel}
-        </Link>
+        </LinkButton>
       </section>
     );
   }

@@ -6,6 +6,7 @@ import {
   savingsGoalPreview,
 } from "@/lib/savings-goal";
 import Button from "./ui/Button";
+import { fieldClass } from "./ui/field";
 import RetryButton from "./RetryButton";
 import TermHelpLink from "./TermHelpLink";
 
@@ -167,7 +168,7 @@ export default function SettingsForm({
             value={cycleStartDay}
             onChange={(event) => setCycleStartDay(event.target.value)}
             disabled={saving || readOnly}
-            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong sm:max-w-[10rem]"
+            className={`${fieldClass} sm:max-w-[10rem]`}
           />
           <span className="block text-xs text-subtle">
             Entre 1 e 28. Use o dia de fechamento do cartão para o ciclo
@@ -192,7 +193,7 @@ export default function SettingsForm({
             value={savingsGoal}
             onChange={(event) => setSavingsGoal(event.target.value)}
             disabled={saving || readOnly}
-            className="w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-foreground outline-none focus:border-emerald-500 disabled:bg-surface-strong sm:max-w-[10rem]"
+            className={`${fieldClass} sm:max-w-[10rem]`}
           />
           <span className="block text-xs text-subtle">
             {SAVINGS_GOAL_HELP}

@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import LinkButton from "@/components/ui/LinkButton";
+import { fieldClass } from "@/components/ui/field";
 import {
   buildCardAdjustmentPayload,
   cardAdjustmentFeedback,
@@ -39,10 +40,9 @@ interface Feedback {
   message: string;
 }
 
-const FIELD_CLASSES =
-  "w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2";
+const FIELD_CLASSES = fieldClass;
 
-const INVALID_FIELD_CLASSES = "border-red-500";
+const INVALID_FIELD_CLASSES = "border-status-danger";
 
 export default function QuickCardAdjustmentCard({
   cards,
@@ -184,12 +184,9 @@ export default function QuickCardAdjustmentCard({
         <p className="mt-2 text-sm text-foreground-muted">
           Nenhum cartão ativo. Cadastre um cartão para ajustar a fatura.
         </p>
-        <Link
-          href="/cartoes"
-          className="mt-4 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-        >
+        <LinkButton href="/cartoes" className="mt-4">
           Cadastrar cartão
-        </Link>
+        </LinkButton>
       </section>
     );
   }

@@ -2,6 +2,7 @@
 
 import FeedbackBanner from "./ui/FeedbackBanner";
 import Button from "./ui/Button";
+import { fieldClass } from "./ui/field";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -436,7 +437,7 @@ export default function ShoppingItemsManager({
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "erro-shopping-name" : undefined}
               placeholder="Ex.: Leite"
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
             {errors.name ? (
               <span
@@ -462,7 +463,7 @@ export default function ShoppingItemsManager({
               }
               aria-invalid={Boolean(errors.kind)}
               aria-describedby={errors.kind ? "erro-shopping-kind" : undefined}
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             >
               <option value="">Selecione</option>
               <option value="ESSENCIAL">Essencial</option>
@@ -497,7 +498,7 @@ export default function ShoppingItemsManager({
               aria-describedby={
                 errors.quantity ? "erro-shopping-quantity" : undefined
               }
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
             {errors.quantity ? (
               <span
@@ -521,7 +522,7 @@ export default function ShoppingItemsManager({
               value={form.category}
               onChange={(event) => updateField("category", event.target.value)}
               placeholder="Ex.: Alimentação"
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
           </label>
 
@@ -540,7 +541,7 @@ export default function ShoppingItemsManager({
               aria-invalid={Boolean(errors.price)}
               aria-describedby={errors.price ? "erro-shopping-price" : undefined}
               placeholder="0,00"
-              className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className={fieldClass}
             />
             {errors.price ? (
               <span
@@ -630,7 +631,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleSearchPrice(item)}
                       disabled={busy}
                       aria-busy={searching}
-                      className="rounded-lg border border-status-ok/40 px-3 py-1.5 text-sm font-medium text-status-ok transition hover:bg-status-ok/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-status-ok/40 px-3 py-1.5 text-sm font-medium text-status-ok transition hover:bg-status-ok/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {searching ? "Pesquisando…" : "Pesquisar preço"}
                     </button>
@@ -638,7 +639,7 @@ export default function ShoppingItemsManager({
                       type="button"
                       onClick={() => openPriceEditor(item)}
                       disabled={busy}
-                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {unitPrice !== null && unitPrice > 0
                         ? "Editar preço"
@@ -649,7 +650,7 @@ export default function ShoppingItemsManager({
                       onClick={() => handleMarkPurchased(item)}
                       disabled={busy}
                       aria-busy={marking}
-                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+                      className="rounded-lg border border-border-strong bg-surface-raised px-3 py-1.5 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60"
                     >
                       {marking ? "Salvando…" : "Marcar como comprado"}
                     </button>
@@ -690,7 +691,7 @@ export default function ShoppingItemsManager({
                               : undefined
                           }
                           placeholder="0,00"
-                          className="rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                          className={`${fieldClass} bg-surface`}
                         />
                       </label>
                       <div className="flex flex-wrap items-center gap-2">

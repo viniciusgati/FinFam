@@ -841,6 +841,15 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   suave, desativada quando o sistema pede menos movimento
   (`prefers-reduced-motion`); a barra de progresso anima a largura na
   troca de mês.
+- **Formulários**: todos os campos de texto/seleção usam a mesma aparência
+  (`src/components/ui/field.ts`) — fonte de **16px** no valor digitado (o iOS
+  aplica zoom automático ao focar campos menores, o que "pulava" a tela no
+  celular), alvo de toque de ~44px no celular e foco pelo mesmo anel esmeralda
+  em todo o app. Erros de campo são anunciados junto ao campo com o mesmo
+  padrão tipográfico.
+- **Modais do dashboard** (lançamento rápido e ajuste de fatura): ao abrir, o
+  foco vai para o diálogo; o Tab circula apenas dentro dele e, ao fechar, o
+  foco volta para o botão que abriu (funciona para teclado e leitor de tela).
 - **Tipografia**: fonte Inter (auto-hospedada, funciona offline); valores
   numéricos grandes usam dígitos tabulares.
 

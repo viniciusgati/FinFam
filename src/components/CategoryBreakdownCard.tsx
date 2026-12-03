@@ -1,4 +1,4 @@
-import Link from "next/link";
+import LinkButton from "@/components/ui/LinkButton";
 import {
   categoryBreakdownView,
   type CategoryBreakdown,
@@ -49,12 +49,9 @@ export default function CategoryBreakdownCard({
       {view.isEmpty ? (
         <div className="mt-4 flex flex-col items-start gap-3">
           <p className="text-foreground-muted">{view.emptyMessage}</p>
-          <Link
-            href={view.emptyCtaHref}
-            className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
+          <LinkButton href={view.emptyCtaHref}>
             {view.emptyCtaLabel}
-          </Link>
+          </LinkButton>
         </div>
       ) : (
         <div className="mt-4 space-y-4">
