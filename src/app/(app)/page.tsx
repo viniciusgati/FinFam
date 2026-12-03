@@ -580,7 +580,7 @@ export default async function DashboardPage({
                       )}
 
                       {shoppingPlan !== null ? (
-                        <div className="grid gap-6 md:grid-cols-2 items-stretch">
+                        <div className="grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-stretch">
                           {monthSpendCard}
                           <ShoppingListCard
                             plan={shoppingPlan}

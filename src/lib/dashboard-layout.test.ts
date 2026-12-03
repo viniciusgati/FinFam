@@ -43,13 +43,15 @@ describe("layout do dashboard", () => {
     expect(page).not.toMatch(/mx-auto flex w-full/);
   });
 
-  it("coloca a lista de compras ao lado do card principal em md+", () => {
+  it("coloca a lista de compras ao lado do card principal em 70/30", () => {
     const page = readSource("../app/(app)/page.tsx");
 
     // O hero não usa mais o span de grid do layout antigo.
     expect(page).not.toContain('className={isCalendarMonth ? "" : "md:col-span-2"}');
 
-    const gridStart = page.indexOf("grid gap-6 md:grid-cols-2 items-stretch");
+    const gridStart = page.indexOf(
+      "grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-stretch",
+    );
     const month = page.indexOf("{monthSpendCard}", gridStart);
     const shopping = page.indexOf("<ShoppingListCard");
     expect(gridStart).toBeGreaterThanOrEqual(0);

@@ -607,8 +607,9 @@ um único tile `Por dia`; em ciclo fechado (sem diária calculada) nenhum tile
 aparece.
 
 **Layout**: no ciclo corrente e na prévia de ciclo futuro, a **lista de
-compras fica ao lado do card principal** em grade de duas colunas
-(`md:grid-cols-2`), na zona Resumo — quando há itens ativos. Nas **Ações**
+compras fica ao lado do card principal** em grade **70/30**
+(`md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]`), na zona Resumo — quando há
+itens ativos. Nas **Ações**
 ficam dois **botões** (grade `sm:grid-cols-2`) que abrem os **modais** do
 lançamento rápido e do ajuste rápido do cartão. Em ciclo fechado, o card
 principal ocupa a largura inteira sozinho.
