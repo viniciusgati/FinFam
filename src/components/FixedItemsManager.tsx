@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categoryLabel, normalizeCategoryLabel } from "@/lib/categories";
+import Button from "@/components/ui/Button";
 import MaskedInput from "@/components/MaskedInput";
 import ItemTable, {
   PencilIcon,
@@ -282,26 +283,26 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-foreground">{title}</h1>
           {items.length > 0 && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={focusForm}
-              className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-700"
+              className="rounded-full px-4 py-1.5"
             >
               {ctaLabel}
-            </button>
+            </Button>
           )}
         </div>
 
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border-strong bg-surface-raised px-6 py-10 text-center">
             <p className="text-foreground-muted">{emptyMessage}</p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={focusForm}
-              className="mt-4 rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+              className="mt-4 rounded-full px-5 py-2"
             >
               {ctaLabel}
-            </button>
+            </Button>
           </div>
         ) : (
           <ItemTable
@@ -551,22 +552,22 @@ export default function FixedItemsManager(props: FixedItemsManagerProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="submit"
+              variant="primary"
               disabled={disabled}
-              className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="px-5 py-2 text-base"
             >
               {saving ? "Salvando…" : editingId ? "Salvar alterações" : ctaLabel}
-            </button>
+            </Button>
             {editingId && (
-              <button
-                type="button"
+              <Button
                 onClick={resetForm}
                 disabled={disabled}
-                className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised disabled:opacity-60"
+                className="px-4"
               >
                 Cancelar
-              </button>
+              </Button>
             )}
           </div>
         </form>

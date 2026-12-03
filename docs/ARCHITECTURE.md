@@ -174,16 +174,16 @@ descrições, contas fixas e metas nunca entram no prompt.
   `themeColor` do viewport são declarados para os dois temas.
 - **Tokens de status**: `ok/atenção/crítico/info` declarados no `@theme`
   (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
-  `text-status-*` (funciona nos dois temas); painéis escuros legados
-  (`bg-*-950`) são consistentes nos dois temas e migram para tokens aos
-  poucos.
+  `text-status-*` (funciona nos dois temas); todos os painéis de
+  erro/sucesso/alerta usam `border-status-*/30 + bg-status-*/10` — não há mais
+  painéis escuros fixos (`bg-*-950`) no app.
 - **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
   `Badge` (tons de status), `Button` (primary/secondary/ghost, `type` sempre
   informado) e `FeedbackBanner` (erro = `role="alert"` + `aria-live="assertive"`;
   ok/info = `role="status"` + `aria-live="polite"`). Componentes novos preferem
-  os primitivos a classes soltas; `FeedbackBanner` já substitui os blocos de
-  feedback ad hoc em `AppShell`, `GastosManager`, `ExtraIncomesManager` e
-  `ShoppingItemsManager`.
+  os primitivos a classes soltas; já os usam `AppShell`, `SettingsForm`,
+  `InstallAppButton`, os submits de `GastosManager`/`FixedItemsManager`/
+  `ExtraIncomesManager` e o `FeedbackBanner` nos mesmos managers + `AppShell`.
 - **Tipografia**: Inter variable via `next/font` (self-hosted, funciona
   offline), exposta como `--font-sans` no `<html>` e usada pelo body;
   números grandes mantêm `tabular-nums`.

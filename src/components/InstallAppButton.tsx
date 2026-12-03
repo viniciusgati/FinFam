@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { INSTALL_APP_LABEL, installAppState } from "@/lib/install";
+import Button from "./ui/Button";
 
 /** Evento `beforeinstallprompt` (Chromium): permite acionar o diálogo nativo. */
 interface BeforeInstallPromptEvent extends Event {
@@ -69,12 +70,13 @@ export default function InstallAppButton({ className = "" }: { className?: strin
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="primary"
       onClick={handleInstall}
-      className={`rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${className}`.trim()}
+      className={className}
     >
       {INSTALL_APP_LABEL}
-    </button>
+    </Button>
   );
 }

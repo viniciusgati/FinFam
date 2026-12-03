@@ -1,6 +1,7 @@
 "use client";
 
 import FeedbackBanner from "./ui/FeedbackBanner";
+import Button from "./ui/Button";
 
 import { useRouter } from "next/navigation";
 import {
@@ -403,14 +404,15 @@ export default function ExtraIncomesManager({
           </label>
         </div>
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={submitting}
           aria-busy={submitting}
-          className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="px-5 py-2"
         >
           {submitting ? "Salvando..." : "Salvar entrada"}
-        </button>
+        </Button>
       </form>
 
       <div className="space-y-3 rounded-2xl border border-border p-4">

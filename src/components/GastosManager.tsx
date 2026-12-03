@@ -1,6 +1,7 @@
 "use client";
 
 import FeedbackBanner from "./ui/FeedbackBanner";
+import Button from "./ui/Button";
 
 import { useRouter } from "next/navigation";
 import {
@@ -787,23 +788,23 @@ export default function GastosManager({
         <CategoryDatalist suggestions={categorySuggestions} />
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
+          <Button
             type="submit"
+            variant="primary"
             disabled={submitting}
             aria-busy={submitting}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+            className="px-4"
           >
             {submitting ? "Salvando..." : "Salvar"}
-          </button>
+          </Button>
           {editing ? (
-            <button
-              type="button"
+            <Button
               onClick={handleCancelEdit}
               disabled={submitting}
-              className="rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:opacity-60"
+              className="px-4"
             >
               Cancelar
-            </button>
+            </Button>
           ) : null}
           {editing ? (
             <span className="text-sm text-subtle">Editando um gasto…</span>

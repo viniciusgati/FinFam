@@ -5,7 +5,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:bg-emerald-500",
+    "bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-600",
   secondary:
     "border border-border-strong bg-surface text-foreground-muted hover:bg-surface-raised hover:text-foreground",
   ghost: "text-foreground-muted hover:bg-surface-raised hover:text-foreground",
