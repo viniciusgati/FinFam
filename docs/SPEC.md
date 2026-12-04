@@ -951,13 +951,20 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   persistida no dispositivo (`localStorage`) e aplicada antes do primeiro
   paint (sem flash de tema errado). Com "Sistema", o app acompanha a troca de
   tema do sistema operacional.
-- **Cor de destaque (temas de acento)**: além do modo, a família escolhe a
-  cor de destaque entre **Índigo (padrão), Violeta, Rosa e Petróleo** em
-  `/configuracoes`. O acento muda ações, foco, links, seleção e o brilho
-  ambiente do tema escuro — **nunca** as cores semânticas de status
-  (verde/âmbar/vermelho/azul), que permanecem idênticas em todos os temas
-  para o degradê verde→vermelho do dashboard não mudar de significado. A
-  preferência é persistida no dispositivo (`localStorage`, chave
+- **Cor de destaque (temas de acento)**: além do modo, a família escolhe o
+  tema de acento em `/configuracoes`: **Neon 8-bit (padrão), Índigo, Violeta,
+  Rosa e Petróleo**. Os temas Índigo/Violeta/Rosa/Petróleo mudam só a cor
+  primária (ações, foco, links, seleção) e o brilho ambiente do tema escuro —
+  **nunca** as cores semânticas de status (verde/âmbar/vermelho/azul), para o
+  degradê verde→vermelho do dashboard não mudar de significado.
+- **Neon 8-bit (skin cyberpunk)**: o tema padrão é uma skin **escura
+  completa** inspirada em 8-bit/Neuromancer — fundo roxo quase preto, **rosa-
+  choque** como primário e **verde neon** no status ok (âmbar/ciano no
+  atenção/info), **fonte pixel** (Press Start 2P) nos títulos, no `%` do herói
+  e na marca, **cantos quadrados** (raio 0), grade CRT + scanlines no fundo e
+  glow neon nos cards. Os status continuam semânticos (verde=ok, âmbar=
+  atenção, rosa=crítico); o herói mantém o degradê de situação.
+- A preferência é persistida no dispositivo (`localStorage`, chave
   `finfam-accent`) e aplicada antes do primeiro paint via atributo
   `data-theme` no `<html>`.
 - **Valores monetários em R$ no dashboard** (história #224 supersede o "apenas

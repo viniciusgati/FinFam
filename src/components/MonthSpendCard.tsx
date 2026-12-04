@@ -193,7 +193,7 @@ export default function MonthSpendCard({
               <TermHelpLink termId="ciclo" />
             </div>
 
-            <p className="text-5xl font-black tabular-nums sm:text-7xl">
+            <p className="pixel text-5xl font-black tabular-nums sm:text-7xl">
               <CountUp value={percent} />
               <span className="align-top text-2xl sm:text-4xl">%</span>
             </p>

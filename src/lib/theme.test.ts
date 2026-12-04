@@ -64,14 +64,16 @@ describe("preferência de tema (puro)", () => {
     ]);
   });
 
-  it("acentos: quatro temas com rótulo pt-BR e swatch da cor primária clara", () => {
+  it("acentos: cinco temas com rótulo pt-BR, Neon 8-bit primeiro", () => {
     expect(ACCENT_OPTIONS.map((option) => option.value)).toEqual([
+      "cyber",
       "indigo",
       "violet",
       "rose",
       "teal",
     ]);
     expect(ACCENT_OPTIONS.map((option) => option.label)).toEqual([
+      "Neon 8-bit",
       "Índigo",
       "Violeta",
       "Rosa",
@@ -82,13 +84,15 @@ describe("preferência de tema (puro)", () => {
     }
   });
 
-  it("sanitizeThemeAccent aceita só os ids válidos; o resto vira indigo", () => {
-    expect(sanitizeThemeAccent(null)).toBe("indigo");
-    expect(sanitizeThemeAccent("")).toBe("indigo");
-    expect(sanitizeThemeAccent("azul")).toBe("indigo");
+  it("sanitizeThemeAccent aceita só os ids válidos; o resto vira cyber (padrão)", () => {
+    expect(sanitizeThemeAccent(null)).toBe("cyber");
+    expect(sanitizeThemeAccent("")).toBe("cyber");
+    expect(sanitizeThemeAccent("azul")).toBe("cyber");
+    expect(sanitizeThemeAccent("indigo")).toBe("indigo");
     expect(sanitizeThemeAccent("violet")).toBe("violet");
     expect(sanitizeThemeAccent("rose")).toBe("rose");
     expect(sanitizeThemeAccent("teal")).toBe("teal");
+    expect(sanitizeThemeAccent("cyber")).toBe("cyber");
   });
 });
 
@@ -113,15 +117,15 @@ describe("script de bootstrap", () => {
     expect(THEME_BOOTSTRAP_SCRIPT).toContain(
       'document.documentElement.setAttribute("data-theme",v)',
     );
-    // Ids inválidos caem no padrão indigo.
+    // Ids inválidos caem no padrão neon 8-bit.
     expect(THEME_BOOTSTRAP_SCRIPT).toContain(
-      'a==="violet"||a==="rose"||a==="teal"?a:"indigo"',
+      'a==="indigo"||a==="violet"||a==="rose"||a==="teal"?a:"cyber"',
     );
   });
 });
 
 describe("guardas do tema nos fontes", () => {
-  it("globals.css declara a variante dark por classe e os dois conjuntos de tokens", () => {
+  it("globals.css declara a variante dark por classe e os conjuntos de tokens", () => {
     const css = readAppFile("../app/globals.css");
 
     expect(css).toContain("@custom-variant dark");
@@ -139,11 +143,11 @@ describe("guardas do tema nos fontes", () => {
       "--color-status-danger",
       "--color-status-info",
     ]) {
-      // Declaração no @theme (claro) + sobrescrita no .dark (escuro);
+      // @theme (claro) + .dark (escuro) + [data-theme="cyber"] (neon 8-bit);
       // usos como `var(--color-*)` não contam (não terminam em ":").
       expect(
         css.match(new RegExp(`${token.replace(/-/g, "\\-")}:`, "g")),
-      ).toHaveLength(2);
+      ).toHaveLength(3);
     }
   });
 
@@ -161,6 +165,24 @@ describe("guardas do tema nos fontes", () => {
       css.indexOf('[data-theme="rose"]'),
     );
     expect(violetBlock).not.toContain("--color-status-");
+  });
+
+  it("globals.css declara a skin Neon 8-bit completa (cyber)", () => {
+    const css = readAppFile("../app/globals.css");
+
+    // Rosa-choque primário, verde neon no ok, cantos zero.
+    expect(css).toContain('[data-theme="cyber"]');
+    expect(css).toContain("--color-primary: #ff2a6d");
+    expect(css).toContain("--color-status-ok: #39ff14");
+    expect(css).toContain("--color-primary-contrast: #1a0011");
+    for (const token of ["--radius-lg", "--radius-xl", "--radius-2xl"]) {
+      expect(css).toContain(`${token}: 0;`);
+    }
+    // Grade CRT + scanlines + glow neon + fonte pixel nos títulos.
+    expect(css).toContain("repeating-linear-gradient");
+    expect(css).toContain("44px 44px");
+    expect(css).toContain(".dark[data-theme=\"cyber\"] section.shadow-sm");
+    expect(css).toContain("var(--font-pixel, monospace)");
   });
 
   it("globals.css guarda motion, shimmer e glow do escuro com reduced-motion", () => {

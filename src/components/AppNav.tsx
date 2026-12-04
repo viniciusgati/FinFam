@@ -70,7 +70,7 @@ export default function AppNav({
           inferior (botão "Mais"); o aviso automático do Chrome não reaparece
           após desinstalar, então o app oferece o diálogo explicitamente. */}
       <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
-        <span className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <span className="pixel flex items-center gap-2 text-lg font-bold text-foreground">
           <BrandMark size={24} />
           FinFam
         </span>
@@ -140,7 +140,7 @@ export default function AppNav({
         }`}
       >
         <header className="flex items-center justify-between gap-4 md:mb-2 md:px-3">
-          <span className="flex items-center gap-2 text-lg font-bold text-foreground">
+          <span className="pixel flex items-center gap-2 text-lg font-bold text-foreground">
             <BrandMark size={24} />
             <span className={expanded ? undefined : "md:hidden"}>FinFam</span>
           </span>

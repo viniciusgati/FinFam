@@ -166,23 +166,32 @@ descrições, contas fixas e metas nunca entram no prompt.
 ## Sistema de design (UI)
 
 - **Temas**: base **clara** com tokens do Tailwind v4; tema escuro via classe
-  `dark` no `<html>` e **cor de destaque** via atributo `data-theme`, ambos
+  `dark` no `<html>` e **tema de acento** via atributo `data-theme`, ambos
   aplicados antes do primeiro paint por `THEME_BOOTSTRAP_SCRIPT`
   (`src/lib/theme.ts`, funções puras + script). O seletor
-  **Sistema/Claro/Escuro** é o `ThemeToggle` e o seletor da cor de destaque é
-  o `AccentToggle` (Índigo/Violeta/Rosa/Petróleo, `ACCENT_OPTIONS`); ambos
-  persistidos em `localStorage` (`THEME_STORAGE_KEY`/`ACCENT_STORAGE_KEY`) e
-  exibidos em `/configuracoes`; com "Sistema", acompanha o media query do SO.
-  O sufixo `dark:` do Tailwind funciona por classe (`@custom-variant dark`).
-  `color-scheme` e o `themeColor` do viewport são declarados para os dois
-  temas.
+  **Sistema/Claro/Escuro** é o `ThemeToggle` e o seletor de acento é o
+  `AccentToggle` (**Neon 8-bit** padrão, Índigo/Violeta/Rosa/Petróleo,
+  `ACCENT_OPTIONS`); ambos persistidos em `localStorage`
+  (`THEME_STORAGE_KEY`/`ACCENT_STORAGE_KEY`) e exibidos em `/configuracoes`;
+  com "Sistema", acompanha o media query do SO. O sufixo `dark:` do Tailwind
+  funciona por classe (`@custom-variant dark`). `color-scheme` e o
+  `themeColor` do viewport são declarados para os dois temas.
+- **Neon 8-bit (`data-theme="cyber"`)**: skin **escura completa** (ignora o
+  modo claro/escuro) com fundo roxo quase preto, primário rosa-choque
+  (`#ff2a6d`), status em neon (verde `#39ff14`, âmbar, rosa, ciano), fonte
+  pixel `Press Start 2P` (`--font-pixel`, next/font) nos `h1–h4`, no `%` do
+  herói (classe `pixel`) e na marca; escala de raio zerada (cantos
+  quadrados), fundo com grade CRT + scanlines (`background-image` no
+  `[data-theme="cyber"] body`) e glow neon nos cards
+  (`[data-theme="cyber"] section.shadow-sm`). Os status seguem semânticos e o
+  degradê do herói é mantido.
 - **Escala de raio (cantos)**: centralizada em tokens do `@theme`
   (`--radius-lg` 10px, `--radius-xl` 14px, `--radius-2xl` 20px) — os
   utilitários `rounded-lg`/`rounded-xl`/`rounded-2xl` leem esses tokens,
   então afinar o "quão redondo" o app é é uma mudança de um único lugar em
-  `globals.css`. Elementos minúsculos (swatches de legenda, topo das barras
-  do histórico) e os chips/badges em `rounded-full` ficam fora da escala de
-  propósito.
+  `globals.css` (o tema `cyber` zera os três). Elementos minúsculos (swatches
+  de legenda, topo das barras do histórico) e os chips/badges em
+  `rounded-full` ficam fora da escala de propósito.
 - **Tokens de status**: `ok/atenção/crítico/info` declarados no `@theme`
   (`--color-status-*`) e sobrescritos no `.dark`. Textos de status usam
   `text-status-*` (funciona nos dois temas); todos os painéis de
@@ -196,16 +205,18 @@ descrições, contas fixas e metas nunca entram no prompt.
   categórica do `CategoryBreakdownCard` (matizes distintas por categoria, sem
   semântica de status).
 - **Token de acento primário**: `--color-primary` (e hover/active/soft/contrast)
-  declarado no `@theme` (padrão Índigo) e sobrescrito por bloco
-  `[data-theme="…"]` (Violeta/Rosa/Petróleo) e por `.dark`/`.dark[data-theme]`
-  (variantes claras para contraste, com `--color-primary-contrast` escuro nos
-  acentos claros do tema escuro). Ações, foco, seleção e links usam
+  declarado no `@theme` e sobrescrito por bloco `[data-theme="…"]`
+  (Indigo/Violeta/Rosa/Petróleo) e por `.dark`/`.dark[data-theme]` (variantes
+  claras para contraste, com `--color-primary-contrast` escuro nos acentos
+  claros do tema escuro); o tema `cyber` sobrescreve a skin inteira (ver
+  acima). Ações, foco, seleção e links usam
   `bg-primary`/`text-primary`/`ring-primary`/`border-primary`, separando o
   acento (ação) do verde de status (sucesso/ok) — os temas de acento **nunca**
   tocam os tokens de status, então o verde→vermelho do dashboard tem o mesmo
   significado em todos. Paleta de superfícies/bordas/textos em **neutros
-  quentes** (stone) nos dois temas; o brilho ambiente do `.dark body` usa
-  `color-mix` com `var(--color-primary)`, acompanhando o acento escolhido.
+  quentes** (stone) nos temas claros/escuros; o brilho ambiente do
+  `.dark body` usa `color-mix` com `var(--color-primary)`, acompanhando o
+  acento escolhido.
 - **Primitivos** (`src/components/ui/`): `Card` (variantes surface/raised/flat),
   `Badge` (tons de status), `Button` (primary/secondary/ghost/danger,
   `type` sempre informado), `LinkButton` (âncora CTA com a mesma aparência e

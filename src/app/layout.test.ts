@@ -5,6 +5,7 @@ import { metadata } from "./layout";
 // devolve a API mínima usada no `layout.tsx`.
 vi.mock("next/font/google", () => ({
   Inter: () => ({ variable: "--font-sans" }),
+  Press_Start_2P: () => ({ variable: "--font-pixel" }),
 }));
 
 describe("metadata do layout raiz", () => {

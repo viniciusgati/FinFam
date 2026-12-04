@@ -165,6 +165,80 @@
     0 10px 36px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
+/*
+ * NEON 8-BIT (`data-theme="cyber"`): skin escura completa (cyberpunk),
+ * independente do modo claro/escuro. Verde e rosa-choque, cantos quadrados,
+ * fonte pixel nos títulos, grade CRT + scanlines e glow neon nos cards.
+ * As cores de status viram neon mas mantêm o significado (verde=ok,
+ * âmbar=atenção, rosa=crítico); o degradê verde→vermelho do herói segue.
+ */
+[data-theme="cyber"] {
+  color-scheme: dark;
+
+  --color-canvas: #07010f;
+  --color-surface: #12061f;
+  --color-surface-raised: #1c0b30;
+  --color-surface-strong: #2a1244;
+
+  --color-border: #2a1244;
+  --color-border-strong: #4b1e6b;
+
+  --color-foreground: #eafff0;
+  --color-foreground-muted: #9fe8c0;
+  --color-subtle: #6b9e86;
+
+  --color-primary: #ff2a6d;
+  --color-primary-hover: #ff5c8f;
+  --color-primary-active: #ff2a6d;
+  --color-primary-soft: #3a0a26;
+  --color-primary-contrast: #1a0011;
+
+  --color-status-ok: #39ff14;
+  --color-status-warn: #ffd60a;
+  --color-status-danger: #ff2a6d;
+  --color-status-info: #00e5ff;
+
+  /* Cantos quadrados: o 8-bit não tem curvas. */
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+}
+
+/* Grade CRT verde + scanlines do monitor antigo. */
+[data-theme="cyber"] body {
+  background-image:
+    linear-gradient(rgba(57, 255, 20, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.05) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.18) 0 1px,
+      transparent 1px 4px
+    );
+  background-size:
+    44px 44px,
+    44px 44px,
+    100% 4px;
+}
+
+/* Glow neon nos cards (substitui o glow do tema escuro padrão). */
+[data-theme="cyber"] section.shadow-sm,
+.dark[data-theme="cyber"] section.shadow-sm {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent),
+    0 0 24px -6px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+/* Fonte pixel (Press Start 2P) nos títulos, no % do herói e na marca. */
+[data-theme="cyber"] h1,
+[data-theme="cyber"] h2,
+[data-theme="cyber"] h3,
+[data-theme="cyber"] h4,
+[data-theme="cyber"] .pixel {
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
 /* O anel de foco tem offset na cor do canvas para não abrir um halo claro. */
 *,
 ::before,
