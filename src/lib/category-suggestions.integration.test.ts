@@ -5,6 +5,7 @@ import {
   requireTestDatabase,
   resetDatabase,
 } from "../test/integration";
+import { categoryKey } from "./categories";
 import { loadCategorySuggestions } from "./category-suggestions";
 
 // Falha de forma explícita sem `TEST_DATABASE_URL`; nunca toca SQLite.
@@ -75,7 +76,15 @@ describe("loadCategorySuggestions — integração com PostgreSQL", () => {
 
     const suggestions = await loadCategorySuggestions();
 
-    expect(suggestions).toEqual(["Alimentação", "Mercado", "Moradia"]);
+    // O `groupBy` do PostgreSQL não garante ordem entre as variantes de caixa
+    // da mesma categoria ("Mercado" × "  mercado  "), então o rótulo
+    // representativo pode variar entre execuções. O contrato verificado aqui é
+    // deduplicação (3 chaves, não 4 rótulos) e ordenação pt-BR, pela CHAVE.
+    expect(suggestions.map((label) => categoryKey(label))).toEqual([
+      categoryKey("Alimentação"),
+      categoryKey("Mercado"),
+      categoryKey("Moradia"),
+    ]);
   });
 
   it("devolve [] quando não há categorias cadastradas", async () => {

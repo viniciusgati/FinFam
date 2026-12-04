@@ -287,8 +287,8 @@ describe("MonthSpendCard (riscos por cartão)", () => {
       name: "Nubank",
       color: "#dc2626",
       title: "Nubank",
-      elapsedPercent: 93,
-      chipLabel: "Nubank · 93% do ciclo do cartão · fecha em 2 dias",
+      elapsedPercent: 67,
+      chipLabel: "Nubank · fatura fecha dia 05/12 · em 2 dias",
     },
     {
       id: "c2",
@@ -296,14 +296,14 @@ describe("MonthSpendCard (riscos por cartão)", () => {
       color: "#ca8a04",
       title: "Inter",
       elapsedPercent: 43,
-      chipLabel: "Inter · 43% do ciclo do cartão · fecha em 17 dias",
+      chipLabel: "Inter · fatura fecha dia 10/12 · em 7 dias",
     },
   ];
 
-  it("um marcador por cartão na barra, na cor dele, na posição do ciclo do cartão", () => {
+  it("um marcador por cartão na barra, na cor dele, na posição do fechamento no ciclo", () => {
     const html = render({ cardCycleMarkers: MARKERS });
 
-    expect(html).toContain("left:93%");
+    expect(html).toContain("left:67%");
     expect(html).toContain("left:43%");
     expect(html).toContain("background-color:#dc2626");
     expect(html).toContain("background-color:#ca8a04");
@@ -323,8 +323,8 @@ describe("MonthSpendCard (riscos por cartão)", () => {
   it("chip por cartão na cor dele, com rótulo exato e contraste automático", () => {
     const html = render({ cardCycleMarkers: MARKERS });
 
-    expect(html).toContain("Nubank · 93% do ciclo do cartão · fecha em 2 dias");
-    expect(html).toContain("Inter · 43% do ciclo do cartão · fecha em 17 dias");
+    expect(html).toContain("Nubank · fatura fecha dia 05/12 · em 2 dias");
+    expect(html).toContain("Inter · fatura fecha dia 10/12 · em 7 dias");
     // O texto do chip usa a cor de texto de maior contraste sobre a cor do cartão.
     expect(html).toContain("color:#ffffff");
     expect(html).toContain("color:#000000");
@@ -333,7 +333,7 @@ describe("MonthSpendCard (riscos por cartão)", () => {
   it("sem marcadores não há chip nem tick colorido", () => {
     const html = render();
 
-    expect(html).not.toContain("do ciclo do cartão");
+    expect(html).not.toContain("fatura fecha dia");
     expect(html).not.toContain("left:");
   });
 });

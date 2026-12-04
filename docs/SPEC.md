@@ -745,37 +745,43 @@ próprio: o veredito e o marcador entram no card principal.
   é um instrumento do "agora"). No modo `VARIABLE_BUDGET` com orçamento zero,
   o percentual do card é `0` (§4.9) e o critério é o mesmo.
 
-### 4.12 Risco por cartão (ciclo de fechamento a fechamento)
+### 4.12 Risco por cartão (próximo fechamento no ciclo exibido)
 
 Cada cartão de crédito tem o **próprio ciclo** — vai de um fechamento ao
 próximo (a compra no dia do fechamento ainda entra no ciclo que fecha naquele
-dia, §3.4) — e o dashboard mostra o **risco do cartão**: a **posição de hoje**
-dentro desse ciclo, como marcador na barra do card principal, **na cor do
-cartão**.
+dia, §3.4). O dashboard mostra o **risco do cartão**: o **próximo fechamento**
+do cartão — o primeiro **estritamente depois de hoje** — como marcador na
+barra do card principal, **no ciclo financeiro cuja janela contém esse
+fechamento** e **na cor do cartão**.
 
-- **Ciclo do cartão** = `[fechamento anterior + 1 dia, fechamento]` (o
-  fechamento é o último dia). Fechamento 31 vira 30/28 no mês em que não
-  existe (mesma limitação do vencimento, §3.4). `dias_do_ciclo`,
-  `dia_decorrido` (contando hoje; fechamento = último dia) e
-  `percentual_decorrido = round(dia_decorrido ÷ dias_do_ciclo × 100)` — o
-  mesmo arredondamento do ritmo do ciclo (§4.11).
-- **Marcador na barra do card principal**: um por cartão **ativo**, na
-  posição do `percentual_decorrido` do próprio ciclo, **na cor do cartão**
-  (com contorno branco para contrastar com o fundo). O **hover** do marcador
+- **Atribuição**: o fechamento de **hoje** já "passou" para efeito de risco
+  (o ciclo dele se encerrou), então o cartão que fecha hoje aponta para o
+  fechamento do mês seguinte — e aparece no **ciclo futuro**, não no
+  corrente. Ex.: hoje 03/12, ciclo corrente 15/11–15/12: cartão que fecha
+  dia 3 ⇒ próximo fechamento 03/01 ⇒ só na prévia do ciclo futuro; cartão
+  que fecha dia 5 ⇒ 05/12 ⇒ no ciclo corrente.
+- **Posição**: `round((fechamento − início da janela) ÷ dias da janela ×
+  100)` — o mesmo eixo do `%` e do marcador de ritmo (§4.11); fechamento no
+  primeiro dia da janela fica em 0% (inclusivo).
+- **Marcador na barra do card principal**: um por cartão **ativo** cujo
+  próximo fechamento cai na janela exibida, **na cor do cartão** (com
+  contorno branco para contrastar com o fundo). O **hover** do marcador
   mostra o **nome do cartão**; o hover do marcador do ritmo (§4.11) mostra
   _"Posição no ciclo atual."_. Os marcadores são `aria-hidden` — o texto
   acessível fica nos chips.
 - **Chip por cartão**, logo abaixo da barra, com **fundo na cor do cartão** e
-  texto na cor de maior contraste: _"<Cartão> · <N>% do ciclo do cartão ·
-  fecha hoje / fecha amanhã / fecha em N dias_".
+  texto na cor de maior contraste: _"<Cartão> · fatura fecha dia <dd/mm> ·
+  hoje / amanhã / em N dias_".
 - **Cor**: campo do cartão (§3.4), escolhido na paleta fixa de 8 cores em
   `/cartoes`; sem cor cadastrada (ou cor inválida), a cor é **derivada do
   nome** por hash determinístico sobre a mesma paleta.
-- **Visibilidade**: apenas no ciclo corrente, junto do risco do ciclo (§4.11);
-  ciclos fechado/futuro não os exibem. Falha na leitura dos cartões não
-  derruba o dashboard — a barra segue sem os marcadores.
-- **Escopo v1**: o risco é a **posição no ciclo do cartão** (quando ele
-  começa/termina e quantos dias faltam para fechar). Não depende do limite;
+- **Visibilidade**: no ciclo corrente e na **prévia de ciclo futuro** (§4.4) —
+  cada cartão aparece exatamente no ciclo em que sua fatura fecha; em ciclo
+  **fechado** não há fechamento futuro na janela e os marcadores não são
+  exibidos. Falha na leitura dos cartões não derruba o dashboard — a barra
+  segue sem os marcadores.
+- **Escopo v1**: o risco é a **posição do próximo fechamento** (quando o
+  ciclo do cartão fecha e quantos dias faltam). Não depende do limite;
   % do limite consumido pode ser acrescentado depois.
 
 ### 4.13 Composição atual do dashboard (revisão de produto)

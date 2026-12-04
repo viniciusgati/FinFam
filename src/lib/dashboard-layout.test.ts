@@ -155,11 +155,11 @@ describe("riscos por cartão no dashboard", () => {
     expect(page).toContain("cardCycleMarkers={cardCycleMarkers}");
   });
 
-  it("os marcadores são instrumento do agora: só no ciclo corrente", () => {
+  it("os marcadores seguem o próximo fechamento: corrente e prévia futura (fechado não)", () => {
     const page = readSource("../app/(app)/page.tsx");
 
     expect(page).toMatch(
-      /if \(view\.state === "ok" && isCurrentCycle\) \{\s*try \{\s*cardCycleMarkers = await loadCardCycleMarkers\(now\);/,
+      /if \(\s*view\.state === "ok" &&\s*\(isCurrentCycle \|\| isFutureCycle\) &&\s*referenceWindow\s*\) \{\s*try \{\s*cardCycleMarkers = await loadCardCycleMarkers\(referenceWindow, now\);/,
     );
   });
 

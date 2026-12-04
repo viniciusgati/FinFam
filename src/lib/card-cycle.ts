@@ -1,9 +1,15 @@
 /**
  * Risco por **cartão de crédito**: o ciclo do cartão vai de um **fechamento ao
  * próximo** (a compra no dia do fechamento ainda entra no ciclo que fecha
- * naquele dia — regra (b) de `invoices.ts`), e o "risco" é a **posição de
- * hoje** dentro dele — o % de dias decorridos, desenhado como marcador na
- * barra do card principal, na cor do cartão.
+ * naquele dia — regra (b) de `invoices.ts`), e o "risco" do cartão é o
+ * **próximo fechamento** — o primeiro depois de hoje — posicionado como
+ * marcador na barra do card principal, **no ciclo financeiro cuja janela o
+ * contém** e na cor do cartão.
+ *
+ * Cartão que fecha dia 3, com hoje dia 3: o fechamento do dia já passou, o
+ * próximo é 03/01 e cai na janela do **ciclo futuro** — o marcador não
+ * aparece no ciclo corrente, só na prévia futura. Um cartão que fecha dia 5
+ * (daqui a 2 dias) aparece no ciclo corrente, na posição de 05/12 na janela.
  *
  * Nada aqui acessa banco, rede ou `Date.now()`: `now` e `timeZone` chegam do
  * chamador (ver card-cycle.test.ts). A cor vem do cadastro (`CreditCard.color`,
@@ -92,7 +98,6 @@ export interface CardCyclePosition {
   /** Dias até o fechamento, contando hoje (0 = fecha hoje). */
   daysUntilClosing: number;
 }
-
 /**
  * Ciclo de fechamento que contém `now`.
  *
@@ -153,24 +158,57 @@ export function cardCycle(
   };
 }
 
-/** Contador do fechamento: "fecha hoje" / "fecha amanhã" / "fecha em N dias". */
-export function closingCountdownLabel(daysUntilClosing: number): string {
-  if (daysUntilClosing <= 0) return "fecha hoje";
-  if (daysUntilClosing === 1) return "fecha amanhã";
-  return `fecha em ${daysUntilClosing} dias`;
+/** Contador curto do fechamento: "hoje" / "amanhã" / "em N dias". */
+export function closingCountdownShort(daysUntilClosing: number): string {
+  if (daysUntilClosing <= 0) return "hoje";
+  if (daysUntilClosing === 1) return "amanhã";
+  return `em ${daysUntilClosing} dias`;
 }
 
 /** Texto do hover no marcador do ciclo financeiro ("linha do ritmo"). */
 export const CYCLE_MARKER_TITLE = "Posição no ciclo atual.";
 
-/** Chip na cor do cartão: nome, posição no ciclo do cartão e fechamento. */
+/** Chip na cor do cartão: nome, data do fechamento e contagem de dias. */
 export function cardCycleChipLabel(
   name: string,
-  position: CardCyclePosition,
+  closing: Date,
+  daysUntilClosing: number,
+  timeZone: string,
 ): string {
-  return (
-    `${name} · ${position.elapsedPercent}% do ciclo do cartão · ` +
-    closingCountdownLabel(position.daysUntilClosing)
+  const { day, month } = zonedDateParts(closing, timeZone);
+  const dd = String(day).padStart(2, "0");
+  const mm = String(month).padStart(2, "0");
+  return `${name} · fatura fecha dia ${dd}/${mm} · ${closingCountdownShort(
+    daysUntilClosing,
+  )}`;
+}
+
+/**
+ * **Próximo fechamento** do cartão: o primeiro fechamento **estritamente
+ * depois de hoje**. O fechamento do próprio dia já "passou" para efeito de
+ * risco (o ciclo dele se encerrou), então o cartão que fecha hoje aponta para
+ * o fechamento do mês seguinte — é ele que compete no ciclo financeiro futuro.
+ */
+export function nextCardClosing(
+  closingDay: number,
+  now: Date,
+  timeZone: string = resolveTimeZone(),
+): Date {
+  const position = cardCycle(closingDay, now, timeZone);
+  const { year, month, day } = zonedDateParts(now, timeZone);
+  const today = zonedTimeToUtc(year, month, day, timeZone);
+
+  if (position.closing.getTime() > today.getTime()) return position.closing;
+
+  // O fechamento é hoje: o próximo é o mesmo dia no mês seguinte, com o
+  // mesmo clamp de tamanho de mês (dia 31 vira 30/28).
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const nextYear = month === 12 ? year + 1 : year;
+  return zonedTimeToUtc(
+    nextYear,
+    nextMonth,
+    closingDayInMonth(nextYear, nextMonth, closingDay),
+    timeZone,
   );
 }
 
@@ -183,10 +221,22 @@ export interface CardCycleMarkerInput {
   closingDay: number;
 }
 
+/** Janela do ciclo financeiro exibido (início inclusivo, fim exclusivo). */
+export interface CardCycleWindow {
+  start: Date;
+  nextStart: Date;
+}
+
 /**
- * Risco de um cartão, pronto para a barra do card principal: posição no ciclo
- * de fechamento, cor efetiva e textos exatos (hover do marcador = o nome do
- * cartão; chip = rótulo completo na cor do cartão).
+ * Risco de um cartão, pronto para a barra do card principal, ou `null` quando
+ * o cartão **não pertence ao ciclo exibido**.
+ *
+ * O marcador representa o **próximo fechamento** do cartão
+ * (`nextCardClosing`) e fica no ciclo financeiro **cuja janela contém esse
+ * fechamento**, posicionado em `round((fechamento − início) ÷ dias × 100)` —
+ * o mesmo eixo do `%` e do marcador de ritmo. Um cartão que fechou hoje
+ * (ou cujo próximo fechamento cai fora da janela) não aparece no ciclo
+ * corrente: aparece na prévia do ciclo futuro, onde o próximo fechamento cai.
  */
 export interface CardCycleMarker {
   id: string;
@@ -194,7 +244,7 @@ export interface CardCycleMarker {
   color: string;
   /** Texto do hover no marcador da barra: o nome do cartão. */
   title: string;
-  /** Posição do marcador (0–100): % de dias decorridos do ciclo do cartão. */
+  /** Posição do fechamento no ciclo exibido (0–100). */
   elapsedPercent: number;
   /** Rótulo do chip na cor do cartão (`cardCycleChipLabel`). */
   chipLabel: string;
@@ -202,16 +252,37 @@ export interface CardCycleMarker {
 
 export function cardCycleMarker(
   card: CardCycleMarkerInput,
+  window: CardCycleWindow,
   now: Date,
   timeZone: string = resolveTimeZone(),
-): CardCycleMarker {
-  const position = cardCycle(card.closingDay, now, timeZone);
+): CardCycleMarker | null {
+  const closing = nextCardClosing(card.closingDay, now, timeZone);
+  if (
+    closing.getTime() < window.start.getTime() ||
+    closing.getTime() >= window.nextStart.getTime()
+  ) {
+    return null;
+  }
+
+  const windowDays = Math.max(
+    Math.round((window.nextStart.getTime() - window.start.getTime()) / DAY_MS),
+    1,
+  );
+  const elapsedPercent = Math.round(
+    ((closing.getTime() - window.start.getTime()) / DAY_MS / windowDays) * 100,
+  );
+  const { year, month, day } = zonedDateParts(now, timeZone);
+  const today = zonedTimeToUtc(year, month, day, timeZone);
+  const daysUntilClosing = Math.round(
+    (closing.getTime() - today.getTime()) / DAY_MS,
+  );
+
   return {
     id: card.id,
     name: card.name,
     color: resolveCardColor(card.color, card.name),
     title: card.name,
-    elapsedPercent: position.elapsedPercent,
-    chipLabel: cardCycleChipLabel(card.name, position),
+    elapsedPercent,
+    chipLabel: cardCycleChipLabel(card.name, closing, daysUntilClosing, timeZone),
   };
 }

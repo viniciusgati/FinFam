@@ -4,8 +4,9 @@ import {
   cardCycle,
   cardCycleChipLabel,
   cardCycleMarker,
-  closingCountdownLabel,
+  closingCountdownShort,
   fallbackCardColor,
+  nextCardClosing,
   resolveCardColor,
 } from "./card-cycle";
 
@@ -112,29 +113,58 @@ describe("cardCycle", () => {
   });
 });
 
-describe("closingCountdownLabel", () => {
-  it("textos exatos de fechamento", () => {
-    expect(closingCountdownLabel(0)).toBe("fecha hoje");
-    expect(closingCountdownLabel(1)).toBe("fecha amanhã");
-    expect(closingCountdownLabel(2)).toBe("fecha em 2 dias");
-    expect(closingCountdownLabel(30)).toBe("fecha em 30 dias");
+describe("nextCardClosing", () => {
+  it("fechamento adiante no mês: o próximo fechamento é o deste mês", () => {
+    // Hoje 03/12, fechamento 5 ⇒ próximo fechamento 05/12.
+    expect(
+      nextCardClosing(5, new Date("2026-12-03T15:00:00.000Z"), TZ).toISOString(),
+    ).toBe("2026-12-05T03:00:00.000Z");
+  });
+
+  it("hoje é o dia do fechamento: o próximo fechamento é no mês seguinte", () => {
+    // Hoje 03/12 com fechamento 3: o ciclo fechou hoje; o próximo é 03/01 —
+    // é ele que compete no ciclo financeiro futuro.
+    expect(
+      nextCardClosing(3, new Date("2026-12-03T15:00:00.000Z"), TZ).toISOString(),
+    ).toBe("2027-01-03T03:00:00.000Z");
+  });
+
+  it("dia depois do fechamento: o próximo fechamento é no mês seguinte", () => {
+    expect(
+      nextCardClosing(20, new Date("2026-12-25T15:00:00.000Z"), TZ).toISOString(),
+    ).toBe("2027-01-20T03:00:00.000Z");
+  });
+
+  it("fechamento 31 com clamp: fechou hoje em 30/11, o próximo é 31/12", () => {
+    expect(
+      nextCardClosing(31, new Date("2026-11-30T15:00:00.000Z"), TZ).toISOString(),
+    ).toBe("2026-12-31T03:00:00.000Z");
+  });
+});
+
+describe("closingCountdownShort", () => {
+  it("textos exatos curtos", () => {
+    expect(closingCountdownShort(0)).toBe("hoje");
+    expect(closingCountdownShort(1)).toBe("amanhã");
+    expect(closingCountdownShort(2)).toBe("em 2 dias");
+    expect(closingCountdownShort(31)).toBe("em 31 dias");
   });
 });
 
 describe("cardCycleChipLabel", () => {
-  it("rótulo exato do chip na cor do cartão", () => {
-    const position = cardCycle(5, new Date("2026-12-03T15:00:00.000Z"), TZ);
+  it("rótulo exato do chip na cor do cartão (data + contagem)", () => {
+    const closing = nextCardClosing(5, new Date("2026-12-03T15:00:00.000Z"), TZ);
 
-    expect(cardCycleChipLabel("Nubank", position)).toBe(
-      "Nubank · 93% do ciclo do cartão · fecha em 2 dias",
+    expect(cardCycleChipLabel("Nubank", closing, 2, TZ)).toBe(
+      "Nubank · fatura fecha dia 05/12 · em 2 dias",
     );
   });
 
-  it("no dia do fechamento o chip diz fecha hoje", () => {
-    const position = cardCycle(5, new Date("2026-12-05T15:00:00.000Z"), TZ);
+  it("fechamento no mês seguinte cita a data futura", () => {
+    const closing = nextCardClosing(3, new Date("2026-12-03T15:00:00.000Z"), TZ);
 
-    expect(cardCycleChipLabel("Inter", position)).toBe(
-      "Inter · 100% do ciclo do cartão · fecha hoje",
+    expect(cardCycleChipLabel("Inter", closing, 31, TZ)).toBe(
+      "Inter · fatura fecha dia 03/01 · em 31 dias",
     );
   });
 });
@@ -164,32 +194,105 @@ describe("resolveCardColor", () => {
   });
 });
 
-describe("cardCycleMarker", () => {
-  it("monta o marcador com cor cadastrada, hover com o nome e chip exato", () => {
+describe("cardCycleMarker — atribuição pelo próximo fechamento", () => {
+  // Janela do ciclo corrente (15/11–15/12) e da prévia futura (15/12–15/01),
+  // com hoje 03/12 no fuso da família.
+  const NOW = new Date("2026-12-03T15:00:00.000Z");
+  const CURRENT_WINDOW = {
+    start: new Date("2026-11-15T03:00:00.000Z"),
+    nextStart: new Date("2026-12-15T03:00:00.000Z"),
+  };
+  const FUTURE_WINDOW = {
+    start: new Date("2026-12-15T03:00:00.000Z"),
+    nextStart: new Date("2027-01-15T03:00:00.000Z"),
+  };
+
+  it("cartão que fecha daqui a 2 dias aparece no ciclo corrente, na posição de 05/12", () => {
     const marker = cardCycleMarker(
       { id: "c1", name: "Nubank", color: "#dc2626", closingDay: 5 },
-      new Date("2026-12-03T15:00:00.000Z"),
+      CURRENT_WINDOW,
+      NOW,
       TZ,
     );
 
-    expect(marker).toEqual({
-      id: "c1",
-      name: "Nubank",
-      color: "#dc2626",
-      title: "Nubank",
-      elapsedPercent: 93,
-      chipLabel: "Nubank · 93% do ciclo do cartão · fecha em 2 dias",
-    });
+    expect(marker).not.toBeNull();
+    // 05/12 − 15/11 = 20 dias de janela de 30 ⇒ 67%.
+    expect(marker?.elapsedPercent).toBe(67);
+    expect(marker?.title).toBe("Nubank");
+    expect(marker?.chipLabel).toBe(
+      "Nubank · fatura fecha dia 05/12 · em 2 dias",
+    );
   });
 
-  it("sem cor cadastrada usa a cor derivada do nome", () => {
+  it("cartão que fechou hoje (dia 3) NÃO aparece no ciclo corrente", () => {
     const marker = cardCycleMarker(
-      { id: "c2", name: "Inter", color: null, closingDay: 20 },
-      new Date("2026-12-03T15:00:00.000Z"),
+      { id: "c2", name: "Fran", color: null, closingDay: 3 },
+      CURRENT_WINDOW,
+      NOW,
       TZ,
     );
 
-    expect(marker.color).toBe(fallbackCardColor("Inter"));
-    expect(marker.title).toBe("Inter");
+    expect(marker).toBeNull();
+  });
+
+  it("cartão que fechou hoje aparece na prévia do ciclo futuro (03/01, 63%)", () => {
+    const marker = cardCycleMarker(
+      { id: "c2", name: "Fran", color: "#7c3aed", closingDay: 3 },
+      FUTURE_WINDOW,
+      NOW,
+      TZ,
+    );
+
+    expect(marker).not.toBeNull();
+    // 03/01 − 15/12 = 19 dias de janela de 31 (15/12→15/01) ⇒ 61%; faltam 31 dias.
+    expect(marker?.elapsedPercent).toBe(61);
+    expect(marker?.chipLabel).toBe(
+      "Fran · fatura fecha dia 03/01 · em 31 dias",
+    );
+  });
+
+  it("cartão cujo próximo fechamento já passou da janela futura não aparece nela", () => {
+    // Fecha dia 5: o próximo fechamento (05/12) é anterior à janela futura.
+    const marker = cardCycleMarker(
+      { id: "c1", name: "Nubank", color: null, closingDay: 5 },
+      FUTURE_WINDOW,
+      NOW,
+      TZ,
+    );
+
+    expect(marker).toBeNull();
+  });
+
+  it("fechamento no primeiro dia da janela fica em 0% (inclusivo)", () => {
+    // Fecha dia 15: o próximo fechamento é 15/12, início da janela futura.
+    const marker = cardCycleMarker(
+      { id: "c3", name: "Inter", color: null, closingDay: 15 },
+      FUTURE_WINDOW,
+      NOW,
+      TZ,
+    );
+
+    expect(marker?.elapsedPercent).toBe(0);
+    expect(marker?.chipLabel).toBe(
+      "Inter · fatura fecha dia 15/12 · em 12 dias",
+    );
+  });
+
+  it("usa a cor cadastrada; sem cor, deriva do nome", () => {
+    const comCor = cardCycleMarker(
+      { id: "c4", name: "Nubank", color: "#DC2626", closingDay: 5 },
+      CURRENT_WINDOW,
+      NOW,
+      TZ,
+    );
+    expect(comCor?.color).toBe("#dc2626");
+
+    const semCor = cardCycleMarker(
+      { id: "c5", name: "Inter", color: null, closingDay: 5 },
+      CURRENT_WINDOW,
+      NOW,
+      TZ,
+    );
+    expect(semCor?.color).toBe(fallbackCardColor("Inter"));
   });
 });

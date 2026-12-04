@@ -113,10 +113,12 @@ export interface MonthSpendCardProps {
    */
   pace?: CyclePaceStatus;
   /**
-   * Risco por cartão (ciclo de fechamento a fechamento): um marcador por
-   * cartão na barra, na cor dele, com o hover mostrando o nome; o rótulo
-   * completo vira chip na cor do cartão, logo abaixo da barra. Vazio/ausente
-   * não renderiza nada.
+   * Risco por cartão (próximo fechamento mapeado no ciclo exibido): um
+   * marcador por cartão na barra, na cor dele, na posição em que a fatura
+   * fecha dentro da janela, com o hover mostrando o nome; o rótulo completo
+   * vira chip na cor do cartão, logo abaixo da barra. Vazio/ausente não
+   * renderiza nada — cartão cujo próximo fechamento cai em outro ciclo nem
+   * chega como marcador.
    */
   cardCycleMarkers?: CardCycleMarker[];
   /**

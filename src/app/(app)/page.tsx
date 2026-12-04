@@ -347,13 +347,18 @@ export default async function DashboardPage({
     }
   }
 
-  // Riscos por cartão (ciclo de fechamento a fechamento): um marcador por
-  // cartão na barra do card principal, na cor dele. Instrumento do "agora"
-  // como o ritmo — só no ciclo corrente. Uma falha na leitura não derruba o
-  // dashboard: a barra segue sem os marcadores dos cartões.
-  if (view.state === "ok" && isCurrentCycle) {
+  // Riscos por cartão: o marcador de cada cartão fica no ciclo exibido cuja
+  // janela contém o PRÓXIMO fechamento dele — o cartão que fechou hoje aparece
+  // na prévia do ciclo futuro, não no corrente. Vale para corrente e prévia
+  // futura; em ciclo fechado não há fechamento futuro na janela. Uma falha na
+  // leitura não derruba o dashboard: a barra segue sem os marcadores.
+  if (
+    view.state === "ok" &&
+    (isCurrentCycle || isFutureCycle) &&
+    referenceWindow
+  ) {
     try {
-      cardCycleMarkers = await loadCardCycleMarkers(now);
+      cardCycleMarkers = await loadCardCycleMarkers(referenceWindow, now);
     } catch {
       cardCycleMarkers = [];
     }
