@@ -737,13 +737,23 @@ próprio: o veredito e o marcador entram no card principal.
   _"Acima do ritmo do ciclo."_. Empate é dentro. `role="status"` +
   `aria-live="polite"`; o marcador do ciclo decorrido na barra também é
   branco.
+- **Diferença em R$** entre o preenchimento e o marcador, como chip ao lado do
+  veredito (dentro do **mesmo** `role="status"`, sem novo live region):
+  `round(base × (percent − elapsedPercent) / 100)`, na **mesma base
+  mode-aware** do `%` (renda do ciclo ou orçamento variável). Acima do ritmo
+  (positivo) → _"R$ X acima do ritmo até hoje"_, em **vermelho**
+  (`status-danger`); abaixo (negativo) → _"R$ X abaixo do ritmo até hoje"_, no
+  tom **neutro/branco** do card. Sem base válida (orçamento variável zero) ou
+  com diferença zero não há chip — o veredito já cobre o caso. Usa os
+  percentuais exibidos, então o valor casa com o vão desenhado na barra.
 - **Derivação sem consulta**: o percentual e os dias vêm dos dados já
   carregados (`consumptionView.percent`/`view.percent` e a série do ciclo
   `elapsedDay`/`daysInMonth`) — nenhuma consulta adicional.
 - **Visibilidade**: apenas no ciclo corrente (`isCurrentCycle`); em ciclos
-  fechado/futuro a barra não tem marcador nem veredito (a comparação de ritmo
-  é um instrumento do "agora"). No modo `VARIABLE_BUDGET` com orçamento zero,
-  o percentual do card é `0` (§4.9) e o critério é o mesmo.
+  fechado/futuro a barra não tem marcador nem veredito nem diferença (a
+  comparação de ritmo é um instrumento do "agora"). No modo
+  `VARIABLE_BUDGET` com orçamento zero, o percentual do card é `0` (§4.9) e o
+  critério é o mesmo.
 
 ### 4.12 Risco por cartão (próximo fechamento no ciclo exibido)
 

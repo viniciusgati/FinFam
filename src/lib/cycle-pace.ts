@@ -10,6 +10,8 @@
  * `elapsedDays`/`daysInCycle` chegam prontos do chamador (ver
  * cycle-pace.test.ts).
  */
+import { formatCents } from "./money";
+
 export interface CyclePaceInput {
   /** % consumido exibido no card principal (mode-aware). */
   percent: number;
@@ -17,6 +19,11 @@ export interface CyclePaceInput {
   elapsedDays: number;
   /** Total de dias do ciclo (28–31). */
   daysInCycle: number;
+  /**
+   * Base monetária do percentual: renda do ciclo (INCOME) ou orçamento
+   * variável (VARIABLE_BUDGET). Opcional; sem base não há diferença em R$.
+   */
+  baseCents?: number;
 }
 
 export interface CyclePace {
@@ -51,6 +58,10 @@ export interface CyclePaceStatus {
   inside: boolean;
   /** "Dentro do ritmo do ciclo." / "Acima do ritmo do ciclo." */
   label: string;
+  /** Consumido − esperado até hoje, em centavos (positivo = acima). */
+  deltaCents: number | null;
+  /** Texto exato do chip; `null` sem base ou com diferença zero. */
+  deltaLabel: string | null;
 }
 
 /**
@@ -59,11 +70,29 @@ export interface CyclePaceStatus {
  */
 export function cyclePaceStatus(input: CyclePaceInput): CyclePaceStatus {
   const pace = cyclePace(input);
+  const baseCandidate = input.baseCents ?? 0;
+  const base =
+    Number.isFinite(baseCandidate) && baseCandidate > 0 ? baseCandidate : 0;
+
+  let deltaCents: number | null = null;
+  let deltaLabel: string | null = null;
+  if (base > 0) {
+    deltaCents = Math.round((base * (pace.percent - pace.elapsedPercent)) / 100);
+    deltaLabel =
+      deltaCents === 0
+        ? null
+        : `${formatCents(Math.abs(deltaCents))} ${
+            deltaCents > 0 ? "acima" : "abaixo"
+          } do ritmo até hoje`;
+  }
+
   return {
     elapsedPercent: pace.elapsedPercent,
     inside: pace.inside,
     label: pace.inside
       ? "Dentro do ritmo do ciclo."
       : "Acima do ritmo do ciclo.",
+    deltaCents,
+    deltaLabel,
   };
 }
