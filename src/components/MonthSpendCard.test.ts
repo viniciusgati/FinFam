@@ -250,7 +250,13 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
 
   it("com ritmo, exibe o veredito e o marcador do ciclo decorrido na barra", () => {
     const html = render({
-      pace: { elapsedPercent: 60, inside: false, label: "Acima do ritmo do ciclo." },
+      pace: {
+        elapsedPercent: 60,
+        inside: false,
+        label: "Acima do ritmo do ciclo.",
+        deltaCents: null,
+        deltaLabel: null,
+      },
     });
 
     expect(html).toContain("Acima do ritmo do ciclo.");
@@ -272,11 +278,65 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
 
   it("ritmo dentro cita o veredito verde", () => {
     const html = render({
-      pace: { elapsedPercent: 50, inside: true, label: "Dentro do ritmo do ciclo." },
+      pace: {
+        elapsedPercent: 50,
+        inside: true,
+        label: "Dentro do ritmo do ciclo.",
+        deltaCents: null,
+        deltaLabel: null,
+      },
     });
 
     expect(html).toContain("Dentro do ritmo do ciclo.");
     expect(html).not.toContain("Acima do ritmo do ciclo.");
+  });
+
+  it("acima do ritmo mostra a diferença em vermelho no mesmo status", () => {
+    const html = render({
+      pace: {
+        elapsedPercent: 60,
+        inside: false,
+        label: "Acima do ritmo do ciclo.",
+        deltaCents: 55000,
+        deltaLabel: "R$ 550,00 acima do ritmo até hoje",
+      },
+    });
+
+    expect(html).toContain("R$ 550,00 acima do ritmo até hoje");
+    expect(html).toContain("bg-status-danger");
+    expect(html).not.toContain("abaixo do ritmo até hoje");
+  });
+
+  it("abaixo do ritmo mostra a diferença no tom neutro, sem vermelho", () => {
+    const html = render({
+      pace: {
+        elapsedPercent: 60,
+        inside: true,
+        label: "Dentro do ritmo do ciclo.",
+        deltaCents: -50000,
+        deltaLabel: "R$ 500,00 abaixo do ritmo até hoje",
+      },
+    });
+
+    expect(html).toContain("R$ 500,00 abaixo do ritmo até hoje");
+    expect(html).not.toContain("bg-status-danger");
+    expect(html).toContain("bg-white/15");
+  });
+
+  it("sem diferença exibe só o veredito, sem texto de valor", () => {
+    const html = render({
+      pace: {
+        elapsedPercent: 60,
+        inside: false,
+        label: "Acima do ritmo do ciclo.",
+        deltaCents: 0,
+        deltaLabel: null,
+      },
+    });
+
+    expect(html).toContain("Acima do ritmo do ciclo.");
+    expect(html).not.toContain("acima do ritmo até hoje");
+    expect(html).not.toContain("abaixo do ritmo até hoje");
   });
 });
 
@@ -312,7 +372,13 @@ describe("MonthSpendCard (riscos por cartão)", () => {
   it("o hover do marcador do cartão mostra o nome; o do ciclo, a posição", () => {
     const html = render({
       cardCycleMarkers: MARKERS,
-      pace: { elapsedPercent: 60, inside: false, label: "Acima do ritmo do ciclo." },
+      pace: {
+        elapsedPercent: 60,
+        inside: false,
+        label: "Acima do ritmo do ciclo.",
+        deltaCents: null,
+        deltaLabel: null,
+      },
     });
 
     expect(html).toContain('title="Nubank"');

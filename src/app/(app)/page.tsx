@@ -250,6 +250,7 @@ export default async function DashboardPage({
         percent: consumptionView?.percent ?? (view.state === "ok" ? view.percent : 0),
         elapsedDays: data.series.elapsedDay,
         daysInCycle: data.series.daysInMonth,
+        baseCents: consumptionView?.budgetCents ?? status.incomeCents,
       });
     }
 

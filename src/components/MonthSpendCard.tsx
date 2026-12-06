@@ -246,9 +246,20 @@ export default function MonthSpendCard({
               <p
                 role="status"
                 aria-live="polite"
-                className="text-sm font-semibold text-white"
+                className="flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-white lg:justify-start"
               >
-                {pace.label}
+                <span>{pace.label}</span>
+                {pace.deltaLabel !== null ? (
+                  <span
+                    className={
+                      pace.inside
+                        ? "rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white"
+                        : "rounded-full bg-status-danger px-2.5 py-0.5 text-xs font-semibold text-white dark:text-stone-950"
+                    }
+                  >
+                    {pace.deltaLabel}
+                  </span>
+                ) : null}
               </p>
             ) : null}
 
