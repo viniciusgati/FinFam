@@ -10,12 +10,15 @@
  */
 
 import { formatCents } from "./money";
+import { todaySpendableCents, type DailyAllowance } from "./cycle";
 
 export type MonthSpendStatKey =
   | "income"
   | "consumed"
   | "available"
-  | "projection";
+  | "projection"
+  | "daily"
+  | "daily-goal";
 
 export interface MonthSpendStat {
   key: MonthSpendStatKey;
@@ -84,4 +87,65 @@ export function buildMonthSpendStats(
       detail: null,
     },
   ];
+}
+
+export interface DailyAllowanceStatsInput {
+  /** Cenário com a meta (ou sem meta, quando não há meta configurada). */
+  allowance: DailyAllowance;
+  /** Cenário sem a meta; presente apenas quando há meta (> 0). */
+  withoutGoal?: DailyAllowance | null;
+  /** Só o ciclo corrente mostra o valor de hoje. */
+  showToday: boolean;
+  /** Meta do ciclo em centavos; `0`/ausente = sem tile Meta/Atual. */
+  goalCents?: number;
+  /** Guardado realizado até agora em centavos; default `0`. */
+  savedCents?: number;
+}
+
+/**
+ * Tiles da diária do card principal:
+ *
+ * 1. `Por dia` — diária **planejada** (efetiva) do cenário sem a meta, com o
+ *    valor de hoje entre parênteses quando é o ciclo corrente. Usa a diária
+ *    **dinâmica** no parêntese, pois é ela que atualiza dia a dia.
+ * 2. `Meta/Atual` — meta do ciclo / guardado realizado, exibido só com meta
+ *    (`> 0`) e quando o cenário sem meta existe.
+ */
+export function buildDailyAllowanceStats(
+  input: DailyAllowanceStatsInput,
+): MonthSpendStat[] {
+  const base = input.withoutGoal ?? input.allowance;
+  const goalCents = Math.max(input.goalCents ?? 0, 0);
+  const savedCents = Math.max(input.savedCents ?? 0, 0);
+
+  const todayDetail =
+    input.showToday && base.hasData
+      ? `(Hoje: ${formatCents(
+          todaySpendableCents({
+            freeBudgetCents: base.freeBudgetCents,
+            dailyCents: base.dailyCents,
+            remainingDays: base.remainingDays,
+          }),
+        )})`
+      : null;
+
+  const stats: MonthSpendStat[] = [
+    {
+      key: "daily",
+      label: "Por dia",
+      value: formatCents(base.effectiveDailyCents),
+      detail: todayDetail,
+    },
+  ];
+
+  if (input.withoutGoal && goalCents > 0) {
+    stats.push({
+      key: "daily-goal",
+      label: "Meta/Atual",
+      value: `${formatCents(goalCents)} / ${formatCents(savedCents)}`,
+      detail: null,
+    });
+  }
+
+  return stats;
 }

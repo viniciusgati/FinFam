@@ -331,8 +331,12 @@ export interface DailyAllowanceInput {
 }
 
 export interface DailyAllowance {
-  /** Diária do ciclo em centavos. Negativa quando o ciclo foi estourado. */
+  /** Diária dinâmica do ciclo em centavos. Negativa quando foi estourado. */
   dailyCents: number;
+  /** Diária planejada do ciclo: orçamento cheio ÷ dias da janela. */
+  plannedDailyCents: number;
+  /** Diária exibida: planejada enquanto dentro do ritmo; senão `min(planejada, dinamica)`. */
+  effectiveDailyCents: number;
   /** Orçamento livre do ciclo em centavos (nunca negativo). */
   freeBudgetCents: number;
   /** Dias restantes do ciclo (contando hoje). */
@@ -377,15 +381,40 @@ export function dailyAllowanceCents(
     input.cycleStartDay,
     timeZone,
   );
+  const window = cycleWindow(input.now, input.cycleStartDay, timeZone);
+  const windowDays = cycleLengthDays(window, timeZone);
+
+  // A diária planejada é o orçamento cheio do ciclo dividido pela janela
+  // inteira. Ela é constante no ciclo; a efetiva nunca sobe acima dela.
+  const plannedBudgetCents = Math.max(incomeCents - obligationsCents, 0);
+  const plannedDailyCents = dailyCentsForBudget(
+    plannedBudgetCents,
+    windowDays,
+  );
+  const dailyCents = dailyCentsForBudget(rawFreeBudgetCents, remainingDays);
+  // "No ritmo" usa a mesma referência do restante do dashboard: o gasto do
+  // próprio dia conta como decorrido (`elapsedDays` inclusive). Enquanto o
+  // consumo variável não passa de `planejada × elapsedDays`, a efetiva fica
+  // parada na planejada; só acima disso ela acompanha a diária dinâmica.
+  const withinPace =
+    plannedDailyCents > 0 &&
+    variableSpentCents <= plannedDailyCents * elapsedDays;
+  const effectiveCandidate = withinPace
+    ? plannedDailyCents
+    : Math.min(plannedDailyCents, dailyCents);
+  // Normaliza `-0` (sobra de arredondamento) para `0`.
+  const effectiveDailyCents = effectiveCandidate === 0 ? 0 : effectiveCandidate;
 
   return {
-    dailyCents: dailyCentsForBudget(rawFreeBudgetCents, remainingDays),
+    dailyCents,
+    plannedDailyCents,
+    effectiveDailyCents,
     freeBudgetCents,
     remainingDays,
     variableSpentCents,
     elapsedDays,
     hasData: incomeCents > 0 || obligationsCents > 0,
-    window: cycleWindow(input.now, input.cycleStartDay, timeZone),
+    window,
   };
 }
 
@@ -588,7 +617,7 @@ export function dailyAllowanceCard(
 
   const semGoalLabel =
     compareGoal && withoutGoal
-      ? `Sem a meta: ${formatCents(withoutGoal.dailyCents)} por dia`
+      ? `Sem a meta: ${formatCents(withoutGoal.effectiveDailyCents)} por dia`
       : "";
   const todayWithoutGoalCents =
     compareGoal && withoutGoal && showToday
@@ -631,13 +660,13 @@ export function dailyAllowanceCard(
     };
   }
 
-  if (allowance.dailyCents < 0) {
+  if (allowance.effectiveDailyCents < 0) {
     // Ciclo estourado: a diária negativa diz quanto a mais está sendo gasto
     // por dia para fechar o ciclo no azul de novo.
-    const value = formatCents(allowance.dailyCents);
+    const value = formatCents(allowance.effectiveDailyCents);
     return {
       state: "over-budget",
-      dailyCents: allowance.dailyCents,
+      dailyCents: allowance.effectiveDailyCents,
       remainingDays: allowance.remainingDays,
       value,
       label: `${value} por dia`,
@@ -671,12 +700,12 @@ export function dailyAllowanceCard(
     };
   }
 
-  const value = formatCents(allowance.dailyCents);
+  const value = formatCents(allowance.effectiveDailyCents);
 
   if (allowance.remainingDays <= 1) {
     return {
       state: "last-day",
-      dailyCents: allowance.dailyCents,
+      dailyCents: allowance.effectiveDailyCents,
       remainingDays: allowance.remainingDays,
       value,
       label: `${value} por dia`,
@@ -693,7 +722,7 @@ export function dailyAllowanceCard(
 
   return {
     state: "ready",
-    dailyCents: allowance.dailyCents,
+    dailyCents: allowance.effectiveDailyCents,
     remainingDays: allowance.remainingDays,
     value,
     label: `${value} por dia`,
@@ -726,8 +755,8 @@ export function cycleEndCountdownLabel(days: number): string {
  */
 export function cycleAvailabilityLabel(allowance: DailyAllowance): string {
   if (!allowance.hasData) return "Sem dados do ciclo.";
-  if (allowance.dailyCents < 0) {
-    return `Ciclo estourado: ${formatCents(allowance.dailyCents)}/dia até o fim do ciclo.`;
+  if (allowance.effectiveDailyCents < 0) {
+    return `Ciclo estourado: ${formatCents(allowance.effectiveDailyCents)}/dia até o fim do ciclo.`;
   }
-  return `Disponível no ciclo: ${formatCents(allowance.freeBudgetCents)} · ${formatCents(allowance.dailyCents)}/dia`;
+  return `Disponível no ciclo: ${formatCents(allowance.freeBudgetCents)} · diária efetiva de ${formatCents(allowance.effectiveDailyCents)}`;
 }
