@@ -1,8 +1,12 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  toggleHidden,
+  valuesVisibilityView,
+} from "@/lib/values-visibility";
 
-interface ValuesVisibilityContextValue {
+export interface ValuesVisibilityContextValue {
   hidden: boolean;
 }
 
@@ -10,9 +14,10 @@ interface ValuesVisibilityContextValue {
  * Default seguro para testes de card isolado: sem provider, mostra o texto
  * real (comportamento anterior à privacidade dos valores).
  */
-const ValuesVisibilityContext = createContext<ValuesVisibilityContextValue>({
-  hidden: false,
-});
+export const ValuesVisibilityContext =
+  createContext<ValuesVisibilityContextValue>({
+    hidden: false,
+  });
 
 /** Estado de visibilidade dos valores em R$ do dashboard. */
 export function useValuesVisibility(): ValuesVisibilityContextValue {
@@ -63,46 +68,41 @@ function EyeOffIcon() {
   );
 }
 
-export interface ValuesVisibilityPanelProps {
-  hidden: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}
-
 /**
- * Parte apresentacional da visibilidade dos valores: renderiza o markup exato
- * de cada estado (`hidden`/revelado) sem guardar estado, para que o SSR de
- * ambos os paints seja testável no `node`. O provider com `useState` passa
- * `hidden` e `onToggle`.
+ * Apresentação pura do estado de visibilidade: recebe `hidden`/`onToggle` e
+ * renderiza o wrapper, a barra do botão e os filhos. Sem `useState`, para
+ * poder ser exercitada por `renderToStaticMarkup` nos dois estados.
  */
-export function ValuesVisibilityPanel({
+export function ValuesVisibilityShell({
   hidden,
   onToggle,
   children,
-}: ValuesVisibilityPanelProps) {
-  const label = hidden ? "Mostrar valores" : "Ocultar valores";
+}: {
+  hidden: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const view = valuesVisibilityView(hidden);
 
   return (
-    <ValuesVisibilityContext.Provider value={{ hidden }}>
-      <div
-        data-values-hidden={hidden ? "true" : "false"}
-        className="flex w-full flex-col gap-6"
-      >
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-pressed={!hidden}
-            aria-label={label}
-            title={label}
-            className="rounded-lg border border-border-strong bg-surface px-2 py-1.5 text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {hidden ? <EyeIcon /> : <EyeOffIcon />}
-          </button>
-        </div>
-        {children}
+    <div
+      data-values-hidden={view.dataValuesHidden}
+      className="flex w-full flex-col gap-6"
+    >
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-pressed={view.pressed}
+          aria-label={view.label}
+          title={view.label}
+          className="rounded-lg border border-border-strong bg-surface px-2 py-1.5 text-foreground-muted transition hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {view.icon === "eye" ? <EyeIcon /> : <EyeOffIcon />}
+        </button>
       </div>
-    </ValuesVisibilityContext.Provider>
+      {children}
+    </div>
   );
 }
 
@@ -119,11 +119,13 @@ export default function ValuesVisibility({
   const [hidden, setHidden] = useState(true);
 
   return (
-    <ValuesVisibilityPanel
-      hidden={hidden}
-      onToggle={() => setHidden((value) => !value)}
-    >
-      {children}
-    </ValuesVisibilityPanel>
+    <ValuesVisibilityContext.Provider value={{ hidden }}>
+      <ValuesVisibilityShell
+        hidden={hidden}
+        onToggle={() => setHidden(toggleHidden)}
+      >
+        {children}
+      </ValuesVisibilityShell>
+    </ValuesVisibilityContext.Provider>
   );
 }

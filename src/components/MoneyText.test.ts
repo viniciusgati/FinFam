@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import MoneyText from "./MoneyText";
-import ValuesVisibility from "./ValuesVisibility";
+import ValuesVisibility, {
+  ValuesVisibilityContext,
+} from "./ValuesVisibility";
 
 function render(raw: string, hidden: boolean | null = null): string {
   const money = createElement(
@@ -59,6 +61,21 @@ describe("MoneyText (com ValuesVisibility)", () => {
     const html = render("42% da renda", true);
 
     expect(html).toContain("42% da renda");
+    expect(html).not.toContain("R$ ****");
+  });
+});
+
+describe("MoneyText (valores revelados)", () => {
+  it("mostra o valor real quando o contexto está com hidden=false", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibilityContext.Provider,
+        { value: { hidden: false } },
+        createElement(MoneyText, { text: "R$ 5.000,00" }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain("R$ 5.000,00");
     expect(html).not.toContain("R$ ****");
   });
 });

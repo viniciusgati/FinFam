@@ -4,7 +4,10 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import MoneyText from "./MoneyText";
-import ValuesVisibility, { ValuesVisibilityPanel } from "./ValuesVisibility";
+import ValuesVisibility, {
+  ValuesVisibilityContext,
+  ValuesVisibilityShell,
+} from "./ValuesVisibility";
 
 function render(children: ReactNode = createElement("p", null, "conteúdo")) {
   return renderToStaticMarkup(
@@ -12,13 +15,30 @@ function render(children: ReactNode = createElement("p", null, "conteúdo")) {
   );
 }
 
-function renderPanel(
+// `children` é passado como argumento adicional (regra react/no-children-prop).
+const ShellForTest = ValuesVisibilityShell as unknown as (
+  props: { hidden: boolean; onToggle: () => void },
+  children?: ReactNode,
+) => ReactNode;
+
+function renderShell(
   hidden: boolean,
   children: ReactNode = createElement("p", null, "conteúdo"),
 ) {
-  const props = { hidden, onToggle: () => {}, children };
+  return renderToStaticMarkup(
+    createElement(ShellForTest, { hidden, onToggle: () => {} }, children),
+  );
+}
 
-  return renderToStaticMarkup(createElement(ValuesVisibilityPanel, props));
+/** Shell dentro do provider, como o default export monta os consumidores. */
+function renderWithContext(hidden: boolean, children: ReactNode) {
+  return renderToStaticMarkup(
+    createElement(
+      ValuesVisibilityContext.Provider,
+      { value: { hidden } },
+      createElement(ShellForTest, { hidden, onToggle: () => {} }, children),
+    ),
+  );
 }
 
 function readSource(): string {
@@ -66,11 +86,12 @@ describe("ValuesVisibility (renderização)", () => {
   });
 });
 
-describe("ValuesVisibility (revelado)", () => {
-  const html = renderPanel(false);
+describe("ValuesVisibilityShell (estado revelado)", () => {
+  const html = renderShell(false);
 
   it("marca o wrapper como revelado e alterna os rótulos e aria-pressed", () => {
     expect(html).toContain('data-values-hidden="false"');
+    expect(html).not.toContain('data-values-hidden="true"');
     expect(html).toContain('aria-label="Ocultar valores"');
     expect(html).toContain('title="Ocultar valores"');
     expect(html).toContain('aria-pressed="true"');
@@ -80,10 +101,18 @@ describe("ValuesVisibility (revelado)", () => {
   it("troca o ícone para olho cortado", () => {
     expect(html).toContain('data-icon="eye-off"');
     expect(html).not.toContain('data-icon="eye"');
+    expect(html).toContain('d="m2 2 20 20"');
+    expect(html).not.toContain(
+      'd="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"',
+    );
+  });
+
+  it("continua renderizando os filhos", () => {
+    expect(html).toContain("conteúdo");
   });
 
   it("mostra o valor real dos filhos via contexto no estado revelado", () => {
-    const revealed = renderPanel(
+    const revealed = renderWithContext(
       false,
       createElement(MoneyText, { text: "R$ 5.000,00" }),
     ).replace(/\u00a0/g, " ");
@@ -94,7 +123,7 @@ describe("ValuesVisibility (revelado)", () => {
   });
 
   it("continua mascarando os filhos via contexto no estado oculto", () => {
-    const masked = renderPanel(
+    const masked = renderWithContext(
       true,
       createElement(MoneyText, { text: "R$ 5.000,00" }),
     ).replace(/\u00a0/g, " ");
@@ -109,11 +138,11 @@ describe("ValuesVisibility (fiação)", () => {
     const source = readSource();
 
     expect(source).toContain("onClick={onToggle}");
-    expect(source).toContain("setHidden((value) => !value)");
+    expect(source).toContain("setHidden(toggleHidden)");
     expect(source).toContain("hidden={hidden}");
-    expect(source).toContain("onToggle={() => setHidden((value) => !value)}");
+    expect(source).toContain("onToggle={() => setHidden(toggleHidden)}");
     expect(source).toContain('type="button"');
-    expect(source).toContain("aria-pressed={!hidden}");
+    expect(source).toContain("aria-pressed={view.pressed}");
   });
 
   it("não usa efeito nem persistência (primeiro paint idêntico ao servidor)", () => {
@@ -133,7 +162,7 @@ describe("ValuesVisibility (fiação)", () => {
 describe("ValuesVisibility (regressão de layout)", () => {
   it("preserva o contêiner flex com gap nos dois estados", () => {
     for (const hidden of ["true", "false"] as const) {
-      const html = renderPanel(hidden === "true");
+      const html = renderShell(hidden === "true");
       const wrapper =
         html.match(new RegExp(`<div data-values-hidden="${hidden}"[^>]*>`))?.[0] ??
         "";
