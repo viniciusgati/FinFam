@@ -1,8 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { monthLabel, shiftMonthKey } from "@/lib/finance";
+import type { MonthNavPhase } from "@/lib/month-navigation";
+import { useMonthNavigation } from "./useMonthNavigation";
+import MonthNavStatus from "./MonthNavStatus";
 
 interface MonthSelectorProps {
   monthKey: string;
@@ -26,7 +27,7 @@ interface MonthSelectorProps {
 export interface MonthSelectorViewProps {
   monthKey: string;
   isCurrentMonth: boolean;
-  isPending: boolean;
+  phase: MonthNavPhase;
   rangeLabel?: string;
   onPrevious: () => void;
   onNext: () => void;
@@ -38,13 +39,14 @@ const buttonClass =
 
 /**
  * Apresentação pura do seletor de mês (sem hooks/roteador), para o teste rodar
- * com `renderToStaticMarkup`. Os controles ficam desabilitados em `isPending` e
- * o rótulo mostra sempre o mês **selecionado**.
+ * com `renderToStaticMarkup`. Os controles ficam desabilitados apenas em
+ * `phase === "pending"` (no `stalled` voltam a responder) e o rótulo mostra
+ * sempre o mês **selecionado**.
  */
 export function MonthSelectorView({
   monthKey,
   isCurrentMonth,
-  isPending,
+  phase,
   rangeLabel,
   onPrevious,
   onNext,
@@ -52,12 +54,13 @@ export function MonthSelectorView({
 }: MonthSelectorViewProps) {
   const previous = shiftMonthKey(monthKey, -1);
   const next = shiftMonthKey(monthKey, 1);
+  const disabled = phase === "pending";
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
-        disabled={isPending}
+        disabled={disabled}
         onClick={onPrevious}
         aria-label={`Mês anterior: ${monthLabel(previous)}`}
         className={buttonClass}
@@ -82,7 +85,7 @@ export function MonthSelectorView({
         name="month"
         type="month"
         value={monthKey}
-        disabled={isPending}
+        disabled={disabled}
         onChange={(event) => onSelectMonth(event.target.value)}
         aria-label="Selecionar mês"
         className="rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm font-medium text-foreground-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40"
@@ -90,7 +93,7 @@ export function MonthSelectorView({
 
       <button
         type="button"
-        disabled={isPending || isCurrentMonth}
+        disabled={disabled || isCurrentMonth}
         onClick={onNext}
         aria-label={`Próximo mês: ${monthLabel(next)}`}
         className={buttonClass}
@@ -108,32 +111,26 @@ export default function MonthSelector({
   rangeLabel,
   queryMonthShift = 0,
 }: MonthSelectorProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   // A navegação continua em `?mes` (chave do banco); o que o usuário vê é o
   // mês exibido, que no dashboard por ciclo é o mês da fatura (chave + 1).
-  const displayMonth = shiftMonthKey(monthKey, queryMonthShift);
-  const toQueryMonth = (display: string) =>
-    shiftMonthKey(display, -queryMonthShift);
-
-  function navigate(targetDisplay: string) {
-    if (!targetDisplay) return;
-    const query = toQueryMonth(targetDisplay);
-    if (!query || query === monthKey) return;
-    startTransition(() => {
-      router.push(`${basePath}?mes=${query}`);
-    });
-  }
+  const { displayMonth, phase, navigate, retry } = useMonthNavigation({
+    monthKey,
+    basePath,
+    queryMonthShift,
+  });
 
   return (
-    <MonthSelectorView
-      monthKey={displayMonth}
-      isCurrentMonth={isCurrentMonth}
-      isPending={isPending}
-      rangeLabel={rangeLabel}
-      onPrevious={() => navigate(shiftMonthKey(displayMonth, -1))}
-      onNext={() => navigate(shiftMonthKey(displayMonth, 1))}
-      onSelectMonth={navigate}
-    />
+    <>
+      <MonthSelectorView
+        monthKey={displayMonth}
+        isCurrentMonth={isCurrentMonth}
+        phase={phase}
+        rangeLabel={rangeLabel}
+        onPrevious={() => navigate(shiftMonthKey(displayMonth, -1))}
+        onNext={() => navigate(shiftMonthKey(displayMonth, 1))}
+        onSelectMonth={navigate}
+      />
+      <MonthNavStatus phase={phase} onRetry={retry} />
+    </>
   );
 }

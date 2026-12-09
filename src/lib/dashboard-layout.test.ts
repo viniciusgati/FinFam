@@ -282,7 +282,7 @@ const HISTORY_PAGE = "../app/(app)/historico/page.tsx";
 const HISTORY_VIEW = "../components/HistoryView.tsx";
 
 describe("feedback de carregamento da navegação do dashboard", () => {
-  it("envolve o conteúdo no MonthNavigation (skeleton enquanto isPending)", () => {
+  it("envolve o conteúdo no MonthNavigation (status de troca de mês)", () => {
     const page = readSource(DASHBOARD_PAGE);
 
     expect(page).toContain("<MonthNavigation");
@@ -290,10 +290,11 @@ describe("feedback de carregamento da navegação do dashboard", () => {
     expect(page).not.toContain("<MonthSelector");
   });
 
-  it("exibe o dashboard só depois do skeleton (fora do estado pendente)", () => {
+  it("não substitui o dashboard pelo skeleton durante a troca de mês", () => {
     const view = readSource("../components/MonthNavigation.tsx");
 
-    expect(view).toContain("{isPending ? <DashboardSkeleton /> : children}");
+    expect(view).toContain("<MonthNavStatus");
+    expect(view).not.toContain("DashboardSkeleton");
   });
 });
 

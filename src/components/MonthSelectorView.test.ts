@@ -14,7 +14,7 @@ function render(overrides: Partial<MonthSelectorViewProps> = {}): string {
   const props: MonthSelectorViewProps = {
     monthKey: "2026-09",
     isCurrentMonth: false,
-    isPending: false,
+    phase: "idle",
     onPrevious: () => {},
     onNext: () => {},
     onSelectMonth: () => {},
@@ -35,12 +35,18 @@ describe("MonthSelectorView (markup estático)", () => {
     expect(html).not.toContain('disabled=""');
   });
 
-  it("desabilita botões e input durante a transição (isPending)", () => {
-    const html = render({ isPending: true });
+  it("desabilita botões e input durante a transição (phase pending)", () => {
+    const html = render({ phase: "pending" });
 
     const disabledCount = (html.match(/disabled=""/g) ?? []).length;
     // Dois botões + o input de mês.
     expect(disabledCount).toBeGreaterThanOrEqual(3);
+  });
+
+  it("reabilita os controles quando a navegação vira stalled", () => {
+    const html = render({ phase: "stalled" });
+
+    expect(html).not.toContain('disabled=""');
   });
 
   it("desabilita o próximo mês no mês corrente mesmo sem transição", () => {
