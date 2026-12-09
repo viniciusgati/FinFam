@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import MonthSpendCard from "./MonthSpendCard";
+import ValuesVisibility from "./ValuesVisibility";
 import { buildConsumptionModeView } from "@/lib/consumption-mode";
 
 function render(overrides: Partial<Parameters<typeof MonthSpendCard>[0]> = {}) {
@@ -337,6 +338,36 @@ describe("MonthSpendCard no modo VARIABLE_BUDGET", () => {
     expect(html).toContain("Acima do ritmo do ciclo.");
     expect(html).not.toContain("acima do ritmo até hoje");
     expect(html).not.toContain("abaixo do ritmo até hoje");
+  });
+});
+
+describe("MonthSpendCard (valores ocultos no dashboard)", () => {
+  it("mascara os R$ dentro do provider e mantém os percentuais visíveis", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibility,
+        null,
+        createElement(MonthSpendCard, {
+          backgroundColor: "hsl(150 40% 40%)",
+          percent: 42,
+          invoiceDue: "Vencimento da fatura em 10/04",
+          countdownLabel: "8 dias para o fim do ciclo",
+          feedback: "Você está gastando abaixo do esperado.",
+          incomeCents: 500000,
+          consumedCents: 210000,
+          projectedCents: 300000,
+        }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain("R$ ****");
+    expect(html).not.toContain("R$ 5.000,00");
+    expect(html).not.toContain("R$ 2.100,00");
+    // Indicadores derivados seguem visíveis.
+    expect(html).toContain("42% da renda");
+    expect(html).toContain("Ciclo financeiro");
+    expect(html).toContain('aria-valuetext="42% da renda consumida"');
   });
 });
 

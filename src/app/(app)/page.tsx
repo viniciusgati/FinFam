@@ -64,6 +64,7 @@ import DashboardZones from "@/components/DashboardZones";
 import { buildSpendAdvice, type SpendAdvice } from "@/lib/spend-advice";
 import RetryButton from "@/components/RetryButton";
 import MonthNavigation from "@/components/MonthNavigation";
+import ValuesVisibility from "@/components/ValuesVisibility";
 import DailyConsumptionChart from "@/components/DailyConsumptionChart";
 import IncomeAllocationCard from "@/components/IncomeAllocationCard";
 import QuickCardAdjustmentModal from "@/components/QuickCardAdjustmentModal";
@@ -460,15 +461,16 @@ export default async function DashboardPage({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <MonthNavigation
-        monthKey={referenceMonthKey}
-        isCurrentMonth={isNextDisabled}
-        basePath="/"
-        rangeLabel={
-          referenceWindow ? cycleRangeLabel(referenceWindow) : undefined
-        }
-        queryMonthShift={cycleStartDay === 1 ? 0 : 1}
-      >
+      <ValuesVisibility>
+        <MonthNavigation
+          monthKey={referenceMonthKey}
+          isCurrentMonth={isNextDisabled}
+          basePath="/"
+          rangeLabel={
+            referenceWindow ? cycleRangeLabel(referenceWindow) : undefined
+          }
+          queryMonthShift={cycleStartDay === 1 ? 0 : 1}
+        >
         {isFutureCycle && <CyclePreviewNotice />}
 
         {view.state === "error" && (
@@ -624,7 +626,8 @@ export default async function DashboardPage({
             }}
           />
         )}
-      </MonthNavigation>
+        </MonthNavigation>
+      </ValuesVisibility>
     </div>
   );
 }

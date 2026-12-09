@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import DailyConsumptionChart from "./DailyConsumptionChart";
+import ValuesVisibility from "./ValuesVisibility";
 
 function render(
   overrides: Partial<Parameters<typeof DailyConsumptionChart>[0]> = {},
@@ -89,5 +90,29 @@ describe("DailyConsumptionChart (renderização)", () => {
     expect(html).not.toContain("Hoje:");
     // Sem barras não há eixo de dias.
     expect(html).not.toContain("flex-1 text-center");
+  });
+});
+
+describe("DailyConsumptionChart (valores ocultos no dashboard)", () => {
+  it("mascara o resumo textual e mantém as barras e o eixo", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibility,
+        null,
+        createElement(DailyConsumptionChart, {
+          variableDailyCents: [0, 0, 5000, 0, 2000, 0, 0],
+          obligationDailyCents: [0, 0, 0, 0, 10000, 0, 0],
+          elapsedDay: 5,
+          highlightDay: 3,
+        }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain("R$ ****");
+    expect(html).not.toContain(">Hoje: R$ 50,00");
+    // Barras e eixo continuam visíveis.
+    expect(html).toContain("<rect");
+    expect(html).toContain("flex-1 text-center");
   });
 });

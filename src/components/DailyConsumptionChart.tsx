@@ -1,4 +1,5 @@
 import LinkButton from "@/components/ui/LinkButton";
+import MoneyText from "@/components/MoneyText";
 import {
   buildConsumptionChartView,
   narrowDayLabels,
@@ -129,7 +130,9 @@ export default function DailyConsumptionChart(props: ConsumptionChartInput) {
           </div>
 
           <div className="mt-2 space-y-1 text-sm text-subtle">
-            <p>{view.summaryLabel}</p>
+            <p>
+              <MoneyText text={view.summaryLabel} />
+            </p>
             <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <li className="flex items-center gap-1.5">
                 <span

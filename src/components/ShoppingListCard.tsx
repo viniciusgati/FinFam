@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MoneyText from "@/components/MoneyText";
 import { formatCents } from "@/lib/money";
 import {
   ageLabel,
@@ -53,7 +54,9 @@ export default function ShoppingListCard({
         <h2 className="text-sm font-medium uppercase tracking-widest text-subtle">
           Lista de compras
         </h2>
-        <p className="text-lg font-semibold text-foreground">{plan.summary}</p>
+        <p className="text-lg font-semibold text-foreground">
+          <MoneyText text={plan.summary} />
+        </p>
       </header>
 
       <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -62,7 +65,7 @@ export default function ShoppingListCard({
             Essenciais
           </dt>
           <dd className="text-base font-bold tabular-nums text-foreground">
-            {formatCents(plan.essentialCents)}
+            <MoneyText text={formatCents(plan.essentialCents)} />
           </dd>
         </div>
         <div className="rounded-xl bg-surface-raised px-3 py-2">
@@ -70,7 +73,7 @@ export default function ShoppingListCard({
             Desejáveis
           </dt>
           <dd className="text-base font-bold tabular-nums text-foreground">
-            {formatCents(plan.desirableCents)}
+            <MoneyText text={formatCents(plan.desirableCents)} />
           </dd>
         </div>
       </dl>
@@ -99,8 +102,13 @@ export default function ShoppingListCard({
             >
               <span className="font-medium text-foreground">{item.name}</span>
               <span className="text-sm text-foreground-muted">
-                {unit !== null ? `${formatCents(unit)} por unidade · ` : ""}
-                {age}
+                <MoneyText
+                  text={
+                    unit !== null
+                      ? `${formatCents(unit)} por unidade · ${age}`
+                      : age
+                  }
+                />
               </span>
             </li>
           );

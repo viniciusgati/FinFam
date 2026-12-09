@@ -30,6 +30,18 @@ export function formatCents(cents: number): string {
   });
 }
 
+/** Máscara fixa exibida no lugar de um valor monetário oculto. */
+export const MASKED_CURRENCY = "R$ ****";
+
+/**
+ * Troca cada valor monetário formatado por `MASKED_CURRENCY`, mantendo o resto
+ * do texto. Aceita o espaço não separável do `Intl` e sinal negativo.
+ * Ex.: "Estourado em R$ 300,00." → "Estourado em R$ ****."
+ */
+export function maskCurrencyText(text: string): string {
+  return text.replace(/-?R\$\s*[\d.]+,\d{2}/g, MASKED_CURRENCY);
+}
+
 /**
  * Formata centavos sem o prefixo da moeda (ex.: `123456` → `1.234,56`).
  * Usado nas células de valor das tabelas, onde o cabeçalho "Valor" já diz a

@@ -1,4 +1,5 @@
 import LinkButton from "@/components/ui/LinkButton";
+import MoneyText from "@/components/MoneyText";
 import {
   buildIncomeAllocationView,
   type IncomeAllocationInput,
@@ -39,14 +40,14 @@ export default function IncomeAllocationCard(input: IncomeAllocationInput) {
               <div key={entry.key} className="flex items-center justify-between gap-3">
                 <dt className="text-foreground-muted">{entry.label}</dt>
                 <dd className="font-semibold tabular-nums text-foreground">
-                  {entry.amountLabel}
+                  <MoneyText text={entry.amountLabel} />
                 </dd>
               </div>
             ))}
             <div className="flex items-center justify-between gap-3 border-t border-border pt-1">
               <dt className="font-medium text-foreground">Total de entradas</dt>
               <dd className="text-base font-bold tabular-nums text-foreground">
-                {view.incomeLabel}
+                <MoneyText text={view.incomeLabel} />
               </dd>
             </div>
           </dl>
@@ -79,7 +80,7 @@ export default function IncomeAllocationCard(input: IncomeAllocationInput) {
                   {row.label}
                 </span>
                 <span className="font-semibold tabular-nums text-foreground">
-                  {formatCents(row.amountCents)}{" "}
+                  <MoneyText text={formatCents(row.amountCents)} />{" "}
                   <span className="font-normal text-subtle">
                     ({row.percent}%)
                   </span>
