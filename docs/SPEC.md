@@ -922,6 +922,8 @@ o mês calendário. Com `cycleStartDay = 1` as duas coisas coincidem.
 | `/compras` | Lista de compras (essenciais/desejáveis), pesquisa de preço e planejamento do gasto. |
 | `/historico` | Histórico mensal e comparações. |
 | `/configuracoes` | Configurações do app e bloco "Baixar meus dados". |
+| `/ajuda` | Manual de uso com prints de cada tela e glossário dos conceitos. |
+| `/offline` | Fallback do PWA quando não há conexão (rota pública). |
 
 O MVP desta fase entrega o **dashboard** funcional com dados; as telas de CRUD
 são entregas seguintes.
@@ -1000,6 +1002,32 @@ arquivo apenas com o cabeçalho, e a tela avisa isso.
   no centro, `BrandMark`) — aparece no login, na barra do menu e no trilho
   lateral; os ícones do PWA (manifest, máscara e apple-touch) usam o mesmo
   desenho, gerado por `npm run icons` a partir de `public/icons/icon.svg`.
+
+### 6.3 Manual de uso (`/ajuda`)
+
+`/ajuda` é o manual completo do FinFam, autenticado como as demais telas e
+renderizado no servidor (sem JavaScript de cliente). A página reúne:
+
+- **"Antes de começar"**: navegação no celular (atalhos + **Mais**) e no
+  desktop (trilho recolhível), instalação do PWA (`InstallAppButton`), **Sair**
+  e o tema/cor de destaque.
+- **11 seções de tela**, nesta ordem: `login`, `dashboard`, `entradas`,
+  `saidas`, `gastos`, `compras`, `cartoes`, `historico`, `configuracoes`,
+  `ajuda` e `offline`. Cada uma traz **Objetivo**, **Como acessar** (rota +
+  caminho na navegação), **Passo a passo** (≥ 3 passos), **Campos e ações**,
+  **Estados vazios e de erro**, **Dica** e ao menos um print com `alt`
+  descritivo.
+- **Índice do manual** com âncoras estáveis (`#tela-<id>`) e link **"Voltar ao
+  índice"** em cada seção; o glossário tem o **Índice do glossário** e link
+  direto por termo.
+- **Glossário preservado**: os 10 termos de `src/lib/glossary.ts` mantêm
+  títulos, definições, exemplos e as âncoras (`#ciclo`,
+  `#percentual-consumido`, etc.) usadas pelos links "Saiba mais" dos cards.
+
+O conteúdo vem de `src/lib/help.ts` (puro, testado em `help.test.ts`). Os
+prints ficam em `public/docs/screens/` e são servidos pelo próprio app, sem
+CDN/otimizador. O procedimento de regeneração (banco dedicado com seed,
+viewport/tema, rota → arquivo e validação) está em `docs/PRINTS_AJUDA.md`.
 
 ## 7. Requisitos não funcionais
 
