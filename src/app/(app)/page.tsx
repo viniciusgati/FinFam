@@ -35,9 +35,11 @@ import {
   type ConsumptionMode,
   type ConsumptionModeView,
 } from "@/lib/consumption-mode";
-import { buildMonthSpendStats } from "@/lib/month-spend";
+import {
+  buildDailyAllowanceStats,
+  buildMonthSpendStats,
+} from "@/lib/month-spend";
 import type { MonthSpendCardStat } from "@/components/MonthSpendCard";
-import { formatCents } from "@/lib/money";
 import { cycleInvoicePaymentLabel } from "@/lib/invoices";
 import { invoiceMonthKeyForCycle } from "@/lib/card-adjustment";
 import { cyclePaceStatus, type CyclePaceStatus } from "@/lib/cycle-pace";
@@ -119,6 +121,7 @@ export default async function DashboardPage({
   let allowance: DailyAllowance | null = null;
   let allowanceWithoutGoal: DailyAllowance | null = null;
   let cycleIncomeCents = 0;
+  let savedGoalCents = 0;
   let spendAdvice: SpendAdvice | null = null;
   let categoryBreakdown: CategoryBreakdown | null = null;
   let cardAdjustmentData: CardAdjustmentData | null = null;
@@ -217,6 +220,19 @@ export default async function DashboardPage({
       cycleIncomeCents = data.monthlyIncomeCents;
     }
 
+    // Guardado realizado do ciclo até hoje, calculado uma única vez para que o
+    // tile Meta/Atual e o card de meta usem exatamente o mesmo número.
+    savedGoalCents =
+      allowance !== null
+        ? savingsGoalSavedCents({
+            incomeCents: cycleIncomeCents,
+            fixedExpensesCents,
+            variableSpentCents: variableExpensesCents + cardExpensesCents,
+            elapsedDays: allowance.elapsedDays,
+            windowDays: cycleLengthDays(allowance.window),
+          })
+        : 0;
+
     // No modo `VARIABLE_BUDGET` o card compara o consumo variável com o que
     // sobra da renda após os gastos fixos. A projeção continua na base renda.
     consumptionView = buildConsumptionModeView({
@@ -255,34 +271,18 @@ export default async function DashboardPage({
     }
 
     // Tiles da diária dentro do card principal (o card "Pode gastar por dia"
-    // virou dois tiles): "Por dia" (base sem a meta) e, quando há meta,
-    // "Por dia c/ meta" — a diária principal. Sem diária (ciclo fechado),
-    // nenhum tile. Vêm após a projeção do ciclo.
+    // virou tiles): "Por dia" (diária planejada, base sem a meta) e, quando há
+    // meta, "Meta/Atual" (meta do ciclo / guardado realizado). Só o ciclo
+    // corrente mostra o valor de hoje. Sem diária (ciclo fechado), nenhum tile.
     dailyStatTiles =
       allowance !== null
-        ? allowanceWithoutGoal !== null
-          ? [
-              {
-                key: "daily",
-                label: "Por dia",
-                value: formatCents(allowanceWithoutGoal.dailyCents),
-                detail: null,
-              },
-              {
-                key: "daily-goal",
-                label: "Por dia c/ meta",
-                value: formatCents(allowance.dailyCents),
-                detail: null,
-              },
-            ]
-          : [
-              {
-                key: "daily",
-                label: "Por dia",
-                value: formatCents(allowance.dailyCents),
-                detail: null,
-              },
-            ]
+        ? buildDailyAllowanceStats({
+            allowance,
+            withoutGoal: allowanceWithoutGoal,
+            showToday: isCurrentCycle,
+            goalCents: savingsGoalCents,
+            savedCents: savedGoalCents,
+          })
         : [];
 
     // Stats do card principal: modo variável usa os stats do modo; modo renda
@@ -384,13 +384,7 @@ export default async function DashboardPage({
     allowance !== null
       ? savingsGoalProgress({
           goalCents: savingsGoalCents,
-          savedCents: savingsGoalSavedCents({
-            incomeCents: cycleIncomeCents,
-            fixedExpensesCents,
-            variableSpentCents: variableExpensesCents + cardExpensesCents,
-            elapsedDays: allowance.elapsedDays,
-            windowDays: cycleLengthDays(allowance.window),
-          }),
+          savedCents: savedGoalCents,
           remainingDays: allowance.remainingDays,
         })
       : null;

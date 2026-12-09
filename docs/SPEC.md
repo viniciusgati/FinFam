@@ -564,10 +564,10 @@ Adiantado/atrasado/no ritmo usam `role="status"`/`aria-live="polite"`.
 `diaria_variavel > 0` e `hasMovements === true` (mesma base do estado `ok`);
 em ciclo fechado/futuro, sem renda, sem orçamento variável ou sem movimentação
 nada é renderizado (sem espaço vazio). O card principal segue como única
-fonte de "por dia" (tiles `Por dia`/`Por dia c/ meta`, §4.8) e da orientação
-do ciclo; `IncomeAllocationCard` não repete esses números nem a orientação.
-Com meta configurada, os tiles mostram o comparativo "com meta × sem meta"
-(§4.8).
+fonte de "por dia" (tile `Por dia`, com a regra planejada × efetiva da §4.8) e
+da orientação do ciclo; `IncomeAllocationCard` não repete esses números nem a
+orientação. Com meta configurada, o card mostra também o tile `Meta/Atual`
+(meta do ciclo / guardado realizado, §4.8).
 
 ### 4.8 Meta de economia acionável (história #378)
 
@@ -600,16 +600,38 @@ G = max(0, round(B × dias_decorridos / dias_da_janela) − consumo_variável)
   exibe o restante integral (finito, sem `Infinity`/`NaN`). O card mostra
   "Guardado estimado", "Restante" e "Por dia restante".
 
-**Comparativo com meta × sem meta** na diária (`dailyAllowanceScenarios` /
-`dailyAllowanceCard`): "com meta" reserva a meta antes de calcular a diária
-(`obrigações = fixas + meta`); "sem meta" considera somente as fixas. O valor
-exibe-se como **tiles no card principal** — depois da projeção do ciclo:
-`Por dia` (base sem a meta) e, quando há meta, `Por dia c/ meta` (a diária
-principal). A diária com meta é sempre **menor ou igual** à sem meta.
-`hasData` dos dois cenários é derivado dos dados-base (renda/fixas, sem somar
-a meta), então configurar a meta **não** inventa dados do ciclo. Sem meta há
-um único tile `Por dia`; em ciclo fechado (sem diária calculada) nenhum tile
-aparece.
+**Diária planejada × efetiva nos tiles do card principal**
+(`dailyAllowanceCents` / `dailyAllowanceScenarios` / `buildDailyAllowanceStats`):
+"com meta" reserva a meta antes de calcular a diária
+(`obrigações = fixas + meta`); "sem meta" considera somente as fixas. A diária
+com meta é sempre **menor ou igual** à sem meta. `hasData` dos dois cenários é
+derivado dos dados-base (renda/fixas, sem somar a meta), então configurar a meta
+**não** inventa dados do ciclo.
+
+```
+B         = max(renda_ciclo − saídas_fixas [− meta], 0)
+N         = cycleLengthDays(janela)
+R         = remainingDays (conta hoje)
+S         = consumo_variável do ciclo (avulsos + compras do cartão pela data)
+planejada = round(B / N)                        // constante no ciclo
+dinamica  = round((renda − obrigações − S) / R)
+efetiva   = min(planejada, dinamica)            // valor principal do tile
+```
+
+- O tile `Por dia` mostra `efetiva`: fica **parado** enquanto o gasto variável
+  está dentro do ritmo (abaixo/no ritmo, `dinamica >= planejada`), **cai**
+  quando o gasto acumulado passa do esperado e **nunca sobe** acima da
+  planejada. Ciclo estourado mantém a diária negativa.
+- Só no **ciclo corrente** o tile `Por dia` acrescenta, em letra menor, o valor
+  de **hoje** entre parênteses (`(Hoje: R$ X,XX)`), calculado pela diária
+  **dinâmica** (`todaySpendableCents`) — é o valor que atualiza e pode ficar
+  maior que a planejada quando a família economiza. Na prévia de ciclo futuro
+  não há parênteses.
+- Quando há meta (`savingsGoalCents > 0`), aparece o tile `Meta/Atual` com
+  `savingsGoalCents` / `savingsGoalSavedCents` (meta do ciclo / guardado
+  realizado até agora), ex.: `R$ 1.000,00 / R$ 300,00`. Não é uma diária: é o
+  progresso acumulado da meta. Sem meta há um único tile `Por dia`; em ciclo
+  fechado (sem diária calculada) nenhum tile aparece.
 
 **Layout**: no ciclo corrente e na prévia de ciclo futuro, a **lista de
 compras fica ao lado do card principal** em grade **70/30**

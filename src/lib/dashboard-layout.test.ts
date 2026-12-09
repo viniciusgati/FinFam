@@ -59,13 +59,16 @@ describe("layout do dashboard", () => {
     expect(shopping).toBeGreaterThan(month);
   });
 
-  it("o card principal carrega os tiles Por dia e Por dia c/ meta", () => {
+  it("o card principal carrega os tiles Por dia e Meta/Atual", () => {
     const page = readSource("../app/(app)/page.tsx");
+    const monthSpend = readSource("../lib/month-spend.ts");
 
-    // O card "Pode gastar por dia" virou dois tiles nos stats do card
-    // principal, depois da projeção do ciclo.
-    expect(page).toContain('label: "Por dia"');
-    expect(page).toContain('label: "Por dia c/ meta"');
+    // O card "Pode gastar por dia" virou tiles montados pelo builder puro,
+    // depois da projeção do ciclo.
+    expect(monthSpend).toContain('label: "Por dia"');
+    expect(monthSpend).toContain('label: "Meta/Atual"');
+    expect(page).toContain("buildDailyAllowanceStats");
+    expect(page).toContain("showToday: isCurrentCycle");
     // Sem card próprio.
     expect(page).not.toContain("<DailyAllowanceCard");
   });

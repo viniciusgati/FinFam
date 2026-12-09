@@ -311,6 +311,129 @@ describe("dailyAllowanceCents", () => {
     expect(allowance.freeBudgetCents).toBe(480000);
     expect(allowance.dailyCents).toBeGreaterThan(0);
   });
+
+  it("abaixo do ritmo a efetiva fica na planejada (o valor não sobe)", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 500000,
+      obligationsCents: 100000,
+      variableSpentCents: 0,
+      cycleStartDay: 20,
+      now: NOW,
+    });
+
+    // Janela 20/03–19/04 (31 dias), 26 restantes.
+    expect(allowance.plannedDailyCents).toBe(12903);
+    expect(allowance.dailyCents).toBe(15385);
+    expect(allowance.effectiveDailyCents).toBe(12903);
+  });
+
+  it("acima do ritmo a efetiva cai para a diária dinâmica", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 500000,
+      obligationsCents: 100000,
+      variableSpentCents: 75000,
+      cycleStartDay: 20,
+      now: NOW,
+    });
+
+    expect(allowance.plannedDailyCents).toBe(12903);
+    expect(allowance.dailyCents).toBe(12500);
+    expect(allowance.effectiveDailyCents).toBe(12500);
+  });
+
+  it("bem acima do ritmo a efetiva acompanha a diária menor", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 500000,
+      obligationsCents: 100000,
+      variableSpentCents: 200000,
+      cycleStartDay: 20,
+      now: NOW,
+    });
+
+    expect(allowance.plannedDailyCents).toBe(12903);
+    expect(allowance.dailyCents).toBe(7692);
+    expect(allowance.effectiveDailyCents).toBe(7692);
+  });
+
+  it("no ritmo a efetiva permanece na planejada (variação de no máximo 1 centavo)", () => {
+    // Esperado até o fim de ontem: planejada × (dias decorridos − 1).
+    const expectedUntilYesterday = 12903 * 5;
+    const allowance = dailyAllowanceCents({
+      incomeCents: 500000,
+      obligationsCents: 100000,
+      variableSpentCents: expectedUntilYesterday,
+      cycleStartDay: 20,
+      now: NOW,
+    });
+
+    expect(allowance.plannedDailyCents).toBe(12903);
+    expect(allowance.dailyCents).toBe(12903);
+    expect(allowance.effectiveDailyCents).toBe(12903);
+  });
+
+  it("ciclo estourado mantém a efetiva negativa", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 100000,
+      obligationsCents: 100000,
+      variableSpentCents: 50000,
+      cycleStartDay: 1,
+      now: NOW,
+    });
+
+    expect(allowance.plannedDailyCents).toBe(0);
+    expect(allowance.dailyCents).toBe(-7143);
+    expect(allowance.effectiveDailyCents).toBe(-7143);
+  });
+
+  it("prévia futura calcula a planejada pela janela inteira", () => {
+    const allowance = futureAllowance({
+      incomeCents: 528000,
+      obligationsCents: 135000,
+      variableSpentCents: 20000,
+    });
+
+    // Janela 15/11–14/12 (30 dias): planejada 393.000 / 30.
+    expect(allowance.plannedDailyCents).toBe(13100);
+    expect(allowance.dailyCents).toBe(12433);
+    expect(allowance.effectiveDailyCents).toBe(12433);
+  });
+
+  it("último dia limita a efetiva ao planejado e libera o livre inteiro hoje", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 500000,
+      obligationsCents: 100000,
+      variableSpentCents: 0,
+      cycleStartDay: 26,
+      now: NOW,
+    });
+
+    expect(allowance.remainingDays).toBe(1);
+    // A diária dinâmica vira o orçamento livre inteiro no último dia…
+    expect(allowance.dailyCents).toBe(allowance.freeBudgetCents);
+    // …mas o valor principal nunca passa do planejado.
+    expect(allowance.effectiveDailyCents).toBe(allowance.plannedDailyCents);
+    expect(
+      todaySpendableCents({
+        freeBudgetCents: allowance.freeBudgetCents,
+        dailyCents: allowance.dailyCents,
+        remainingDays: allowance.remainingDays,
+      }),
+    ).toBe(allowance.freeBudgetCents);
+  });
+
+  it("sem dados zera planejada e efetiva", () => {
+    const allowance = dailyAllowanceCents({
+      incomeCents: 0,
+      obligationsCents: 0,
+      variableSpentCents: 0,
+      cycleStartDay: 1,
+      now: NOW,
+    });
+
+    expect(allowance.hasData).toBe(false);
+    expect(allowance.plannedDailyCents).toBe(0);
+    expect(allowance.effectiveDailyCents).toBe(0);
+  });
 });
 
 describe("dailyAllowanceScenarios", () => {
@@ -338,6 +461,10 @@ describe("dailyAllowanceScenarios", () => {
     expect(scenarios.withGoal.remainingDays).toBe(20);
     expect(scenarios.withGoal.dailyCents).toBe(10000);
     expect(scenarios.withoutGoal.dailyCents).toBe(15000);
+    // A efetiva (planejada × dinâmica) nunca aumenta com a meta reservada.
+    expect(scenarios.withGoal.effectiveDailyCents).toBeLessThanOrEqual(
+      scenarios.withoutGoal.effectiveDailyCents,
+    );
   });
 
   it("expõe os textos exatos com meta e sem meta no card", () => {
@@ -349,8 +476,8 @@ describe("dailyAllowanceScenarios", () => {
       withoutGoal: scenarios.withoutGoal,
     });
 
-    expect(normalize(card.label)).toBe("R$ 100,00 por dia");
-    expect(normalize(card.semGoalLabel)).toBe("Sem a meta: R$ 150,00 por dia");
+    expect(normalize(card.label)).toBe("R$ 64,52 por dia");
+    expect(normalize(card.semGoalLabel)).toBe("Sem a meta: R$ 96,77 por dia");
     expect(normalize(card.todayLabel)).toBe("Hoje com a meta: R$ 100,00");
     expect(normalize(card.todayWithoutGoalLabel)).toBe(
       "Hoje sem a meta: R$ 150,00",
@@ -372,7 +499,7 @@ describe("dailyAllowanceScenarios", () => {
       expect(scenarios.withGoal).toEqual(scenarios.withoutGoal);
 
       const card = dailyAllowanceCard(scenarios.withGoal);
-      expect(normalize(card.label)).toBe("R$ 150,00 por dia");
+      expect(normalize(card.label)).toBe("R$ 96,77 por dia");
       expect(normalize(card.todayLabel)).toBe(
         "Hoje você pode gastar R$ 150,00",
       );
@@ -463,7 +590,7 @@ describe("dailyAllowanceScenarios", () => {
 
 describe("dailyAllowanceCard", () => {
   function allowance(overrides: Partial<DailyAllowance>): DailyAllowance {
-    return {
+    const base = {
       dailyCents: 0,
       freeBudgetCents: 0,
       remainingDays: 10,
@@ -472,6 +599,11 @@ describe("dailyAllowanceCard", () => {
       hasData: true,
       window: cycleWindow(NOW, 1),
       ...overrides,
+    };
+    return {
+      ...base,
+      plannedDailyCents: overrides.plannedDailyCents ?? base.dailyCents,
+      effectiveDailyCents: overrides.effectiveDailyCents ?? base.dailyCents,
     };
   }
 
@@ -487,6 +619,28 @@ describe("dailyAllowanceCard", () => {
     expect(card.state).toBe("ready");
     expect(card.label.replace(/\u00a0/g, " ")).toBe("R$ 125,00 por dia");
     expect(card.detail).toBe("26 dias restantes no ciclo");
+  });
+
+  it("usa a diária efetiva no valor principal e a dinâmica no valor de hoje", () => {
+    const card = dailyAllowanceCard(
+      allowance({
+        plannedDailyCents: 10000,
+        dailyCents: 15000,
+        effectiveDailyCents: 10000,
+        freeBudgetCents: 300000,
+        remainingDays: 20,
+      }),
+    );
+
+    expect(card.state).toBe("ready");
+    // O valor principal é o planejado (não sobe quando a família economiza).
+    expect(card.dailyCents).toBe(10000);
+    expect(card.label.replace(/\u00a0/g, " ")).toBe("R$ 100,00 por dia");
+    // O parêntese de hoje continua saindo da diária dinâmica.
+    expect(card.todayCents).toBe(15000);
+    expect(card.todayLabel.replace(/\u00a0/g, " ")).toBe(
+      "Hoje você pode gastar R$ 150,00",
+    );
   });
 
   it("expõe quanto ainda pode gastar hoje por padrão", () => {
@@ -704,7 +858,7 @@ describe("cycleEndCountdownLabel", () => {
 
 describe("cycleAvailabilityLabel", () => {
   function allowance(overrides: Partial<DailyAllowance>): DailyAllowance {
-    return {
+    const base = {
       dailyCents: 0,
       freeBudgetCents: 0,
       remainingDays: 7,
@@ -714,7 +868,27 @@ describe("cycleAvailabilityLabel", () => {
       window: cycleWindow(NOW, 15),
       ...overrides,
     };
+    return {
+      ...base,
+      plannedDailyCents: overrides.plannedDailyCents ?? base.dailyCents,
+      effectiveDailyCents: overrides.effectiveDailyCents ?? base.dailyCents,
+    };
   }
+
+  it("usa a diária efetiva no texto por dia", () => {
+    const label = cycleAvailabilityLabel(
+      allowance({
+        plannedDailyCents: 10000,
+        dailyCents: 15000,
+        effectiveDailyCents: 10000,
+        freeBudgetCents: 300000,
+      }),
+    );
+
+    expect(label.replace(/\u00a0/g, " ")).toBe(
+      "Disponível no ciclo: R$ 3.000,00 · R$ 100,00/dia",
+    );
+  });
 
   it("repete o disponível e a diária do ciclo (iguais ao card de diária)", () => {
     const label = cycleAvailabilityLabel(
