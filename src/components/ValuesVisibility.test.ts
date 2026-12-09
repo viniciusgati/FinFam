@@ -38,4 +38,17 @@ describe("ValuesVisibility (renderização)", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('focusable="false"');
   });
+
+  it("preserva o contêiner flex com gap do dashboard (regressão de layout)", () => {
+    const html = render();
+    const wrapper = html.match(/<div data-values-hidden="true"[^>]*>/)?.[0] ?? "";
+
+    // O wrapper substitui o antigo fragmento do MonthNavigation como filho do
+    // flex da página; sem estas classes o seletor de mês e as zonas perdem os
+    // 24px de espaçamento entre si.
+    expect(wrapper).toContain("flex");
+    expect(wrapper).toContain("flex-col");
+    expect(wrapper).toContain("gap-6");
+    expect(wrapper).toContain("w-full");
+  });
 });

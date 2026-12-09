@@ -76,7 +76,10 @@ export default function ValuesVisibility({
 
   return (
     <ValuesVisibilityContext.Provider value={{ hidden }}>
-      <div data-values-hidden={hidden ? "true" : "false"}>
+      <div
+        data-values-hidden={hidden ? "true" : "false"}
+        className="flex w-full flex-col gap-6"
+      >
         <div className="flex justify-end">
           <button
             type="button"
