@@ -46,6 +46,21 @@ describe("HELP_SECTIONS", () => {
     expect(HELP_SECTION_IDS).toEqual(EXPECTED_IDS);
   });
 
+  it("não anuncia 'Saiba mais' em Saídas fixas, tela que não renderiza o link", () => {
+    const section = getHelpSection("saidas");
+
+    expect(section.actions.map((action) => action.label)).toEqual([
+      "Cadastrar saída / Salvar alterações",
+      "Desativar / Reativar",
+    ]);
+
+    const text = section.actions
+      .map((action) => `${action.label} ${action.description}`)
+      .join(" ");
+    expect(text).not.toContain("glossário");
+    expect(text).not.toContain("Saiba mais");
+  });
+
   it("cobre exatamente as rotas da navegação + login + offline", () => {
     const expected = new Set([
       ...NAV_ITEMS.map((item) => item.href),

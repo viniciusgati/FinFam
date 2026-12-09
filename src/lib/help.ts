@@ -392,10 +392,6 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         label: "Desativar / Reativar",
         description: "Liga ou desliga a conta no cálculo do ciclo.",
       },
-      {
-        label: "Saiba mais",
-        description: "Abre o glossário para os conceitos usados pela tela.",
-      },
     ],
     emptyStates: ["Nenhuma saída fixa cadastrada ainda."],
     errorStates: [
