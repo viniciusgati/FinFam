@@ -84,6 +84,7 @@
 │   │   ├── finance.ts  cycle.ts  card-cycle*.ts  dashboard*.ts …  # cálculos de dashboard/ciclo/riscos por cartão
 │   │   ├── period-analysis*.ts  snapshot*.ts …     # diagnóstico de período e histórico
 │   │   ├── count-up.ts         # easing da animação de contagem (puro, testado)
+│   │   ├── values-visibility.ts # estado/rótulo/ícone do botão de olho (puro, testado)
 │   │   ├── ai/                 # DeepSeek: fact sheets anônimos + validação Zod
 │   │   └── shopping/           # fonte de preço da lista de compras
 │   └── test/
@@ -132,6 +133,19 @@ e data de referência. O percentual nunca é persistido; é sempre calculado.
   Renderiza um wrapper com `data-values-hidden`, uma barra `flex justify-end`
   com o botão de olho (`aria-label`/`title` "Mostrar valores" ↔ "Ocultar
   valores", `aria-pressed` coerente) e os filhos.
+- A decisão de estado do botão é **pura**: `src/lib/values-visibility.ts`
+  expõe `toggleHidden(hidden)` (próximo estado) e
+  `valuesVisibilityView(hidden)` (label, `pressed`, `dataValuesHidden` e ícone),
+  testados com valores exatos. O componente consome essa view e o clique usa
+  `setHidden(toggleHidden)` (forma funcional, sem estado obsoleto). A
+  apresentação fica em `ValuesVisibilityShell({ hidden, onToggle, children })`,
+  exportada para render nos dois estados; o contexto (`ValuesVisibilityContext`)
+  e o tipo do valor também são exportados para testar consumidores isolados
+  (ex.: `MoneyText` revelado).
+- **Limitação de prova**: o HTML estático não expõe o listener; sem runner de
+  DOM (o projeto usa `environment: "node"`), o vínculo literal `onClick` →
+  `toggleHidden` não é simulado. A cobertura vem da função pura testada e do
+  render da shell em ambos os estados.
 - `src/components/MoneyText.tsx` (`"use client"`) consome
   `useValuesVisibility()` e aplica `maskCurrencyText` (de `src/lib/money.ts`)
   quando oculto; sem provider o default é `hidden: false` (mostra o texto real,
