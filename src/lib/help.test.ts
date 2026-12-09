@@ -121,6 +121,31 @@ describe("HELP_SECTIONS", () => {
     }
   });
 
+  it("descreve o recorte mobile real: índice do manual em 390×844", () => {
+    const ajuda = HELP_SECTIONS.find((section) => section.id === "ajuda");
+    if (!ajuda) throw new Error("esperava a seção de ajuda");
+    const mobile = ajuda.screenshots.find(
+      (shot) => shot.src === "/docs/screens/ajuda-mobile.png",
+    );
+    if (!mobile) throw new Error("esperava o print mobile de /ajuda");
+
+    // O alt precisa citar o índice — é o que o recorte mostra (e prova a
+    // quebra do índice em linhas no celular).
+    expect(mobile.width).toBe(390);
+    expect(mobile.height).toBe(844);
+    expect(mobile.alt.toLowerCase()).toContain("índice");
+
+    // O procedimento de regeneração deve registrar a rolagem até a âncora,
+    // senão o print mobile volta a mostrar só o topo e o alt mente.
+    const docPath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../docs/PRINTS_AJUDA.md",
+    );
+    const doc = readFileSync(docPath, "utf8");
+    expect(doc).toContain("ajuda-mobile.png");
+    expect(doc).toContain("#indice-manual");
+  });
+
   it("cadastra os 12 prints esperados", () => {
     const sources = HELP_SECTIONS.flatMap((section) =>
       section.screenshots.map((shot) => shot.src),

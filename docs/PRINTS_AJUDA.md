@@ -126,8 +126,9 @@ await tools["chrome-devtools"].emulate({
 ```
 
 `ajuda.png` é capturada com a rolagem posicionada no índice do manual, para
-mostrar o índice e o início da primeira seção. `ajuda-mobile.png` comprova a
-responsividade em 390×844 (sem rolagem horizontal).
+mostrar o índice e o início da primeira seção. `ajuda-mobile.png` também é
+capturada com a rolagem no `#indice-manual`, comprovando em 390×844 que o
+índice quebra em linhas e que não há rolagem horizontal.
 
 ## 6. Validação
 
