@@ -77,9 +77,12 @@
 │   │       └── reserve/  settings/  shopping-items/  export/
 │   ├── components/
 │   │   ├── ui/                 # primitivos de design (Card, Badge, Button, FeedbackBanner)
+│   │   ├── useMonthNavigation.ts  # estado da troca de mês (idle/pending/stalled)
+│   │   ├── MonthNavStatus.tsx  # status acessível + "Tentar novamente"
 │   │   └── *.tsx               # componentes de UI (cada um com *.test.ts de render)
 │   ├── lib/                    # regras de negócio puras; módulo novo = *.test.ts ao lado
 │   │   ├── db.ts  env.ts  theme.ts  time.ts        # infra comum (fuso, env, tema)
+│   │   ├── month-navigation.ts                     # decisão de alvo/fase da troca de mês (puro)
 │   │   ├── auth.ts  session.ts                     # sessão (server e edge-safe)
 │   │   ├── finance.ts  cycle.ts  card-cycle*.ts  dashboard*.ts …  # cálculos de dashboard/ciclo/riscos por cartão
 │   │   ├── period-analysis*.ts  snapshot*.ts …     # diagnóstico de período e histórico
@@ -124,6 +127,28 @@ Implementada em `src/lib/finance.ts` como funções puras:
 
 Entrada resumida (`FinanceInput`): renda, saídas fixas, gastos avulsos, faturas
 e data de referência. O percentual nunca é persistido; é sempre calculado.
+
+### Navegação de mês (idle → pending → stalled)
+
+A troca de mês do dashboard (`MonthNavigation`) e do histórico (`MonthSelector`)
+usa o hook cliente `src/components/useMonthNavigation.ts` e a decisão pura em
+`src/lib/month-navigation.ts`:
+
+- `monthNavRequest` traduz o mês exibido para a chave `?mes` (aplicando
+  `queryMonthShift`) e devolve `null` para mês vazio, mês já confirmado ou mês
+  que já está em voo — é o dedupe do duplo clique. O `pendingMonth` fica em
+  `useState` **e** em `useRef`, então o segundo clique é barrado antes do
+  re-render.
+- `monthNavPhase` deriva a fase de `pendingMonth` + `monthKey` (confirmado pelo
+  servidor) + `stalled`: `idle` (sem pedido ou já confirmado), `pending` (em
+  voo) e `stalled` (watchdog de `MONTH_NAV_TIMEOUT_MS = 10 s`).
+- O hook chama `router.push` **direto**, sem `useTransition`/`startTransition`:
+  aninhar a navegação numa transition pode deixar `isPending` preso para sempre
+  quando o Next deduplica o `router.push` (vercel/next.js#86055).
+- `MonthNavStatus` mostra "Atualizando o mês…" em `pending` e, em `stalled`, o
+  alerta com "Tentar novamente" (que refaz o push do mês em voo). O conteúdo
+  (`children`) é sempre renderizado; o `DashboardSkeleton` fica só no
+  `src/app/(app)/loading.tsx` da primeira carga.
 
 ### Privacidade dos valores em R$ (Home)
 

@@ -457,6 +457,15 @@ Esta seção **supersede** restrições anteriores desta SPEC onde houver confli
   **mês da fatura** (`início + 1`: `?mes=2026-10` aparece como "novembro de
   2026"; `cycleStartDay = 1` mantém o rótulo do próprio mês). O intervalo da
   janela ("15/10 a 14/11") fica abaixo do rótulo.
+- **Troca de mês sem "Carregando…" eterno**: ao navegar, o conteúdo do ciclo
+  anterior **permanece na tela** (não é substituído pelo skeleton) e aparece o
+  status acessível "Atualizando o mês…" (`role="status"`, `aria-live="polite"`);
+  os controles ficam desabilitados só durante a troca. Clique repetido no mesmo
+  mês é ignorado (um único `router.push`). Se o mês confirmado não chegar em
+  10 s, surge "A atualização do mês está demorando." com o botão "Tentar
+  novamente" (`role="alert"`) e os controles **voltam a responder**; ao
+  confirmar, o status desaparece. O skeleton fica reservado à primeira carga da
+  rota (`loading.tsx`). O `/historico` usa a mesma lógica.
 - **Resolução do `?mes`** (`resolveCycleReference`): ausente/inválido → ciclo
   **corrente** (dados acumulados até agora); ciclo **fechado** → janela inteira
   (cálculo ao vivo); ciclo **futuro** → **pré-visualização**: o dashboard

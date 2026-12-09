@@ -1,15 +1,17 @@
 "use client";
 
-import { useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { shiftMonthKey } from "@/lib/finance";
+import type { MonthNavPhase } from "@/lib/month-navigation";
+import { useMonthNavigation } from "./useMonthNavigation";
 import { MonthSelectorView } from "./MonthSelector";
-import DashboardSkeleton from "./DashboardSkeleton";
+import MonthNavStatus from "./MonthNavStatus";
 
 export interface MonthNavigationViewProps {
   monthKey: string;
   isCurrentMonth: boolean;
-  isPending: boolean;
+  phase: MonthNavPhase;
+  onRetry: () => void;
   rangeLabel?: string;
   onPrevious: () => void;
   onNext: () => void;
@@ -18,14 +20,15 @@ export interface MonthNavigationViewProps {
 }
 
 /**
- * Apresentação pura do seletor + conteúdo do dashboard. Enquanto a navegação
- * (`?mes`) está pendente, o conteúdo anterior é substituído pelo skeleton de
- * carregamento — inclusive o card "Pode gastar por dia".
+ * Apresentação pura do seletor + conteúdo do dashboard. O conteúdo do mês
+ * anterior é **sempre** renderizado: durante a troca aparece apenas o status
+ * "Atualizando o mês…" e, no timeout, o alerta com "Tentar novamente".
  */
 export function MonthNavigationView({
   monthKey,
   isCurrentMonth,
-  isPending,
+  phase,
+  onRetry,
   rangeLabel,
   onPrevious,
   onNext,
@@ -37,13 +40,14 @@ export function MonthNavigationView({
       <MonthSelectorView
         monthKey={monthKey}
         isCurrentMonth={isCurrentMonth}
-        isPending={isPending}
+        phase={phase}
         rangeLabel={rangeLabel}
         onPrevious={onPrevious}
         onNext={onNext}
         onSelectMonth={onSelectMonth}
       />
-      {isPending ? <DashboardSkeleton /> : children}
+      <MonthNavStatus phase={phase} onRetry={onRetry} />
+      {children}
     </>
   );
 }
@@ -65,26 +69,18 @@ export default function MonthNavigation({
   queryMonthShift = 0,
   children,
 }: MonthNavigationProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const displayMonth = shiftMonthKey(monthKey, queryMonthShift);
-  const toQueryMonth = (display: string) =>
-    shiftMonthKey(display, -queryMonthShift);
-
-  function navigate(targetDisplay: string) {
-    if (!targetDisplay) return;
-    const query = toQueryMonth(targetDisplay);
-    if (!query || query === monthKey) return;
-    startTransition(() => {
-      router.push(`${basePath}?mes=${query}`);
-    });
-  }
+  const { displayMonth, phase, navigate, retry } = useMonthNavigation({
+    monthKey,
+    basePath,
+    queryMonthShift,
+  });
 
   return (
     <MonthNavigationView
       monthKey={displayMonth}
       isCurrentMonth={isCurrentMonth}
-      isPending={isPending}
+      phase={phase}
+      onRetry={retry}
       rangeLabel={rangeLabel}
       onPrevious={() => navigate(shiftMonthKey(displayMonth, -1))}
       onNext={() => navigate(shiftMonthKey(displayMonth, 1))}
