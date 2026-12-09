@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildSpendAdvice } from "@/lib/spend-advice";
 import SpendAdviceCard from "./SpendAdviceCard";
+import ValuesVisibility from "./ValuesVisibility";
 
 function render(
   overrides: Partial<Parameters<typeof buildSpendAdvice>[0]> = {},
@@ -59,5 +60,28 @@ describe("SpendAdviceCard (renderização)", () => {
   it("não renderiza nada quando o motor devolve null", () => {
     expect(render({ isCurrentCycle: false })).toBe("");
     expect(render({ elapsedDays: 0 })).toBe("");
+  });
+});
+
+describe("SpendAdviceCard (valores ocultos no dashboard)", () => {
+  it("mascara o R$ do alerta dentro do provider", () => {
+    const advice = buildSpendAdvice({
+      windowDays: 30,
+      elapsedDays: 10,
+      incomeCents: 300000,
+      fixedExpensesCents: 90000,
+      variableConsumedCents: 220000,
+      isCurrentCycle: true,
+    });
+    if (advice === null) throw new Error("esperava alerta de estouro");
+
+    const html = renderToStaticMarkup(
+      createElement(ValuesVisibility, null, createElement(SpendAdviceCard, { advice })),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain("R$ ****");
+    expect(html).not.toContain("R$ 100,00");
+    expect(html).toContain("Orçamento variável do ciclo estourado");
   });
 });

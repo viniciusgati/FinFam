@@ -846,6 +846,27 @@ código para reuso futuro):
 O seletor de mês, a prévia de ciclo futuro e todos os demais comportamentos
 descritos nas seções anteriores seguem valendo.
 
+### 4.14 Privacidade dos valores em R$ (discrição)
+
+O dashboard é a tela inicial e pode ser aberto em dispositivos compartilhados.
+Para discrição, **ao abrir a Home todo valor em R$ aparece oculto** como
+`R$ ****` desde o primeiro paint. Um **botão de olho** discreto alinhado à
+direita, acima do seletor de mês, revela os valores; com eles à mostra, o mesmo
+botão os oculta novamente.
+
+- Ficam ocultos **todos** os valores monetários da Home, em todos os cards:
+  card principal (renda, consumido, disponível/estourado, projeção, tiles da
+  diária, fatura do ciclo, feedback e delta do ritmo), destino da renda, gastos
+  por categoria, meta de economia, lista de compras, consumo por dia (resumo
+  textual) e alerta de ritmo.
+- **Percentuais, barras de progresso, gráfico (formas), ciclo financeiro,
+  contador de dias e intervalo do ciclo continuam visíveis** nos dois estados.
+- O estado **não é persistido**: recarregar/abrir a Home de novo volta a
+  ocultar. A visibilidade escolhida sobrevive à troca de ciclo (`?mes=...`)
+  dentro da mesma visita.
+- Apenas a **Home** aplica a máscara; as demais telas e modais continuam
+  exibindo os valores como antes.
+
 ## 5. Regras de negócio relevantes
 
 No **dashboard** (com `cycleStartDay ≠ 1`), "mês" significa a **janela do

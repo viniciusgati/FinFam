@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import ShoppingListCard from "./ShoppingListCard";
+import ValuesVisibility from "./ValuesVisibility";
 import {
   buildShoppingPlan,
   type ShoppingItem,
@@ -119,5 +120,30 @@ describe("ShoppingListCard (renderização)", () => {
     expect(html).not.toContain("sem preço");
     expect(html).not.toContain("adiado");
     expect(html).not.toContain("+0");
+  });
+});
+
+describe("ShoppingListCard (valores ocultos no dashboard)", () => {
+  it("mascara resumo, essenciais/desejáveis e preço unitário", () => {
+    const items = [
+      item({ id: "arroz", name: "Arroz", quantity: 2, estimatedUnitPriceCents: 10000 }),
+    ];
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibility,
+        null,
+        createElement(ShoppingListCard, {
+          plan: buildShoppingPlan(items, 5000),
+          items,
+          referenceDate: TODAY,
+        }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain("R$ ****");
+    expect(html).not.toContain("R$ 200,00");
+    expect(html).not.toContain("R$ 100,00");
+    expect(html).toContain("por unidade");
   });
 });

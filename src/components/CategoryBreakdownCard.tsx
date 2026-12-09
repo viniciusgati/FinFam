@@ -1,4 +1,5 @@
 import LinkButton from "@/components/ui/LinkButton";
+import MoneyText from "@/components/MoneyText";
 import {
   categoryBreakdownView,
   type CategoryBreakdown,
@@ -97,7 +98,7 @@ export default function CategoryBreakdownCard({
                     {slice.category}
                   </th>
                   <td className="py-1 pr-2 text-right tabular-nums">
-                    {slice.amountLabel}
+                    <MoneyText text={slice.amountLabel} />
                   </td>
                   <td className="py-1 text-right tabular-nums">
                     {slice.percent}%
@@ -108,7 +109,7 @@ export default function CategoryBreakdownCard({
           </table>
 
           <p className="border-t border-border pt-3 text-lg font-semibold text-foreground">
-            {view.totalLabel}
+            <MoneyText text={view.totalLabel} />
           </p>
         </div>
       )}

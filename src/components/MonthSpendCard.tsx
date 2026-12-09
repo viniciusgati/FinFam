@@ -7,6 +7,7 @@ import { CYCLE_MARKER_TITLE, type CardCycleMarker } from "@/lib/card-cycle";
 import type { CyclePaceStatus } from "@/lib/cycle-pace";
 import { buildMonthSpendStats } from "@/lib/month-spend";
 import CountUp from "./CountUp";
+import MoneyText from "./MoneyText";
 import TermHelpLink from "./TermHelpLink";
 
 /** Estatística exibida no card (view model já formatada em R$). */
@@ -257,7 +258,7 @@ export default function MonthSpendCard({
                         : "rounded-full bg-status-danger px-2.5 py-0.5 text-xs font-semibold text-white dark:text-stone-950"
                     }
                   >
-                    {pace.deltaLabel}
+                    <MoneyText text={pace.deltaLabel} />
                   </span>
                 ) : null}
               </p>
@@ -309,10 +310,12 @@ export default function MonthSpendCard({
                   {stat.label}
                 </dt>
                 <dd className="text-lg font-bold tabular-nums sm:text-xl">
-                  {stat.value}
+                  <MoneyText text={stat.value} />
                 </dd>
                 {stat.detail !== null && (
-                  <p className="text-xs font-medium opacity-80">{stat.detail}</p>
+                  <p className="text-xs font-medium opacity-80">
+                    <MoneyText text={stat.detail} />
+                  </p>
                 )}
               </div>
             ))}
@@ -321,13 +324,16 @@ export default function MonthSpendCard({
 
         <footer className="flex flex-col gap-2 border-t border-current/20 pt-4 text-sm">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium opacity-90">
-            <span className="uppercase tracking-wide">{invoiceDue}</span>
+            <span className="uppercase tracking-wide">
+              <MoneyText text={invoiceDue} />
+            </span>
             <span>{countdownLabel}</span>
           </p>
 
           <p role="status" aria-live="polite" className="font-medium opacity-90">
-            {feedback}
-            {statusNote ? ` ${statusNote}` : null}
+            <MoneyText
+              text={statusNote ? `${feedback} ${statusNote}` : feedback}
+            />
           </p>
         </footer>
       </div>

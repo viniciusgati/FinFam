@@ -4,6 +4,7 @@ import {
   type SavingsGoalProgress,
 } from "@/lib/savings-goal";
 import { formatCents } from "@/lib/money";
+import MoneyText from "@/components/MoneyText";
 
 export interface SavingsGoalCardProps {
   progress: SavingsGoalProgress;
@@ -67,7 +68,7 @@ export default function SavingsGoalCard({
             Meta
           </dt>
           <dd className="text-xl font-bold tabular-nums text-foreground">
-            {formatCents(progress.goalCents)}
+            <MoneyText text={formatCents(progress.goalCents)} />
           </dd>
         </div>
         <div className="rounded-xl bg-surface-strong px-4 py-3">
@@ -75,7 +76,7 @@ export default function SavingsGoalCard({
             Guardado estimado
           </dt>
           <dd className="text-xl font-bold tabular-nums text-foreground">
-            {formatCents(progress.savedCents)}
+            <MoneyText text={formatCents(progress.savedCents)} />
           </dd>
         </div>
         <div className="rounded-xl bg-surface-strong px-4 py-3">
@@ -83,7 +84,7 @@ export default function SavingsGoalCard({
             Restante
           </dt>
           <dd className="text-xl font-bold tabular-nums text-foreground">
-            {formatCents(progress.remainingCents)}
+            <MoneyText text={formatCents(progress.remainingCents)} />
           </dd>
         </div>
         <div className="rounded-xl bg-surface-strong px-4 py-3">
@@ -91,7 +92,7 @@ export default function SavingsGoalCard({
             Por dia restante
           </dt>
           <dd className="text-xl font-bold tabular-nums text-foreground">
-            {formatCents(progress.dailyRemainingCents)}
+            <MoneyText text={formatCents(progress.dailyRemainingCents)} />
           </dd>
         </div>
       </dl>

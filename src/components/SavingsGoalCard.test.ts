@@ -7,6 +7,7 @@ import {
   type SavingsGoalHistory,
 } from "@/lib/savings-goal";
 import SavingsGoalCard from "./SavingsGoalCard";
+import ValuesVisibility from "./ValuesVisibility";
 
 function render(
   goalCents: number,
@@ -78,5 +79,26 @@ describe("SavingsGoalCard (renderização)", () => {
     const html = render(100000, 25000, 10);
 
     expect(html).not.toContain("meses fechados");
+  });
+});
+
+describe("SavingsGoalCard (valores ocultos no dashboard)", () => {
+  it("mascara os quatro valores e mantém o percentual da meta", () => {
+    const progress = savingsGoalProgress({
+      goalCents: 100000,
+      savedCents: 25000,
+      remainingDays: 10,
+    });
+    if (progress === null) throw new Error("progresso inesperadamente nulo");
+
+    const html = renderToStaticMarkup(
+      createElement(ValuesVisibility, null, createElement(SavingsGoalCard, { progress })),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain(">R$ ****<");
+    expect(html).not.toContain(">R$ 1.000,00<");
+    expect(html).not.toContain(">R$ 250,00<");
+    expect(html).toContain("25% da meta guardado no ciclo");
   });
 });

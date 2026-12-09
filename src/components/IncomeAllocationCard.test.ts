@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import IncomeAllocationCard from "./IncomeAllocationCard";
+import ValuesVisibility from "./ValuesVisibility";
 
 function render(
   overrides: Partial<Parameters<typeof IncomeAllocationCard>[0]> = {},
@@ -20,6 +21,31 @@ function render(
     " ",
   );
 }
+
+describe("IncomeAllocationCard (valores ocultos no dashboard)", () => {
+  it("mascara os R$ visíveis e mantém os percentuais", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibility,
+        null,
+        createElement(IncomeAllocationCard, {
+          incomeCents: 1200000,
+          fixedIncomeCents: 1000000,
+          variableIncomeCents: 200000,
+          fixedExpensesCents: 300000,
+          cardExpensesCents: 600000,
+          variableExpensesCents: 40000,
+        }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain(">R$ ****<");
+    expect(html).not.toContain(">R$ 10.000,00<");
+    expect(html).not.toContain(">R$ 2.600,00<");
+    expect(html).toContain("(25%)");
+  });
+});
 
 describe("IncomeAllocationCard (renderização)", () => {
   it("mostra as entradas decompostas, as saídas e a sobra", () => {

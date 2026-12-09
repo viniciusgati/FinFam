@@ -124,6 +124,29 @@ Implementada em `src/lib/finance.ts` como funções puras:
 Entrada resumida (`FinanceInput`): renda, saídas fixas, gastos avulsos, faturas
 e data de referência. O percentual nunca é persistido; é sempre calculado.
 
+### Privacidade dos valores em R$ (Home)
+
+- `src/components/ValuesVisibility.tsx` (`"use client"`) é o provider do estado
+  `hidden`, que abre em `true` e **não usa** `useEffect`/`localStorage`/cookie —
+  o HTML do servidor e o primeiro paint são idênticos (sem flash de valor real).
+  Renderiza um wrapper com `data-values-hidden`, uma barra `flex justify-end`
+  com o botão de olho (`aria-label`/`title` "Mostrar valores" ↔ "Ocultar
+  valores", `aria-pressed` coerente) e os filhos.
+- `src/components/MoneyText.tsx` (`"use client"`) consome
+  `useValuesVisibility()` e aplica `maskCurrencyText` (de `src/lib/money.ts`)
+  quando oculto; sem provider o default é `hidden: false` (mostra o texto real,
+  preservando os testes de card isolado).
+- `maskCurrencyText` troca cada `R$ <número>` formatado por
+  `MASKED_CURRENCY = "R$ ****"` (aceita `\u00a0` e sinal negativo), preservando
+  percentuais e o restante do texto; é idempotente.
+- Só as **strings monetárias** são envolvidas em `MoneyText`; view models puros
+  e cálculos não mudaram. `src/app/(app)/page.tsx` envolve o
+  `<MonthNavigation>` em `<ValuesVisibility>` (acima do seletor de mês, para o
+  estado sobreviver à troca de ciclo e o botão não sumir no loading).
+- **Limitação**: o mascaramento é visual. Os valores reais continuam no payload
+  RSC/HTML-fonte e em `aria-label` de barras/gráficos (`role="img"`); esconder
+  isso exigiria tornar esses elementos client-aware (fora do escopo).
+
 ## Análise de período
 
 `src/lib/period-analysis.ts` é o motor **puro** do diagnóstico do período.

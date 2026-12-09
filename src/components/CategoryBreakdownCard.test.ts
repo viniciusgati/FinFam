@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CategoryBreakdown } from "@/lib/category-breakdown";
 import CategoryBreakdownCard from "./CategoryBreakdownCard";
+import ValuesVisibility from "./ValuesVisibility";
 
 function render(breakdown: CategoryBreakdown): string {
   return renderToStaticMarkup(
@@ -24,6 +25,25 @@ const empty: CategoryBreakdown = {
   items: [],
   totalCents: 0,
 };
+
+describe("CategoryBreakdownCard (valores ocultos no dashboard)", () => {
+  it("mascara os valores da tabela e o total, mantendo os percentuais", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        ValuesVisibility,
+        null,
+        createElement(CategoryBreakdownCard, { breakdown: populated }),
+      ),
+    ).replace(/\u00a0/g, " ");
+
+    expect(html).toContain('data-values-hidden="true"');
+    expect(html).toContain(">R$ ****<");
+    expect(html).not.toContain(">R$ 1.200,00<");
+    expect(html).not.toContain(">R$ 60,00<");
+    expect(html).toContain("95%");
+    expect(html).toContain("5%");
+  });
+});
 
 describe("CategoryBreakdownCard (renderização)", () => {
   it("renderiza o gráfico com role=img e aria-label citando fatias e total", () => {
