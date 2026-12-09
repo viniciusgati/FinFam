@@ -29,6 +29,8 @@ Detalhes de arquitetura e regras em [`docs/`](./docs):
 
 - [`docs/SPEC.md`](./docs/SPEC.md) — especificação funcional
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — arquitetura técnica
+- [`docs/PRINTS_AJUDA.md`](./docs/PRINTS_AJUDA.md) — como regenerar os prints
+  do manual de uso em `/ajuda`
 
 ## Como rodar
 

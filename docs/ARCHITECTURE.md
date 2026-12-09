@@ -51,6 +51,7 @@
 ├── public/
 │   ├── manifest.webmanifest    # PWA
 │   ├── sw.js                   # service worker
+│   ├── docs/screens/           # prints do manual de /ajuda (PNG do seed)
 │   └── icons/                  # ícones (scripts/generate-icons.mjs)
 ├── scripts/                    # utilitários (generate-icons, acceptance-env)
 ├── src/
@@ -68,7 +69,7 @@
 │   │   │   ├── compras/        # lista de compras
 │   │   │   ├── historico/      # snapshots e comparação de meses
 │   │   │   ├── configuracoes/  # settings da família
-│   │   │   └── ajuda/          # glossário e termos
+│   │   │   └── ajuda/          # manual de uso + glossário
 │   │   └── api/
 │   │       ├── auth/{login,logout}/
 │   │       ├── ai/{period-analysis,month-review,purchase-simulator}/
@@ -77,10 +78,12 @@
 │   │       └── reserve/  settings/  shopping-items/  export/
 │   ├── components/
 │   │   ├── ui/                 # primitivos de design (Card, Badge, Button, FeedbackBanner)
+│   │   ├── HelpManual.tsx      # manual de /ajuda (índice, seções, prints e glossário)
 │   │   └── *.tsx               # componentes de UI (cada um com *.test.ts de render)
 │   ├── lib/                    # regras de negócio puras; módulo novo = *.test.ts ao lado
 │   │   ├── db.ts  env.ts  theme.ts  time.ts        # infra comum (fuso, env, tema)
 │   │   ├── auth.ts  session.ts                     # sessão (server e edge-safe)
+│   │   ├── help.ts  glossary.ts                    # conteúdo puro do manual e do glossário
 │   │   ├── finance.ts  cycle.ts  card-cycle*.ts  dashboard*.ts …  # cálculos de dashboard/ciclo/riscos por cartão
 │   │   ├── period-analysis*.ts  snapshot*.ts …     # diagnóstico de período e histórico
 │   │   ├── count-up.ts         # easing da animação de contagem (puro, testado)
@@ -282,7 +285,10 @@ descrições, contas fixas e metas nunca entram no prompt.
 
 - Suíte unitária (**Vitest**, `vitest.config.ts`): funções puras, rotas de API
   com Prisma mockado e componentes com `renderToStaticMarkup`. O mapa completo
-  ("onde cada teste mora") está em `AGENTS.md`.
+  ("onde cada teste mora") está em `AGENTS.md`. Os testes de manual são
+  estruturais: `src/lib/help.test.ts` valida invariantes e a existência/assinatura
+  PNG de cada print; `src/components/HelpManual.test.ts` valida a renderização
+  (índice, âncoras, `figure`/`figcaption`, glossário e ausência de URLs externas).
 - Suíte de integração (`vitest.integration.config.ts`): roda contra PostgreSQL
   de teste real via `TEST_DATABASE_URL`, com os helpers de
   `src/test/integration.ts` (`requireTestDatabase()`/`resetDatabase()`).
