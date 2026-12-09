@@ -129,9 +129,18 @@ e data de referência. O percentual nunca é persistido; é sempre calculado.
 - `src/components/ValuesVisibility.tsx` (`"use client"`) é o provider do estado
   `hidden`, que abre em `true` e **não usa** `useEffect`/`localStorage`/cookie —
   o HTML do servidor e o primeiro paint são idênticos (sem flash de valor real).
-  Renderiza um wrapper com `data-values-hidden`, uma barra `flex justify-end`
-  com o botão de olho (`aria-label`/`title` "Mostrar valores" ↔ "Ocultar
-  valores", `aria-pressed` coerente) e os filhos.
+  O default export mantém o `useState` e delega o markup ao painel
+  apresentacional `ValuesVisibilityPanel` (`hidden` + `onToggle`), que renderiza
+  um wrapper com `data-values-hidden`, uma barra `flex justify-end` com o botão
+  de olho (`aria-label`/`title` "Mostrar valores" ↔ "Ocultar valores",
+  `aria-pressed` coerente) e os filhos dentro do
+  `ValuesVisibilityContext.Provider`.
+- Os dois estados do painel (oculto e revelado) são cobertos por
+  `ValuesVisibility.test.ts` via `renderToStaticMarkup`, incluindo `MoneyText`
+  mostrando o valor real quando revelado e mascarado quando oculto. Os SVGs
+  expõem `data-icon="eye"` (olho aberto) e `data-icon="eye-off"` (olho cortado)
+  para a asserção da troca de ícone; a fiação do clique (`onClick={onToggle}` e
+  `setHidden((value) => !value)`) é verificada no fonte.
 - `src/components/MoneyText.tsx` (`"use client"`) consome
   `useValuesVisibility()` e aplica `maskCurrencyText` (de `src/lib/money.ts`)
   quando oculto; sem provider o default é `hidden: false` (mostra o texto real,
