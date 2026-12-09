@@ -59,6 +59,15 @@ describe("layout do dashboard", () => {
     expect(shopping).toBeGreaterThan(month);
   });
 
+  it("liga o tile Meta/Atual ao guardado calculado uma única vez", () => {
+    const page = readSource("../app/(app)/page.tsx");
+
+    expect(page).toContain("goalCents: savingsGoalCents");
+    expect(page).toContain("savedCents: savedGoalCents");
+    // O cálculo acontece uma vez; os dois consumidores usam o mesmo número.
+    expect(page.match(/savingsGoalSavedCents\(/g)).toHaveLength(1);
+  });
+
   it("o card principal carrega os tiles Por dia e Meta/Atual", () => {
     const page = readSource("../app/(app)/page.tsx");
     const monthSpend = readSource("../lib/month-spend.ts");

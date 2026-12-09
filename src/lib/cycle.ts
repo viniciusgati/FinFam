@@ -335,7 +335,7 @@ export interface DailyAllowance {
   dailyCents: number;
   /** Diária planejada do ciclo: orçamento cheio ÷ dias da janela. */
   plannedDailyCents: number;
-  /** Diária exibida: `min(plannedDailyCents, dailyCents)`. */
+  /** Diária exibida: planejada enquanto dentro do ritmo; senão `min(planejada, dinamica)`. */
   effectiveDailyCents: number;
   /** Orçamento livre do ciclo em centavos (nunca negativo). */
   freeBudgetCents: number;
@@ -392,7 +392,16 @@ export function dailyAllowanceCents(
     windowDays,
   );
   const dailyCents = dailyCentsForBudget(rawFreeBudgetCents, remainingDays);
-  const effectiveCandidate = Math.min(plannedDailyCents, dailyCents);
+  // "No ritmo" usa a mesma referência do restante do dashboard: o gasto do
+  // próprio dia conta como decorrido (`elapsedDays` inclusive). Enquanto o
+  // consumo variável não passa de `planejada × elapsedDays`, a efetiva fica
+  // parada na planejada; só acima disso ela acompanha a diária dinâmica.
+  const withinPace =
+    plannedDailyCents > 0 &&
+    variableSpentCents <= plannedDailyCents * elapsedDays;
+  const effectiveCandidate = withinPace
+    ? plannedDailyCents
+    : Math.min(plannedDailyCents, dailyCents);
   // Normaliza `-0` (sobra de arredondamento) para `0`.
   const effectiveDailyCents = effectiveCandidate === 0 ? 0 : effectiveCandidate;
 
@@ -749,5 +758,5 @@ export function cycleAvailabilityLabel(allowance: DailyAllowance): string {
   if (allowance.effectiveDailyCents < 0) {
     return `Ciclo estourado: ${formatCents(allowance.effectiveDailyCents)}/dia até o fim do ciclo.`;
   }
-  return `Disponível no ciclo: ${formatCents(allowance.freeBudgetCents)} · ${formatCents(allowance.effectiveDailyCents)}/dia`;
+  return `Disponível no ciclo: ${formatCents(allowance.freeBudgetCents)} · diária efetiva de ${formatCents(allowance.effectiveDailyCents)}`;
 }

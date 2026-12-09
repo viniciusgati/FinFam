@@ -615,12 +615,15 @@ R         = remainingDays (conta hoje)
 S         = consumo_variável do ciclo (avulsos + compras do cartão pela data)
 planejada = round(B / N)                        // constante no ciclo
 dinamica  = round((renda − obrigações − S) / R)
-efetiva   = min(planejada, dinamica)            // valor principal do tile
+E         = elapsedDays (conta hoje)
+efetiva   = planejada, se S <= planejada × E    // dentro do ritmo, inclui hoje
+            min(planejada, dinamica), caso contrário
 ```
 
 - O tile `Por dia` mostra `efetiva`: fica **parado** enquanto o gasto variável
-  está dentro do ritmo (abaixo/no ritmo, `dinamica >= planejada`), **cai**
-  quando o gasto acumulado passa do esperado e **nunca sobe** acima da
+  está dentro do ritmo **incluindo o dia de hoje** (`S <= planejada ×
+  elapsedDays`, a mesma referência de `buildSpendAdvice`/`cyclePaceStatus`),
+  **cai** quando o gasto acumulado passa desse limite e **nunca sobe** acima da
   planejada. Ciclo estourado mantém a diária negativa.
 - Só no **ciclo corrente** o tile `Por dia` acrescenta, em letra menor, o valor
   de **hoje** entre parênteses (`(Hoje: R$ X,XX)`), calculado pela diária

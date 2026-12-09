@@ -328,17 +328,18 @@ describe("dailyAllowanceCents", () => {
   });
 
   it("acima do ritmo a efetiva cai para a diária dinâmica", () => {
+    // Planejada 12.903 × 6 dias decorridos = 77.418; 80.000 já passou.
     const allowance = dailyAllowanceCents({
       incomeCents: 500000,
       obligationsCents: 100000,
-      variableSpentCents: 75000,
+      variableSpentCents: 80000,
       cycleStartDay: 20,
       now: NOW,
     });
 
     expect(allowance.plannedDailyCents).toBe(12903);
-    expect(allowance.dailyCents).toBe(12500);
-    expect(allowance.effectiveDailyCents).toBe(12500);
+    expect(allowance.dailyCents).toBe(12308);
+    expect(allowance.effectiveDailyCents).toBe(12308);
   });
 
   it("bem acima do ritmo a efetiva acompanha a diária menor", () => {
@@ -355,19 +356,21 @@ describe("dailyAllowanceCents", () => {
     expect(allowance.effectiveDailyCents).toBe(7692);
   });
 
-  it("no ritmo a efetiva permanece na planejada (variação de no máximo 1 centavo)", () => {
-    // Esperado até o fim de ontem: planejada × (dias decorridos − 1).
-    const expectedUntilYesterday = 12903 * 5;
+  it("no ritmo a efetiva permanece na planejada, incluindo o gasto de hoje", () => {
+    // Mesma referência do dashboard: planejada × 6 dias decorridos (hoje conta).
+    const expectedIncludingToday = 12903 * 6;
     const allowance = dailyAllowanceCents({
       incomeCents: 500000,
       obligationsCents: 100000,
-      variableSpentCents: expectedUntilYesterday,
+      variableSpentCents: expectedIncludingToday,
       cycleStartDay: 20,
       now: NOW,
     });
 
     expect(allowance.plannedDailyCents).toBe(12903);
-    expect(allowance.dailyCents).toBe(12903);
+    // A dinâmica cai (o dia de hoje já foi gasto), mas o valor principal segura
+    // a planejada enquanto o consumo está dentro do ritmo.
+    expect(allowance.dailyCents).toBe(12407);
     expect(allowance.effectiveDailyCents).toBe(12903);
   });
 
@@ -886,7 +889,7 @@ describe("cycleAvailabilityLabel", () => {
     );
 
     expect(label.replace(/\u00a0/g, " ")).toBe(
-      "Disponível no ciclo: R$ 3.000,00 · R$ 100,00/dia",
+      "Disponível no ciclo: R$ 3.000,00 · diária efetiva de R$ 100,00",
     );
   });
 
@@ -900,7 +903,7 @@ describe("cycleAvailabilityLabel", () => {
     );
 
     expect(label.replace(/\u00a0/g, " ")).toBe(
-      "Disponível no ciclo: R$ 2.258,85 · R$ 322,69/dia",
+      "Disponível no ciclo: R$ 2.258,85 · diária efetiva de R$ 322,69",
     );
   });
 
