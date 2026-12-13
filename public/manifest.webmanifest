@@ -4,8 +4,8 @@
   "description": "Dashboard familiar que mostra quanto da renda do mês já foi consumido.",
   "start_url": "/",
   "scope": "/",
+  "id": "/",
   "display": "standalone",
-  "orientation": "landscape",
   "background_color": "#0f172a",
   "theme_color": "#16a34a",
   "icons": [

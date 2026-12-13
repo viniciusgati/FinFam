@@ -1038,7 +1038,9 @@ viewport/tema, rota → arquivo e validação) está em `docs/PRINTS_AJUDA.md`.
   reaparece após desinstalar. Sem o sinal (ex.: iOS Safari) o botão não
   renderiza e o caminho é o menu do navegador; instalado (standalone), o botão
   some.
-- **Responsivo**: prioridade para tablet (paisagem) e desktop.
+- **Responsivo**: prioridade para tablet (paisagem) e desktop. O PWA **não
+  trava a orientação** (o manifesto não declara `orientation`): no celular ele
+  abre na posição do aparelho, em vez de forçar paisagem.
 - **Aparência (tema claro/escuro)**: a família escolhe **Sistema, Claro ou
   Escuro** em `/configuracoes`; o padrão é seguir o sistema. A preferência é
   persistida no dispositivo (`localStorage`) e aplicada antes do primeiro

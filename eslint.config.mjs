@@ -13,6 +13,8 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      // Clones/builds do pipeline de agentes (excluídos do git localmente).
+      ".pipeline/**",
       "node_modules/**",
       "prisma/migrations/**",
       "next-env.d.ts",
